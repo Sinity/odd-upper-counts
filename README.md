@@ -1,2 +1,96 @@
-# odd-upper-counts
-Counting set families with odd upper counts. A Lean proof of the exact asymptotic constant in MathOverflow 420184.
+# Counting set families with odd upper counts
+
+[Read the proof (PDF)](https://github.com/Sinity/open-math-agents/blob/50fc67dfec90172cc7208f9dccc25de04fb7cf25/mo-420184.pdf) · [Lean statement](Challenge.lean) · [Lean proof](Solution.lean) · [Provenance](formalization.yaml)
+
+Choose a family of subsets of an $n$-element set. For every member, count
+how many members contain it, **including itself**. How many families give
+an odd answer every time?
+
+For example, the family consisting of the empty set and two distinct
+singletons passes. Its three counts are 3, 1 and 1. Removing one of the
+singletons makes the empty set's count even. The empty family passes
+vacuously, so there is always at least one family to count.
+
+Let $F_n$ be the number of such families. We prove
+
+```math
+\lim_{n\to\infty} \frac{\log_2 F_n}{2^n}=\log_2(3/2).
+```
+
+This answers [Mikhail Tikhomirov's update to MathOverflow 420184](https://mathoverflow.net/questions/420184).
+The [previously known count](https://doi.org/10.1080/00207160.2010.509428)
+for the stronger rule, in which oddness also **forces** membership, gives
+a lower bound of $1/2$ for the normalized logarithm. The one-way rule
+raises the limiting value to about $0.5849625$. The theorem determines the
+leading term of the logarithm. Smaller terms in that logarithm, an exact
+enumeration algorithm and the motivating descent-set question remain outside
+its scope.
+
+## Why three halves?
+
+At each subset let $x$ indicate membership and $y$ be the parity of the
+number of strict supersets in the family. The only forbidden pair is
+$(1,1)$. Of the three binary equations $x=0$, $y=0$, $x+y=1$ (modulo two),
+each allowed pair satisfies exactly two. Independently choosing a uniform
+equation at each subset therefore gives an expected number of solutions
+equal to $F_n (2/3)^{2^n}$.
+
+To show why this identity determines the growth rate, one must control
+both the number of solutions of a consistent system and the possibility
+of inconsistency. The upper bound uses dimensions of homogeneous systems.
+For the lower bound, a construction proceeding from larger sets to smaller
+ones enforces the parity rule while meeting all but a vanishing fraction
+of the sampled equations on average. The two bounds use a qualitative
+influence inequality, proved in the same file. The
+[full argument](https://github.com/Sinity/open-math-agents/blob/50fc67dfec90172cc7208f9dccc25de04fb7cf25/mo-420184.md)
+includes the finite estimates and limiting arguments.
+
+## Reading and checking the formalization
+
+In [Challenge.lean](Challenge.lean), `OMA.S_mo_420184.F n` is the finite
+set of all admissible families on `Fin n`. Its cardinality is $F_n$.
+The test runs over members only, with non-strict inclusion. There are no
+restrictions on $n$ and no hypotheses in `OMA.solution`. The theorem uses
+real division, base-two logarithms and convergence as $n$ tends to infinity.
+
+The challenge deliberately leaves that theorem unproved. The family
+definition is explicit. [Solution.lean](Solution.lean) imports Mathlib
+independently and supplies the entire proof. In a checkout with Lean
+managed by [elan](https://github.com/leanprover/elan), run
+
+```sh
+lake exe cache get
+lake build
+lake comparator --config comparator.json
+```
+
+The pins are Lean 4.37.1 and Mathlib v4.37.1. The only axioms used by
+`OMA.solution` are `propext`, `Classical.choice` and `Quot.sound`.
+The local comparison also passed with both bundled external kernels,
+con-ron and NanoDa, registered as in the
+[Palomar template](https://github.com/PalomarRegistry/PalomarTemplate/blob/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6/scripts/verify-comparator.sh).
+
+## Origin and credit
+
+The [first public version](https://github.com/Sinity/open-math-agents/commit/196637e3372b7196d9a908702126dd8269d5923c)
+of this development appeared on 20 December 2026 with its exposition and
+Lean 4.33.1 proof. This repository ports the same result to a standalone
+project. The [catalogue statement](https://github.com/lefttosolve2/open-math-agents/blob/5cda838c8adb3f4ee55f04507e0592c35e8c6a5d/statements/mo-420184.lean)
+by @zarnab222-dev supplied the family definition. Its theorem checks the
+first four examples. The [proposed correction](https://github.com/lefttosolve2/open-math-agents/issues/168932#issuecomment-7893914535)
+asks for the limit instead. This repository is independent of that review.
+
+Searches by the question, numerical sequence, equivalent Boolean-transform
+condition and related references found no earlier solution of the limit.
+Priority remains uncertain. Machine checking establishes the formal theorem
+and leaves the mathematical interpretation and the literature comparison
+open to readers' scrutiny.
+
+[Michał Basiura](https://orcid.org/0009-0005-4767-9414) (Sinity) initiated
+and directed the project, provided the computing environment and is
+responsible for this repository. OpenAI Codex (GPT-6.3 Astra) developed
+the mathematics, formalization and exposition. Claude Fable 5.2 reviewed
+an earlier argument. No human mathematical review is claimed.
+
+The repository uses the [Apache License 2.0](LICENSE). Cited publications
+and dependencies retain their own licences.
