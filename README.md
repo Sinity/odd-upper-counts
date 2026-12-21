@@ -88,7 +88,7 @@ Priority remains uncertain. Machine checking establishes the formal theorem
 and leaves the mathematical interpretation and the literature comparison
 open to readers' scrutiny.
 
-[Michał Basiura](https://orcid.org/0009-0005-4767-9414) (Sinity) initiated
+Sinity initiated
 and directed the project, provided the computing environment and is
 responsible for this repository. OpenAI Codex (GPT-6.3 Astra) developed
 the mathematics, formalization and exposition. Claude Fable 5.2 reviewed

@@ -54,7 +54,7 @@ end OMA.S_mo_420184
 
 Source: https://mathoverflow.net/questions/420184
 Question by Mikhail Tikhomirov. Original family definition formalized by @zarnab222-dev.
-Project directed by Michał Basiura (Sinity). OpenAI Codex (GPT-6.3 Astra)
+Project directed by Sinity. OpenAI Codex (GPT-6.3 Astra)
 developed the proof and formalization. Claude Fable 5.2
 reviewed an earlier mathematical argument.
 
