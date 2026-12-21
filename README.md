@@ -2,6 +2,8 @@
 
 [Read the proof (PDF)](https://github.com/Sinity/open-math-agents/blob/50fc67dfec90172cc7208f9dccc25de04fb7cf25/mo-420184.pdf) · [Lean statement](Challenge.lean) · [Lean proof](Solution.lean) · [Provenance](formalization.yaml)
 
+[Hexagon preprint](https://hexagonmath.org/2612.05298) · [Palomar registration](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000034&version=1) · [Diderot](https://projectdiderot.com/papers/8061d675-23d6-4e65-86e7-f39c41a8aac2)
+
 Choose a family of subsets of an $n$-element set. For every member, count
 how many members contain it, **including itself**. How many families give
 an odd answer every time?
