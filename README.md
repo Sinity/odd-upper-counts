@@ -1,6 +1,6 @@
 # Counting set families with odd upper counts
 
-[Read the proof (PDF)](https://github.com/Sinity/open-math-agents/blob/50fc67dfec90172cc7208f9dccc25de04fb7cf25/mo-420184.pdf) · [Lean statement](Challenge.lean) · [Lean proof](Solution.lean) · [Provenance](formalization.yaml)
+[Paper (PDF)](paper/odd-upper-counts.pdf) · [Lean statement](Challenge.lean) · [Lean proof](Solution.lean) · [Provenance](formalization.yaml)
 
 [Hexagon preprint](https://hexagonmath.org/2612.05298) · [Palomar registration](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000034&version=1) · [Diderot](https://projectdiderot.com/papers/8061d675-23d6-4e65-86e7-f39c41a8aac2)
 
@@ -94,5 +94,7 @@ responsible for this repository. OpenAI Codex (GPT-6.3 Astra) developed
 the mathematics, formalization and exposition. Claude Fable 5.2 reviewed
 an earlier argument. No human mathematical review is claimed.
 
-The repository uses the [Apache License 2.0](LICENSE). Cited publications
-and dependencies retain their own licences.
+The whole repository, including the paper, is licensed under
+[Apache-2.0](LICENSE). The paper is also available under CC BY 4.0
+([NOTICE](NOTICE)). Cited publications and dependencies retain their own
+licences.

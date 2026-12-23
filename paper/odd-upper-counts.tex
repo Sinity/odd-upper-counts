@@ -1,0 +1,557 @@
+% Counting set families with odd upper counts, Sinity, December 2026.
+% Self-contained LaTeX source. Run latexmk -pdf mo-420184.tex or pdfLaTeX twice.
+% Fonts: TeX Gyre Pagella (newpx), Source Sans Pro. No external figures or shell escape.
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scale=0.94]{sourcesanspro}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  pdfauthor={Sinity},pdftitle={Counting set families with odd upper counts},
+  pdfsubject={An exact asymptotic constant for MathOverflow 420184},
+  pdfkeywords={Boolean lattice, parity, set families, sharp thresholds, Lean}}
+\urlstyle{same}
+\newcommand{\question}{https://mathoverflow.net/questions/420184/families-of-sets-with-parity-conditions}
+\newcommand{\base}{https://github.com/Sinity/open-math-agents/blob/196637e3372b7196d9a908702126dd8269d5923c}
+\newcommand{\proofurl}{\base/proofs/mo-420184.lean}
+\newcommand{\statementurl}{\base/statements/mo-420184.lean}
+\newcommand{\paperurl}{https://github.com/Sinity/open-math-agents/blob/03c326413e010076167c16381e6725ef54d77832/mo-420184.md}
+\newcommand{\reviewurl}{https://github.com/lefttosolve2/open-math-agents/issues/168932\#issuecomment-7893914535}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}
+\renewcommand{\baselinestretch}{1.04}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=7500
+\raggedbottom
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{Counting set families with odd upper counts}}
+\fancyfoot[L]{\masthead{\href{\question}{MathOverflow 420184}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}20 December 2026}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{
+  \fancyhead[L]{\color{jade}\smallcapline{COMBINATORICS}}
+  \fancyhead[R]{\masthead{20 December 2026}}
+  \fancyfoot[L]{\masthead{\href{\proofurl}{Lean proof}\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}\href{\paperurl}{Verification instructions}}}
+}
+
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+\makeatother
+\newcommand{\parttitle}[2]{%
+  \Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\pdfbookmark[1]{#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\nobreak}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+
+\begin{document}
+\color{bodyink}
+\thispagestyle{opening}
+\pdfbookmark[0]{Counting set families with odd upper counts}{title}
+\noindent\begin{minipage}[c]{.793\linewidth}
+{\fontsize{30.4}{33.4}\selectfont\bfseries\color{ink}
+Counting set families\\with odd upper counts\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{.192\linewidth}
+\centering
+% Hasse diagram of the subsets of a three-element set.
+\begin{tikzpicture}[x=10.6mm,y=7.9mm,line cap=round]
+  \coordinate (o) at (0,0); \coordinate (t) at (0,3);
+  \foreach \i in {-1,0,1} {
+    \coordinate (a\i) at (\i,1); \coordinate (b\i) at (\i,2);
+  }
+  \foreach \i in {-1,0,1} {
+    \draw[thinrule,line width=.65pt] (o)--(a\i) (b\i)--(t);
+    \foreach \j in {-1,0,1} {
+      \ifnum\i=\j\relax\else\draw[thinrule,line width=.65pt] (a\i)--(b\j);\fi
+    }
+  }
+  \draw[jade,line width=1.25pt] (a-1)--(o)--(a0);
+  \foreach \i in {a1,b-1,b0,b1,t} \draw[muted,fill=white,line width=.85pt] (\i) circle (2.15pt);
+  \foreach \i in {a-1,o,a0} \fill[jade] (\i) circle (2.8pt);
+\end{tikzpicture}
+\end{minipage}
+
+\vspace{6pt}
+{\sffamily\color{ink}\large\bfseries Sinity}\hspace{1.1em}%
+\textcolor{thinrule}{/}\hspace{1.1em}%
+{\sffamily\href{\question}{MathOverflow 420184}}
+
+\vspace{21pt}
+Write $[n]=\{1,\ldots,n\}$. Let $F_n$ count the families $\mathcal S\subseteq 2^{[n]}$ in which each member is contained
+in an odd number of members of $\mathcal S$, including itself. The three marked subsets above form a valid family on $[3]$, with upper counts $3,1,1$. We count the empty family too.
+
+\vspace{17pt}
+\hairline
+\vspace{10pt}
+\orient{THEOREM}\par
+The constant asked for in \href{\question}{Mikhail Tikhomirov's question} exists, and
+{\color{ink}\fontsize{17}{22}\selectfont
+\[
+  \lim_{n\to\infty}\frac{\log_2 F_n}{2^n}
+    =\textcolor{jade}{\log_2\!\left(\frac32\right)}
+    \simeq 0.5849625007\,.
+\]}
+Equivalently, $F_n=(3/2)^{2^n}\exp(o(2^n))$. The estimate determines the leading
+term of the logarithm and leaves the smaller factors in $F_n$ open.
+
+\vspace{15pt}
+\hairline
+\vspace{20pt}
+{\color{ink}\bfseries\fontsize{16}{19}\selectfont Why the base is three halves\par}
+\vspace{2pt}
+For each subset let $x$ record membership and let $y$ be the parity of the number of
+\emph{strict} supersets in the family. The only forbidden pair is $(1,1)$.
+The three allowed pairs form a triangle. Each edge represents an equation over
+$\mathbb F_2$ satisfied by its two endpoints.
+
+\vspace{13pt}
+\noindent\begin{minipage}[c]{.446\linewidth}
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,line cap=round]
+  \coordinate (O) at (0,29); \coordinate (A) at (-21,0); \coordinate (B) at (21,0);
+  \draw[jade,line width=1.1pt] (A)--(O)--(B)--cycle;
+  \foreach \z in {O,A,B} \fill[jade] (\z) circle (2.55pt);
+  \node[above=2pt,text=ink] at (O) {$(0,0)$};
+  \node[left=2pt,text=ink] at (A) {$(0,1)$};
+  \node[right=2pt,text=ink] at (B) {$(1,0)$};
+  \node[above left=-.6pt,text=jade] at (-10.5,14.5) {$x=0$};
+  \node[above right=-.6pt,text=jade] at (10.5,14.5) {$y=0$};
+  \node[below=2pt,text=jade] at (0,0) {$x+y=1$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.505\linewidth}
+Choose one equation uniformly and independently at each of the $2^n$ sites.
+A valid family survives each choice with probability $2/3$. Thus the expected
+number of solutions is exactly
+\[
+   F_n \left(\frac23\right)^{\!2^n}.
+\]
+The proof shows that the logarithm of this expectation is $o(2^n)$.
+\end{minipage}
+
+\vfill
+\hairline\vspace{10pt}
+\orient{PROOF STRATEGY}\par
+Section 2 bounds the number of solutions to the homogeneous systems by studying
+which sites can support a solution. Section 3 works down the layers of the Boolean
+lattice to construct valid families that miss only a vanishing fraction of the
+sampled equations. Both arguments use the threshold inequality in Appendix A.
+\clearpage
+\parttitle{1}{Three local equations}
+The update to the original question~[1] identifies a subfamily of size
+$2^{2^{n-1}}$ for $n\geq 1$ by making the parity condition an equivalence~[2].
+The one-way implication gives a strictly larger leading constant for
+$\log_2 F_n$. We now derive the counting identity behind this change.
+
+
+Put $I=2^{[n]}$, $N=2^n$. All vector spaces are over $\mathbb F_2$. We write $x$ for the indicator of a family and set
+\begin{equation*}
+(Zx)_i=\sum_{j\supseteq i}x_j,\qquad D=Z+\mathrm{Id},\qquad y=Dx.
+\end{equation*}
+Counting intermediate subsets gives $Z^2=\mathrm{Id}$ and $D^2=0$. Since $y_i$ counts strict supersets modulo two, validity is precisely $x_i y_i=0$ for every $i$.
+
+At each site choose one of the following three labels independently and uniformly.
+\begin{equation*}
+A:\ x_i=0,\qquad B:\ y_i=0,\qquad C:\ x_i+y_i=1 .
+\end{equation*}
+Each allowed pair satisfies exactly two labels. The forbidden pair satisfies none. Thus the expected number of solutions to the resulting affine system is $F_n(2/3)^N$. This identity explains why the constant $3/2$ arises. Two issues remain. The homogeneous system can have many solutions, and the affine system can be inconsistent.
+
+For the upper bound, replace the right side of $C$ by zero. A consistent system has exactly as many solutions as its homogeneous version. The homogeneous equations accept all three labels at $(0,0)$ and only one at each nonzero pair. Consequently
+\begin{equation*}
+F_n(2/3)^N\le A_n(1/3),\qquad
+ A_n(t)=\sum_x t^{|\operatorname{supp}(x,Zx)|},                 \tag{1}
+\end{equation*}
+where a site is in the support if either bit is nonzero. The supports of $(x,Zx)$ and $(x,Dx)$ coincide. We show $\log A_n(1/3)=o(N)$.
+
+For the lower bound, we will choose for each label string $w$ a \textbf{valid} word $x(w)$ missing $d(w)$ of its labels, with $\mathbb E d=o(N)$. Indeed, for $\beta>0$, summing over all valid words and using Jensen gives
+\begin{equation*}
+3^N e^{-\beta\mathbb E d}
+ \le\sum_w e^{-\beta d(w)}
+ \le F_n(2+e^{-\beta})^N.
+\end{equation*}
+For the last inequality each valid word has two correct labels and one incorrect one per site. First take $n\to\infty$ at fixed $\beta$, then $\beta\to\infty$. This proves the desired lower bound once we construct the words.
+
+\subsection*{The threshold inequality}
+
+For a strictly positive probability law $\mu$ on a finite binary cube satisfying
+$\mu(S)\mu(T)\le\mu(S\cap T)\mu(S\cup T)$ and an increasing event $E$, define its conditional influences
+\begin{equation*}
+b_j=\Pr(E\mid X_j=1)-\Pr(E\mid X_j=0),\qquad X_j=1_{\{j\in S\}} .
+\end{equation*}
+We need this qualitative form of the influence inequality. For every $\epsilon>0$ there is $\delta>0$, independent of the dimension, such that
+\begin{equation*}
+\max_j b_j\le\delta\quad\Longrightarrow\quad
+  \operatorname{Var}(1_E)\le\epsilon\sum_j b_j.             \tag{2}
+\end{equation*}
+If the event ignores a coordinate, we can omit that coordinate from both the maximum and the sum by passing to the marginal. The omitted coordinate can still be correlated with the event.
+
+This is the form of the sharp-threshold principle for monotonic measures used here. See Graham and Grimmett~[5, Theorem 5.1 and equations (5.3) and (5.4)] for a quantitative inequality at tilt $1/2$ with the given law as base measure. Its factor involving the smallest coordinate variance is harmless in our two applications, where all nonfixed biases stay away from zero and one. Our appendix proves (2) uniformly. We also use the four functions theorem~[3] and its consequence, the FKG inequality~[4], which gives nonnegative covariance of increasing functions under the displayed lattice condition.
+
+\parttitle{2}{Upper bound}
+
+\subsection*{A law on supports}
+
+Write $C=\{(x,Dx):x\in\mathbb F_2^I\}$, $C[S]$ for the subspace supported on $S$, and $r(S)=\dim C[S]$. A site is in the support if either bit is nonzero. Replacing $Z$ by $D$ leaves supports unchanged. Put
+\begin{equation*}
+B(h)=\sum_{S\subseteq I} e^{h|S|}2^{r(S)},\qquad
+ \mu_h(S)=\frac{e^{h|S|}2^{r(S)}}{B(h)},\qquad h_0=-\log 2.
+\end{equation*}
+Here and below $\log$ denotes the natural logarithm. Summing over words first gives
+\begin{equation*}
+B(h)=(1+e^h)^N A_n\left(\frac{e^h}{1+e^h}\right).
+\end{equation*}
+In particular $F_n\le B(h_0)$ by (1). We will prove $\log B(h_0)\le N\log(3/2)+o(N)$.
+
+For a fixed site $i$, use $S+i$ and $S-i$ for setting its bit to one and zero. The possible pairs at $i$ in $C[S+i]$ form a space of dimension
+\begin{equation*}
+j_i(S)=r(S+i)-r(S-i).
+\end{equation*}
+Indeed the projection kernel is $C[S-i]$. Since $D^2=0$, along with any pair $(a,b)$ this space contains $(b,0)$. Its only possibilities are $0$, $\langle(1,0)\rangle$, and $\mathbb F_2^2$. They are nested, and $j_i$ is increasing and ignores bit $i$. The rank $r$ is supermodular by the dimension formula for $C[S]$ and $C[T]$. Thus $\mu_h$ satisfies the lattice condition.
+
+Conditional on all other bits, site $i$ is present with probability $Q_i=q_{j_i}(h)$ where
+\begin{equation*}
+q_j(h)=\frac{2^j e^h}{1+2^j e^h},\qquad j=0,1,2 .
+\end{equation*}
+On $[-2\log 2,-\log 2]$ these numbers lie in $[1/5,2/3]$, with successive gaps at least $1/64$. Each increases with $h$.
+
+Write $m_i=\mathbb E_h X_i=\mathbb E_h Q_i$, $K_{ik}=\operatorname{Cov}_h(X_i,X_k)\ge0$, $T=\sum_i m_i$ and $\chi=\sum_{i,k}K_{ik}$. Differentiating finite sums gives
+\begin{equation*}
+(\log B)'=T\in[0,N],\qquad T'=\chi,\qquad
+ \frac{d}{dh}\mathbb E_h f=\sum_i\operatorname{Cov}_h(f,X_i)          \tag{3}
+\end{equation*}
+for any fixed $f$. Hence the expectation of any increasing function is increasing in $h$.
+
+\subsection*{Comparing two faces of the cube}
+
+Split $I$ at one ground element. Call the sites containing it the top face $H$, the others the bottom face $L$, and write $\sigma$ for the involution toggling it. For $i\in H$ we claim
+\begin{equation*}
+\mathbb E_h[X_i a]\,\mathbb E_h b
+ \le \mathbb E_h a\,\mathbb E_h[X_{\sigma i} b]                    \tag{4}
+\end{equation*}
+whenever $a,b$ are nonnegative functions of the bottom bits and top bits respectively.
+
+To prove it, write $S_H=S\cap H$, $S_L=S\cap L$, and similarly for $T$. Let
+\begin{equation*}
+U=S_L\cup(S_H\cap\sigma T_L),\qquad
+ V=T_H\cup(T_L\cup\sigma S_H).
+\end{equation*}
+We have $|S|+|T|=|U|+|V|$ and $r(S)+r(T)\le r(U)+r(V)$. For the latter, let $P$ copy the top face to the bottom and zero the top. This commutes with $D$, since the strict order within each face is the same and no bottom site contains a top one. The map $C[S]\times C[T]\to C[V]$ given by $(u,v)\mapsto Pu+v$, acting on both bits, has kernel injecting into $C[U]$ by $(u,v)\mapsto u$. This proves the rank inequality and therefore $\mu_h(S)\mu_h(T)\le\mu_h(U)\mu_h(V)$.
+
+For clarity, the four functions theorem applies on the product of two copies of the subset lattice of $I$. Embed $S$ as $(S,\varnothing)$ and $T$ as $(L\cup\sigma T_L,T_H)$. Their meet and join are the corresponding embeddings of $U,V$. Extend the four integrands in (4), each multiplied by its probability weight, by zero outside the respective images. The pointwise inequality follows from $a(U)=a(S)$, $b(V)=b(T)$, and $X_i(S)\le X_{\sigma i}(V)$. This proves (4).
+
+Take $a=b=1$ to get $m_i\le m_{\sigma i}$. Next use $a=X_k,b=1$ for $k\in L$, and $a=1,b=1-X_k$ for $k\in H$. These choices give both estimates
+\begin{equation*}
+K_{ik}\le (m_{\sigma i}-m_i)m_k\quad(k\in L),\qquad
+ K_{\sigma i,k}\le(m_{\sigma i}-m_i)(1-m_k)\quad(k\in H).
+\end{equation*}
+By coordinate symmetry $m_i$ depends only on $s=|i|$. Write this decreasing profile as $m_s^*$ and extend it by $m_{-1}^*=1,\ m_{n+1}^*=0$. Define $g_i=m_{s-1}^*-m_{s+1}^*$. For any $k\ne i$ choose a coordinate on which the two sites differ, applying the appropriate estimate above. Consequently
+\begin{equation*}
+K_{ik}\le g_i\ (k\ne i),\qquad |m_i-m_{\sigma i}|\le g_i,\qquad
+ \sum_i g_i\le 2\max_s\binom ns=o(N).                            \tag{5}
+\end{equation*}
+The last bound follows by telescoping and is uniform in $h$.
+
+\subsection*{Local dimensions concentrate}
+
+At every parameter in our interval with $\chi\le C_0N$, for any fixed $C_0$, there are $d_i\in\{0,1,2\}$ such that
+\begin{equation*}
+\mathbb E_h\sum_i |j_i-d_i|=o(N),\qquad
+ e(d):=\#\{i:d_i\ne d_{\sigma i}\}=o(N).                       \tag{6}
+\end{equation*}
+These estimates are uniform for such $h$. For each $i$ use the increasing events $E_{ia}=\{j_i\ge a\}$ for $a=1,2$. For $k\ne i$ we have
+\begin{equation*}
+K_{ik}=\operatorname{Cov}_h(Q_i,X_k)
+ \ge \tfrac1{64}\operatorname{Cov}_h(1_{E_{ia}},X_k).
+\end{equation*}
+Indeed $64Q_i-1_{E_{ia}}$ is increasing. The covariance on the right is $b_k\operatorname{Var}_h X_k$, with $\operatorname{Var}_h X_k\ge 1/16$. Thus $b_k\le 1024 K_{ik}$. Apply (2) with bit $i$ omitted. The variance of each event is bounded by
+\begin{equation*}
+1024\epsilon\sum_k K_{ik}+\frac{1024}{\delta}g_i .
+\end{equation*}
+When $1024g_i\le\delta$ this follows from (2), and otherwise the second term exceeds one. Sum over $i$, then let $\epsilon\downarrow0$, using (5). This gives a sum of variances $o(N)$. Round each of the two event probabilities to its nearest integer and let $d_i$ be the sum. The mean absolute error of each rounding against its indicator is at most twice its variance, giving the first bound in (6). Also $|m_i-q_{d_i}(h)|\le\mathbb E_h|j_i-d_i|$. The second bound follows by the gap of at least $1/64$ between distinct $q_j$, the triangle inequality and (5).
+
+\subsection*{A simultaneous dimension bound}
+
+Give each site its allowed space of dimension $d_i$ from the nested list above, with product space $U_d$. If $b$ sites have dimension two and $w$ have dimension one, the input $x$ has at most $b+w$ free bits. In each face pair with two dimension-one sites, the bottom equation $(Dx)_i=0$ includes the paired top variable. The matrix of these equations on their paired variables is triangular with diagonal one when ordered by cardinality. There are at least $(w-e(d))/2$ such pairs. Hence
+\begin{equation*}
+2\dim(C\cap U_d)\le\sum_i d_i+e(d).
+\end{equation*}
+Fix $S$ and take the span of the spaces $C[S+i]$. Their contributions modulo $C[S]$ are independent. Indeed, the only possible new nonzero site of a word in $C[S+i]$ outside $S$ is $i$ itself. The dimension of the span is therefore $r(S)+\sum_{i\notin S}j_i(S)$.
+
+Let $f(S)=\#\{i:j_i(S)>d_i\}$ and write $\Delta_k f=f(S+k)-f(S-k)$. All generators of the span lie in $U_d$ if we relax $d_i$ to two at sites where some $j_i(S+k)>d_i$. There are at most $f(S)+\sum_k\Delta_k f$ such sites, by monotonicity and a union bound. Each relaxation increases $\sum d_i$ by at most two and changes $e(d)$ by at most two. Therefore
+\begin{equation*}
+2\left(r(S)+\sum_{i\notin S} j_i(S)\right)
+ \le \sum_i d_i+e(d)+4\left(f(S)+\sum_k\Delta_k f\right).           \tag{7}
+\end{equation*}
+
+\subsection*{Choosing two nearby parameters}
+
+Fix $0<a\le1$ with $2a\le\log 2$. Apply the mean value theorem on $[h_0-a,h_0]$ to
+\begin{equation*}
+\psi(t)=T(t)+\frac{\log B(t)-\log B(t-a^2)}{a^2}.
+\end{equation*}
+Its values lie in $[0,2N]$ by (3). Both terms have nonnegative derivatives, so at some $v$ in the interval
+\begin{equation*}
+\chi(v)\le 2N/a,\qquad T(v)-T(v-a^2)\le 2aN.
+\end{equation*}
+Choose $d$ at $v$ by (6) and freeze it. Put $L(t)=\mathbb E_t\sum_i |j_i-d_i|$ and $\Phi(t)=\mathbb E_t f$. We have $0\le\Phi(v)\le L(v)=o(N)$. A second application of the mean value theorem gives $u\in(v-a^2,v)$ with $\Phi'(u)\le\Phi(v)/a^2=o(N)$ for fixed $a$.
+
+Two estimates transfer this information to (7). First, for any increasing $f$, conditioning on all sites but $k$ gives
+\begin{equation*}
+\operatorname{Cov}_u(f,X_k)
+ =\operatorname{Cov}_u(f,Q_k)+\mathbb E_u[Q_k(1-Q_k)\Delta_k f]
+ \ge \tfrac1{16}\mathbb E_u\Delta_k f.
+\end{equation*}
+Thus $\mathbb E_u\sum_k\Delta_k f\le16\Phi'(u)=o(N)$. Second, $|j_i-d_i|+64q_{j_i}(v)$ is increasing as a function of $S$. Its expectation is larger at $v$ than at $u$. Using $q_j(u)\le q_j(v)$ gives
+\begin{equation*}
+L(u)\le L(v)+64\big(T(v)-T(u)\big)\le o(N)+128aN .
+\end{equation*}
+As $\Phi(u)\le\Phi(v)$, (7) yields
+\begin{equation*}
+\mathbb E_u\left[r(S)+\sum_{i\notin S}d_i\right]
+   -\tfrac12\sum_i d_i\le o(N)+128aN.                             \tag{8}
+\end{equation*}
+
+\subsection*{Bounding the partition function}
+
+Use the reference weights
+\begin{equation*}
+W(S)=2^{-|S|+\sum_{i\in S}d_i-\frac12\sum_i d_i}.
+\end{equation*}
+Their sum is $\prod_i 2^{-d_i/2}(1+2^{d_i-1})\le (3/2)^N$, since each factor is $3/2$ or $\sqrt2$. Jensen applied to $\log(W(S)/\mu_u(S))$, and $u\le h_0$, give
+\begin{equation*}
+\log B(u)\le N\log(3/2)+(\log 2)
+  \left(\mathbb E_u\left[r(S)+\sum_{i\notin S}d_i\right]-\tfrac12\sum_i d_i\right).
+\end{equation*}
+By (3) the cost of moving from $u$ back to $h_0$ is at most $2aN$. Apply (8), take $n\to\infty$ and then $a\downarrow0$. This proves the upper bound.
+
+\parttitle{3}{Lower bound}
+
+We work down the layers of the Boolean lattice. At each step we preserve the parity condition on all layers already treated. A rank estimate counts unavailable degrees of freedom. A covering estimate prevents the errors from accumulating as we descend.
+
+\subsection*{Rank on consecutive layers}
+
+Write $L_r=\binom{[n]}r$, $m_r=|L_r|$ and $M_r=D[L_r,L_{r+1}]$. Let $B_r$ consist of the sites labeled $B$ in layer $r$. We claim
+\begin{equation*}
+b_r=|B_r|-\operatorname{rank}_{\mathbb F_2} M_r[B_r,B_{r+1}],
+ \qquad \sum_{r=0}^n\mathbb E b_r=o(N).                         \tag{9}
+\end{equation*}
+We take $L_{n+1}$ empty.
+
+Here is a useful consequence of (2) for product measures. Suppose an increasing event has symmetries preserving the biases, and each relevant bit has an orbit of size at least $M$. If the event has probability at least $\eta>0$, increasing every bias by $\eta$ makes its probability at least $1-\eta$ for $M$ sufficiently large in terms of $\eta$, provided both endpoints are interior. Indeed, along this segment the derivative is the sum of influences, by differentiating the product measure. At some point this sum is at most $1/\eta$. Every influence there is at most $1/(\eta M)$ by symmetry, so (2) makes the variance less than $\eta^2$. Monotonicity gives the assertion.
+
+For a matrix whose rows are a transitive set, select rows with probability $p$ and columns with probability $q$, independently. We also allow all columns to be fixed present. Only the biases of the random bits are varied, with interior endpoints. Say row $i$ is pivotal when its restriction to the selected columns lies outside the span of the other selected rows. This event ignores the selection of $i$ itself. It is increasing in omissions of other rows and inclusions of columns. Suppose the stabilizer of each row has the preceding large-orbit property on all relevant bits. If the expected rank with all rows and the same column rule is at least $(p+\eta)$ times the number of rows, then at densities $(p-\eta,q+\eta)$ the expected rank is at least $(p-2\eta)$ times the number of rows.
+
+Indeed, the expected rank at $(p,q)$ is at most $p$ times the number of rows. Restoring all omitted rows increases the rank by at most the number of pivotal rows, so transitivity makes each pivotal probability at least $\eta$. By the preceding paragraph each such probability is at least $1-\eta$ after changing the densities. The selected pivotal rows form a linearly independent set, so the expected rank is at least the expected number of selected rows minus the expected number of nonpivotal rows. This proves the estimate.
+
+Apply this twice to $M_r$. Write $A=m_r$, $B=m_{r+1}$, and fix $0<\eta\le 1/100$. Ignore a bounded number of layers near both ends, and those for which $n\in\{2r,2r+1,2r+2\}$. The symmetries apply in either orientation of the matrix. Indeed the stabilizer of a site permutes its elements and its complement independently. Every other site in these layers splits at least one of the two blocks, so its orbit has size at least the smaller block size. The exclusions ensure there is no complementary site among the other row and column indices.
+
+Suppose $|A-B|<\eta A$. The full rank is at least $\tfrac12\min(A,B)$, as is seen from the identity submatrix of rows avoiding a fixed element and columns containing it. Its size is $(n-r)A/n=(r+1)B/n$. Thus the full rank is at least $(1/3+\eta)B$. First apply the estimate to $M_r^\mathsf T$ with all its columns fixed and $p=1/3$. Taking original columns at density $1/3-\eta$ and all original rows gives expected rank at least $(1/3-2\eta)B\ge(1/3-3\eta)A$. Now use $M_r$ with $p=1/3-4\eta$ and $q=1/3-\eta$. The resulting expected rank is at least $(1/3-6\eta)A$ at densities $(1/3-5\eta,1/3)$. Increasing the row density to $1/3$ can only help. This is precisely the sampling law for the two $B$ layers.
+
+If $|A-B|\ge\eta A$, bound the deficiency by $A\le |A-B|/\eta$. Summing both cases, using unimodality to get $\sum_r|m_r-m_{r+1}|\le2\max_r m_r$ and charging the excluded layers in full, gives
+$\sum_r\mathbb E b_r\le6\eta N+O_\eta(\max_r m_r)$. This proves (9).
+
+\subsection*{A covering estimate}
+
+Let $a+C$ be a nonempty affine subspace of $\mathbb F_2^s$ of codimension $d$, and let $t$ be its minimum weight. If every nonzero vector in $C^\perp$ has weight at least $k$, then
+\begin{equation*}
+t\le \tfrac45 d+\tfrac{s}{5k}. \tag{10}
+\end{equation*}
+Take a parity check matrix $H$ of rank $d$ with kernel $C$. The columns indexed by the support $T$ of a word of minimum weight are independent, since a dependency would shorten the word. Extend them to a basis of columns and express the columns in that basis, with these $t$ columns first. Put $u=d-t$. For any set $P$ of columns, the sum of their first $t$ coordinates has weight at most $|P|+u$. Otherwise one could replace that many of the original $t$ columns in the syndrome representation by $P$ and at most $u$ additional basis columns, strictly shortening it. This inequality holds also for every subset of $P$. Apply it to a uniform random subset of $P$. Each row hit by $P$ in the first $t$ positions has odd sum with probability one half. Thus the number of those positions hit is at most $|P|+2u$.
+
+Greedily add columns to $P$, starting empty, as long as each hits at least two previously unhit positions among the first $t$. At termination $2|P|\le |P|+2u$, and at most $4u$ positions have been hit. In the remaining rows every column has weight at most one. These at least $t-4u$ rows are independent nonzero parity checks with disjoint supports, hence $t-4u\le s/k$. This gives (10).
+
+\subsection*{A sparse upper set with adjustable neighbors}
+
+Fix positive integers $k,P$. For large enough $n$ we can find an upward closed family $G$ such that at most $N/P$ sites are bad. Here a site $i$ of size $r$ is bad if it is in $G$, or if the number $c_i$ of single-element additions putting $i$ in $G$ satisfies $c_i(n-r-c_i)\le(k-1)n$.
+
+For a construction, put $Q=3P$ and $K=4Qk+1$. Choose fixed integers $m,h$ with $Qm\le2^h$ and $QK2^h\le mh$, for example $h=QK2^Q$, $m=2^{h-Q}$. Use $m$ disjoint blocks of size $h$ and let $G$ consist of sets containing a full block. A uniform site is in $G$ with probability at most $1/Q$.
+
+The proportion of sites with fewer than $K$ blocks missing exactly one element is at most $K2^h/(mh)\le1/Q$. Indeed, from such a site choose one of the $mh$ block elements and overwrite its block to contain everything except that element. The resulting site has at most $K$ possible overwritten blocks, and for each choice at most $2^h$ original patterns. The same argument with singleton blocks bounds by $1/Q$ the proportion with fewer than $\lfloor n/(2Q)\rfloor$ absent elements. Outside these three exceptional sets, $K\le c_i\le mh$ and $n-r-c_i\ge n/(4Q)$ for large $n$. This proves the claim.
+
+On $G$ set $x_G=D[G,G]z$ with free bits $z$ indexed by $G$. Then $y_G=0$ since $G$ is upward closed and $D^2=0$. The bits $z_j$ on $L_{r+2}$ first affect $x$ on $L_{r+1}$ and $y$ on $L_r$. Their matrix of effects at sites $i\in L_r\setminus G$ is
+\begin{equation*}
+W_r=M_r[L_r\setminus G,G\cap L_{r+1}]\,
+ M_{r+1}[G\cap L_{r+1},G\cap L_{r+2}].
+\end{equation*}
+When $r+2>n$ use an empty matrix. For a good site $i$, the row support comprises exactly those pairs of elements outside $i$ for which adding just one of the two would place the site in $G$. If both intermediate sites lie in $G$, they contribute twice and cancel. The row weight is $c_i(n-r-c_i)>(k-1)n$. Any two different rows have at most $n$ common columns, since such columns are $(r+2)$-supersets of the union. In a dependence every column of any involved row must be shared with another involved row. Consequently any nonempty dependence among good rows uses at least $k$ rows.
+
+\subsection*{Construction}
+
+Work downwards from the top layer, where $y=0$. In each layer the bits of $x$ outside $G$ are decided as follows once $y$ there is known. Set $x_i=0$ at $A$ and $x_i=1+y_i$ at $C$. At a $B$ site with $y_i=1$, declare failure and set $x_i=0$. At a $B$ site with $y_i=0$, retain $x_i$ as a free variable until deciding $y$ on the next lower layer. Thus the hard constraint always holds. Ignore all labels in $G$.
+
+Let $e_r$ be the number of failed $B$ sites outside $G$ on layer $r$, so $e_n=0$. To decide $y$ on layer $r$ use the free variables just retained in layer $r+1$ and the fresh bits $z$ on $G\cap L_{r+2}$. No already decided $y$ changes. The vector $y$ on the good $B$ sites in layer $r$ ranges over an affine subspace. Its codimension $d$ is at most
+\begin{equation*}
+b_r+|G\cap L_{r+1}|+e_{r+1},
+\end{equation*}
+because deleting rows from $M_r[B_r,B_{r+1}]$ cannot increase row deficiency, and only the indicated columns are lost. The extra columns from $W_r$ ensure that every nonzero parity check has weight at least $k$. Choose the free variables to minimize the weight on these good $B$ sites. By (10),
+\begin{equation*}
+e_r\le \tfrac45\left(b_r+|G\cap L_{r+1}|+e_{r+1}\right)
+       +\frac{m_r}{5k}+|\{i\in L_r:i\text{ is not good}\}|.
+\end{equation*}
+Set any remaining free variables at the end to zero. Summing over $r$, the strict factor $4/5$ absorbs the propagated errors. The total number of missed labels, counting all of $G$ as additional errors, is at most
+\begin{equation*}
+4\sum_r b_r + N/k + 10N/P .
+\end{equation*}
+By (9) its expectation divided by $N$ can be made arbitrarily small, first choosing $k,P$ and then taking $n$ large. This proves the lower bound and the theorem.\hfill\textcolor{jade}{$\square$}
+
+\clearpage
+\parttitle{A}{A proof of the threshold inequality}
+We prove (2) first for independent fair bits, then for dyadic grids, and finally
+for the dependent laws used in the upper bound.
+
+\subsection*{Fair bits}
+On a fair cube let $I_i$ be the probability that flipping bit $i$ changes a
+Boolean function $f$. Write $\partial_i g$ for half the difference across the
+flip, and $\mathcal E(g)=\sum_i\|\partial_i g\|_2^2$. All norms use uniform
+probability. Let $T$ multiply each Walsh character of degree $d$ by $2^{-d}$.
+For integers $\ell\ge1$,
+\begin{equation*}
+\ell\|g\|_2^2\le\mathcal E(g)+2^\ell\langle g,Tg\rangle,
+\qquad \|Tg\|_4\le\|g\|_2.
+\end{equation*}
+The first inequality follows by orthogonality from $\ell\le d+2^{\ell-d}$.
+For the second, write $g=g_0+x_i g_1$ with $x_i$ a uniform sign and induct on
+dimension. Averaging $(Tg_0+x_i Tg_1/2)^4$ over $x_i$ gives coefficients
+$1,3/2,1/16$. By Cauchy--Schwarz and induction its expectation is at most
+$(\|g_0\|_2^2+\|g_1\|_2^2)^2$.
+
+If $|g|\le1$ and $2^{4\ell}\mathbb E|g|\le1$, then
+$2^\ell\langle g,Tg\rangle\le2\mathbb E|g|$. Indeed,
+$2^\ell g\,Tg\le |g|+2^{4\ell}(Tg)^4$ pointwise and
+$\|g\|_2^2\le\mathbb E|g|$. Average $f$ over successive bits, retaining the
+odd part $g_i$ at each step. Their Walsh supports are disjoint, their sum
+is $f-\mathbb E f$, and averaging gives $\mathbb E|g_i|\le I_i/2$.
+If every $I_i\le2^{-4\ell}$, summing over these parts gives
+\begin{equation*}
+ \ell\operatorname{Var} f\le\mathcal E(f)+\sum_i I_i=\tfrac54\sum_i I_i.
+\end{equation*}
+For increasing events $I_i=b_i$. Taking $\ell$ large proves (2).
+
+\subsection*{Dyadic grids}
+For an increasing event on a product of uniform grids of size $2^s$, define
+a coordinate's swing as the probability that its two endpoints give different
+event values with all other coordinates fixed. Encode each coordinate by $s$
+fair bits in binary order. Each bit influence is bounded by the swing, and their
+sum within the coordinate by twice the swing. Indeed, on each nonconstant
+fiber the event is a threshold. For bit $j$ to matter, the preceding $j-1$
+bits must specify the unique dyadic interval crossing it, with probability
+at most $2^{1-j}$. Apply the fair result with $\epsilon/2$.
+
+\subsection*{Positive lattice laws}
+Generate the bits in order with independent uniforms on $[0,1]$. Output one
+when the current uniform exceeds one minus the conditional probability of one
+given the past. By the four functions theorem, conditioning an increasing
+function on a subset of bits gives an increasing function of them. Thus the
+simulation is increasing. Its event probability and endpoint swings are limits
+of the dyadic versions, since the finitely many thresholds lie in $(0,1)$.
+
+Setting uniform $i$ to its top endpoint forces $X_i=1$ while preserving the
+law of the past. The event probability given the past and $X_i=1$ increases
+with the past. Conditioning the past on $X_i=1$ can only raise its average,
+by FKG. At the bottom endpoint the comparison reverses. Hence the limiting
+swing is at most $b_i$. Apply the grid result with half its smallness threshold
+and pass to the limit. If the event ignores $i$, marginalize that bit.
+The four functions theorem preserves the lattice condition under this sum,
+and the other conditional influences do not change.\hfill\textcolor{jade}{$\square$}
+
+\clearpage
+\parttitle{B}{Formal verification and sources}
+
+The \href{\statementurl}{proposed Lean statement} retains the family definition
+contributed by \texttt{zarnab222-dev}. The question uses $\mathcal F_n$ for the set of families. Our $F_n$ is its cardinality, written
+\texttt{(F n).card} in Lean. The limit replaces the four sample counts in the
+catalogue statement. The \href{\proofurl}{proof of \texttt{OMA.solution}} establishes
+that limit without appealing to the statement file's placeholder.
+
+The repository checker accepted the proposed pair locally in Lean 4.33.1,
+including a check from the public commit. The guard passed. The axiom audit
+listed only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+The proposed correction was sent for \href{\reviewurl}{maintainer review} on
+20 December 2026. This local verdict is independent of that review.
+
+\subsection*{Small dimensions}
+For comparison, the table in the original question~[1] gives the following
+counts. The last row gives the normalized logarithm, rounded to four decimals.
+
+\begingroup
+\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.36}
+\small
+\hairline\vspace{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\textcolor{jade}{$n$} & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+$F_n$ & $2$ & $3$ & $7$ & $43$ & $1\,687$ & $2\,204\,623$ & $2\,809\,835\,768\,527$ \\
+$2^{-n}\log_2 F_n$ & $1.0000$ & $0.7925$ & $0.7018$ & $0.6783$ & $0.6700$ & $0.6585$ & $0.6462$
+\end{tabular*}
+\vspace{4pt}\hairline
+\endgroup
+
+\subsection*{Reproducing the check}
+The \href{\paperurl\#verification}{checkout instructions} give the exact
+sparse paths and the pinned formal-conjectures revision. With that environment
+prepared, run \texttt{tools/check.sh proofs/mo-420184.lean} from the repository root.
+The proof and the source statement are recorded together in
+\href{https://github.com/Sinity/open-math-agents/commit/196637e3372b7196d9a908702126dd8269d5923c}{commit \texttt{196637e3372b}}.
+
+\subsection*{References}
+\begingroup
+\small
+\setlength{\parskip}{5pt}
+\entry{1}{Mikhail Tikhomirov. \href{\question}{Families of sets with parity conditions}.
+MathOverflow, question 420184 (2022). The update asks for the existence and
+value of the asymptotic constant.}
+\entry{2}{Josef Pieprzyk, Huaxiong Wang and Xian-Mo Zhang.
+\href{https://doi.org/10.1080/00207160.2010.509428}{M\"obius transforms, coincident Boolean functions and non-coincidence property of Boolean functions}.
+\emph{International Journal of Computer Mathematics} \textbf{88} (2011), 1398--1416.
+See \href{https://www.008.com.au/site_1/mao/08-8-1.pdf\#page=11}{Theorem 18 in the authors' manuscript}.}
+\entry{3}{Rudolf Ahlswede and David E. Daykin.
+\href{https://doi.org/10.1007/BF00536201}{An inequality for the weights of two families of sets, their unions and intersections}.
+\emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} \textbf{43} (1978), 183--185.}
+\entry{4}{C.\,M. Fortuin, P.\,W. Kasteleyn and J. Ginibre.
+\href{https://doi.org/10.1007/BF01651330}{Correlation inequalities on some partially ordered sets}.
+\emph{Communications in Mathematical Physics} \textbf{22} (1971), 89--103.}
+\entry{5}{Benjamin Graham and Geoffrey Grimmett.
+\href{https://doi.org/10.1214/10-AAP693}{Sharp thresholds for the random-cluster and Ising models}.
+\emph{The Annals of Applied Probability} \textbf{21} (2011), 240--265.
+See \href{https://arxiv.org/pdf/0903.1501\#page=9}{Theorem 5.1 and equations (5.3) and (5.4)}.}
+\endgroup
+
+\par\addvspace{10pt}
+\hairline
+\vspace{7pt}
+{\small\sffamily\color{muted}\textbf{Acknowledgment.}
+The mathematics, exposition and formalization were developed with OpenAI Codex
+(GPT-6.3 Astra). Claude Fable 5.2 reviewed an earlier mathematical argument.\par}
+\label{lastpage}
+\end{document}
