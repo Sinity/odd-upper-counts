@@ -1,3 +1,9 @@
+/-
+Copyright (c) 2026 Sinity. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Sinity
+-/
+
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
@@ -41,13 +47,13 @@ itself, and the empty family counts. Thus log of the cardinality is
 defined for all n, including n = 0.
 -/
 
-namespace OMA.S_mo_420184
+namespace OMA.OddUpperCounts
 
 /-- The families S of subsets of Fin n in which every member lies in an odd number of members. -/
 @[expose] public def F (n : ℕ) : Finset (Finset (Finset (Fin n))) :=
   Finset.univ.filter (fun S => ∀ X ∈ S, Odd ((S.filter (fun Y => X ⊆ Y)).card))
 
-end OMA.S_mo_420184
+end OMA.OddUpperCounts
 
 /-!
 # Counting families with odd upper counts
@@ -76,7 +82,7 @@ Ising models, Theorem 5.1 (arXiv:0903.1501). The proof here is self-contained
 apart from Mathlib, including its four functions theorem and FKG inequality.
 -/
 
-namespace OMA.S_mo_420184
+namespace OMA.OddUpperCounts
 
 def exactAsymptotic : Prop :=
   Filter.Tendsto (fun n : ℕ => Real.logb 2 ((F n).card : ℝ) / (2 : ℝ) ^ n)
@@ -105,11 +111,11 @@ theorem mem_iff_even_strict {n : ℕ} (S : Finset (Finset (Fin n))) :
   rw [Nat.odd_iff, Nat.even_iff]
   omega
 
-end OMA.S_mo_420184
+end OMA.OddUpperCounts
 
 namespace Parity
 
-open OMA.S_mo_420184
+open OMA.OddUpperCounts
 
 abbrev Site (n : ℕ) := Finset (Fin n)
 abbrev Bit := ZMod 2
@@ -219,7 +225,6 @@ theorem fibre_le (w : ι → Label) :
         split_ifs <;> ring
       change readout ((x - z) i) (D (x - z) i) (w i) = 0
       rw [map_sub, Pi.sub_apply, Pi.sub_apply, sub, hx' i, hz' i, sub_self]
-
     · intro x _ y _ hxy
       exact sub_left_inj.mp hxy
   · rw [not_nonempty_iff_eq_empty.mp h, card_empty]
@@ -398,8 +403,10 @@ private lemma split_cost (i : ι) (s : Finset ι) (hi : i ∉ s) (g : Fn ι) :
     ring
   rw [ha, hb, ← split_mass]
 
-private lemma constant_of_toggle (g : Fn ι) (h : ∀ i x, g (toggle i x) = g x)
-    (x y : ι → Bool) : g x = g y := by
+omit [Fintype ι] in
+private lemma constant_of_toggle [Finite ι] (g : Fn ι)
+    (h : ∀ i x, g (toggle i x) = g x) (x y : ι → Bool) : g x = g y := by
+  cases nonempty_fintype ι
   suffices ∀ s : Finset ι, ∀ z : ι → Bool, (∀ i ∉ s, z i = y i) → g z = g y from
     this univ x (by simp)
   intro s
@@ -428,7 +435,7 @@ private lemma constant_of_toggle (g : Fn ι) (h : ∀ i x, g (toggle i x) = g x)
 private lemma fourth (i : ι) (u v : Fn ι) (hu : ∀ x, u (toggle i x) = u x)
     (hv : ∀ x, v (toggle i x) = -v x)
     {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (ha : (𝔼 x, (u x)^4) ≤ A^2) (hb : (𝔼 x, (v x)^4) ≤ B^2) :
+    (ha : (𝔼 x, (u x) ^ 4) ≤ A ^ 2) (hb : (𝔼 x, (v x) ^ 4) ≤ B ^ 2) :
     (𝔼 x, (u x + v x / 2)^4) ≤ (A+B)^2 := by
   have hc := expect_mul_sq_le_sq_mul_sq univ (fun x => (u x)^2) (fun x => (v x)^2)
   simp only [← pow_mul, show 2*2 = 4 by decide] at hc
@@ -546,7 +553,7 @@ private lemma pointwise (K a b : ℝ) (ha : |a| ≤ 1) :
 private lemma small (s : Finset ι) (n : ℕ) (g : Fn ι) (c : ι → ℝ)
     (hc : ∀ j ∉ s, c j ^ 2 = 1)
     (hg : ∀ j ∉ s, ∀ x, g (toggle j x) = c j * g x)
-    (hb : ∀ x, |g x| ≤ 1) (hs : ((2:ℝ)^n)^4 * size g ≤ 1) :
+    (hb : ∀ x, |g x| ≤ 1) (hs : ((2 : ℝ) ^ n) ^ 4 * size g ≤ 1) :
     n * mass g ≤ cost s g + 2 * size g := by
   obtain ⟨u, _, hu, h⟩ := dual s n g c hc hg
   have hm : mass g ≤ size g := by
@@ -583,7 +590,7 @@ remaining first differences, while the Dirichlet energies split exactly. -/
 private theorem variance (s : Finset ι) (n : ℕ) (g : Fn ι)
     (hg : ∀ j ∉ s, ∀ x, g (toggle j x) = g x)
     (hb : ∀ x, |g x| ≤ 1)
-    (hs : ∀ j ∈ s, ((2:ℝ)^n)^4 * size (diff j g) ≤ 1) :
+    (hs : ∀ j ∈ s, ((2 : ℝ) ^ n) ^ 4 * size (diff j g) ≤ 1) :
     n * (mass g - (𝔼 x, g x)^2) ≤ cost s g + 2 * ∑ j ∈ s, size (diff j g) := by
   induction s using Finset.induction_on generalizing g with
   | empty =>
@@ -684,19 +691,19 @@ namespace Parity.Grid
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {n : ℕ}
 
-def prob (f : (ι → Fin (2^n)) → Bool) : ℝ :=
+def prob (f : (ι → Fin (2 ^ n)) → Bool) : ℝ :=
   𝔼 x, if f x then (1 : ℝ) else 0
 
-def swing (f : (ι → Fin (2^n)) → Bool) (i : ι) : ℝ :=
+def swing (f : (ι → Fin (2 ^ n)) → Bool) (i : ι) : ℝ :=
   𝔼 x, ((if f (Function.update x i ⊤) then (1 : ℝ) else 0) -
     (if f (Function.update x i ⊥) then (1 : ℝ) else 0))
 
 private abbrev Bits (n : ℕ) := Fin n → Bool
 
-private def spanB (g : Fin (2^n) → Bool) : ℝ :=
+private def spanB (g : Fin (2 ^ n) → Bool) : ℝ :=
   (if g ⊤ then 1 else 0) - (if g ⊥ then 1 else 0)
 
-private lemma point (g : Fin (2^n) → Bool) (hg : Monotone g) (x y : Fin (2^n)) :
+private lemma point (g : Fin (2 ^ n) → Bool) (hg : Monotone g) (x y : Fin (2 ^ n)) :
     (if g x = g y then (0 : ℝ) else 1) ≤ spanB g := by
   have h₁ := hg (show (⊥ : Fin (2^n)) ≤ x from bot_le)
   have h₂ := hg (show (⊥ : Fin (2^n)) ≤ y from bot_le)
@@ -706,13 +713,13 @@ private lemma point (g : Fin (2^n) → Bool) (hg : Monotone g) (x y : Fin (2^n))
   revert h₁ h₂ h₃ h₄
   cases g ⊤ <;> cases g ⊥ <;> cases g x <;> cases g y <;> norm_num
 
-private lemma bit_bound (g : Fin (2^n) → Bool) (hg : Monotone g)
-    (e : Bits n ≃ Fin (2^n)) (i : Fin n) :
+private lemma bit_bound (g : Fin (2 ^ n) → Bool) (hg : Monotone g)
+    (e : Bits n ≃ Fin (2 ^ n)) (i : Fin n) :
     Fair.influence (g ∘ e) i ≤ spanB g := by
   conv_rhs => rw [← Fintype.expect_const (ι := Bits n) (spanB g)]
   exact expect_le_expect fun _ _ => point g hg _ _
 
-private def half (b : Bool) (x : Fin (2^n)) : Fin (2^(n+1)) :=
+private def half (b : Bool) (x : Fin (2 ^ n)) : Fin (2 ^ (n + 1)) :=
   ⟨if b then 2^n + x.val else x.val, by rw [pow_succ]; split <;> omega⟩
 
 private lemma half_mono (b : Bool) : Monotone (half (n := n) b) := by
@@ -735,7 +742,7 @@ private def cons (n : ℕ) : Bool × Bits n ≃ Bits (n+1) :=
 private lemma changeVar {A B : Type} [Fintype A] [Fintype B] (e : A ≃ B) (g : B → ℝ) :
     (𝔼 x, g (e x)) = 𝔼 y, g y := Fintype.expect_equiv e _ _ fun _ => rfl
 
-private lemma tail_bit (f : Bits (n+1) → Bool) (i : Fin n) :
+private lemma tail_bit (f : Bits (n + 1) → Bool) (i : Fin n) :
     Fair.influence f i.succ =
       (Fair.influence (fun x => f (cons n (true, x))) i +
        Fair.influence (fun x => f (cons n (false, x))) i) / 2 := by
@@ -745,7 +752,7 @@ private lemma tail_bit (f : Bits (n+1) → Bool) (i : Fin n) :
   simp [cons, Fin.consEquiv, ← Fin.cons_update]
   rfl
 
-private lemma ordered_spans (g : Fin (2^(n+1)) → Bool) (hg : Monotone g) :
+private lemma ordered_spans (g : Fin (2 ^ (n + 1)) → Bool) (hg : Monotone g) :
     spanB (g ∘ half (n := n) true) + spanB (g ∘ half (n := n) false) ≤ spanB g := by
   let r : Fin (2^(n+1)) → ℝ := fun x => if g x then 1 else 0
   have hr : Monotone r := by
@@ -797,22 +804,22 @@ private lemma resample {A : Type} [Fintype A] [Nonempty A] (i : ι)
   rw [← univ_product_univ, expect_product, expect_product] at he
   simpa only [s, Fintype.expect_const] using he.symm
 
-private def decode (e : Bits n ≃ Fin (2^n)) :
+private def decode (e : Bits n ≃ Fin (2 ^ n)) :
     (ι × Fin n → Bool) ≃ (ι → Fin (2^n)) :=
   (Equiv.curry ι (Fin n) Bool).trans ((Equiv.refl ι).arrowCongr e)
 
-private def fibre (f : (ι → Fin (2^n)) → Bool) (i : ι) (x : ι → Fin (2^n)) :=
+private def fibre (f : (ι → Fin (2 ^ n)) → Bool) (i : ι) (x : ι → Fin (2 ^ n)) :=
   fun t => f (Function.update x i t)
 
 omit [Fintype ι] in
-private lemma fibre_mono (f : (ι → Fin (2^n)) → Bool) (hf : Monotone f)
-    (i : ι) (x : ι → Fin (2^n)) : Monotone (fibre f i x) := by
+private lemma fibre_mono (f : (ι → Fin (2 ^ n)) → Bool) (hf : Monotone f)
+    (i : ι) (x : ι → Fin (2 ^ n)) : Monotone (fibre f i x) := by
   intro a b hab
   apply hf
   intro j
   by_cases h : j = i <;> simp [h, hab]
 
-private lemma disintegrate (e : Bits n ≃ Fin (2^n)) (f : (ι → Fin (2^n)) → Bool)
+private lemma disintegrate (e : Bits n ≃ Fin (2 ^ n)) (f : (ι → Fin (2 ^ n)) → Bool)
     (i : ι) (j : Fin n) :
     Fair.influence (f ∘ decode e) (i,j) =
       𝔼 x, Fair.influence (fibre f i x ∘ e) j := by
@@ -884,14 +891,14 @@ theorem kkl (fair : ∀ ε : ℝ, 0 < ε →
 
 open Filter Topology
 
-def cut (p : ℝ) {n : ℕ} (k : Fin (2^n)) : Prop :=
+def cut (p : ℝ) {n : ℕ} (k : Fin (2 ^ n)) : Prop :=
   k.rev.val < ⌊p * (2:ℝ)^n⌋₊
 
-instance decidableCut (p : ℝ) {n : ℕ} (k : Fin (2^n)) : Decidable (cut p k) := by
+instance decidableCut (p : ℝ) {n : ℕ} (k : Fin (2 ^ n)) : Decidable (cut p k) := by
   unfold cut
   infer_instance
 
-theorem cut_mono {p q : ℝ} {n : ℕ} {k l : Fin (2^n)} (hp : p ≤ q) (hk : k ≤ l) :
+theorem cut_mono {p q : ℝ} {n : ℕ} {k l : Fin (2 ^ n)} (hp : p ≤ q) (hk : k ≤ l) :
     cut p k → cut q l := fun h =>
   lt_of_le_of_lt (Fin.rev_le_rev.mpr hk : l.rev.val ≤ k.rev.val)
     (lt_of_lt_of_le h (Nat.floor_mono (mul_le_mul_of_nonneg_right hp (by positivity))))
@@ -950,7 +957,8 @@ theorem cond_mono (μ f : Finset ι → ℝ) (hpos : ∀ t, 0 < μ t)
     cond μ f s a ≤ cond μ f s b := by
   have hp {d : Finset ι} (hd : d ⊆ s) : 0 < ∑ t ∈ fiber s d, μ t := by
     exact sum_pos (fun t _ => hpos t) ⟨d, mem_filter.mpr ⟨mem_univ _, inter_eq_left.mpr hd⟩⟩
-  rw [cond, cond, div_le_div_iff₀ (hp (hab.trans hbs)) (hp hbs), mul_comm (∑ t ∈ fiber s b, μ t * f t)]
+  rw [cond, cond, div_le_div_iff₀ (hp (hab.trans hbs)) (hp hbs),
+    mul_comm (∑ t ∈ fiber s b, μ t * f t)]
   unfold fiber
   simp only [sum_filter]
   refine four_functions_theorem_univ _ _ _ _ ?_ ?_ ?_ ?_ ?_
@@ -1162,7 +1170,7 @@ private lemma perturb (s : Finset ι) (X : ∀ n, Cube ι n → Finset ι)
   rw [expect_add_distrib, Fintype.expect_const] at hhi
   constructor <;> linarith
 
-private def step (s : Finset ι) (i : ι) (a : Finset ι) {n : ℕ} (k : Fin (2^n)) :=
+private def step (s : Finset ι) (i : ι) (a : Finset ι) {n : ℕ} (k : Fin (2 ^ n)) :=
   if Grid.cut (cond μ (bit i) s a) k then insert i a else a
 
 include hp in
@@ -1405,12 +1413,14 @@ private lemma swap_mem (i : ι) (s : Finset ι) : i ∈ swapBit i s ↔ i ∉ s 
 private def resample (ν : Finset ι → ℝ) (i : ι) (s : Finset ι) :=
   (ν s + ν (swapBit i s)) / 2
 
-private lemma resample_fkg (ν : Finset ι → ℝ) (i : ι)
+omit [Fintype ι] in
+private lemma resample_fkg [Finite ι] (ν : Finset ι → ℝ) (i : ι)
     (hp : ∀ s, 0 < ν s) (hl : ∀ s t, ν s * ν t ≤ ν (s ∩ t) * ν (s ∪ t))
     (s t : Finset ι) :
     resample ν i s * resample ν i t ≤ resample ν i (s ∩ t) * resample ν i (s ∪ t) := by
+  cases nonempty_fintype ι
   let w := fun (s x : Finset ι) => if x.erase i = s.erase i then ν x else 0
-  have hw (a x) : 0 ≤ w a x := by unfold w; split; exact (hp x).le; exact le_rfl
+  have hw (a x) : 0 ≤ w a x := by unfold w; split <;> [exact (hp x).le; exact le_rfl]
   have he (a) : resample ν i a = (∑ x, w a x) / 2 := by
     have hd : a ≠ swapBit i a := by
       intro h
@@ -1635,7 +1645,8 @@ private def diff (p : ι → ℝ) (f : Finset ι → ℝ) (i : ι) :=
     ∑ s, weight (Function.update p i 0) s * f s
 
 private lemma diff_eq (p : ι → ℝ) (f : Finset ι → ℝ) (i : ι) :
-    diff p f i = ∑ s ∈ univ.filter (fun s : Finset ι => i ∉ s), rest p i s * (f (insert i s) - f s) := by
+    diff p f i = ∑ s ∈ univ.filter (fun s : Finset ι => i ∉ s),
+      rest p i s * (f (insert i s) - f s) := by
   simp only [diff, set_weight, mul_sub, sum_sub_distrib]
   congr 1
   · calc
@@ -1819,7 +1830,7 @@ private lemma derivative_small (p : ι → ℝ) (E : Finset ι → Prop) [Decida
 
 private lemma small_influence (p : ι → ℝ) (f : Finset ι → ℝ)
     (hf : Monotone f) (hp : ∀ i, 0 < p i) (hu : ∀ i, p i < 1)
-    {N : ℕ} {b t : ℝ} (ht : 0 < t) (hN : b < (N:ℝ) * t)
+    {N : ℕ} {b t : ℝ} (ht : 0 < t) (hN : b < (N : ℝ) * t)
     (hs : ∑ j, diff p f j ≤ b) (i : ι)
     (ho : (∀ s : Finset ι, f (insert i s) = f (s.erase i)) ∨
       ∃ T : Finset ι, N ≤ T.card ∧ ∀ j ∈ T, ∃ σ : Equiv.Perm ι, σ i = j ∧
@@ -2116,8 +2127,8 @@ private lemma mixed (G : Finset (Finset (Fin n))) (i : Finset (Fin n))
 theorem distance (G T : Finset (Finset (Fin n))) (r k : ℕ)
     (up : ∀ i ∈ G, ∀ j, i ⊆ j → j ∈ G)
     (hne : T.Nonempty) (hr : ∀ i ∈ T, i.card = r)
-    (hgood : ∀ i ∈ T, (k - 1)*n < c G i * (n - i.card - c G i))
-    (hz : ∀ j ∈ G, j.card = r+2 → ∑ i ∈ T, W G i j = 0) :
+    (hgood : ∀ i ∈ T, (k - 1) * n < c G i * (n - i.card - c G i))
+    (hz : ∀ j ∈ G, j.card = r + 2 → ∑ i ∈ T, W G i j = 0) :
     k ≤ T.card := by
   obtain ⟨i,hi⟩ := hne
   let A := univ.filter (fun a : Fin n => a ∉ i ∧ insert a i ∈ G)
@@ -2237,7 +2248,7 @@ private lemma overwrite (B : Fin m → Finset (Fin n))
 
 private lemma few (B : Fin m → Finset (Fin n))
     (dis : Pairwise (fun s t => Disjoint (B s) (B t))) (size : ∀ t, #(B t) = h)
-    (K Q : ℕ) (pos : 0 < K) (space : Q * K * 2^h ≤ m*h) :
+    (K Q : ℕ) (pos : 0 < K) (space : Q * K * 2 ^ h ≤ m * h) :
     Q * #(low B K) ≤ 2^n := by
   classical
   let D (j : Finset (Fin n)) (t : Fin m) := t ∈ near B j ∧ #(near B j) ≤ K
@@ -2268,7 +2279,7 @@ private lemma mem_full {B : Fin m → Finset (Fin n)} {i : Finset (Fin n)} :
     i ∈ full B ↔ ∃ t, B t ⊆ i := by simp [full]
 
 private lemma sparse (B : Fin m → Finset (Fin n)) (size : ∀ t, #(B t) = h)
-    (Q : ℕ) (space : Q*m ≤ 2^h) (hn : h ≤ n) : Q * #(full B) ≤ 2^n := by
+    (Q : ℕ) (space : Q * m ≤ 2 ^ h) (hn : h ≤ n) : Q * #(full B) ≤ 2 ^ n := by
   have small (t : Fin m) (_ : t ∈ (univ : Finset (Fin m))) :
       #{i | B t ⊆ i} ≤ 2^(n-h) := by
     have sub : (univ.filter fun i => B t ⊆ i) ⊆
@@ -2326,7 +2337,7 @@ private lemma bounds (B : Fin m → Finset (Fin n))
   apply (card_le_card sub).trans
   simpa using card_biUnion_le_card_mul univ B h (fun t _ => (size t).le)
 
-private lemma blocks (hn : m*h ≤ n) : ∃ B : Fin m → Finset (Fin n),
+private lemma blocks (hn : m * h ≤ n) : ∃ B : Fin m → Finset (Fin n),
     Pairwise (fun s t => Disjoint (B s) (B t)) ∧ ∀ t, #(B t) = h := by
   obtain ⟨f⟩ := Function.Embedding.nonempty_of_card_le
     (show Fintype.card (Fin m × Fin h) ≤ Fintype.card (Fin n) by simpa using hn)
@@ -2366,9 +2377,9 @@ private lemma params (Q K : ℕ) (_hq : 0 < Q) (hk : 0 < K) :
   exact le_of_eq (by ring)
 
 private lemma threshold (Q M k L u v : ℕ)
-    (hn : 4*Q*(M+1) ≤ n) (hn' : 0 < n)
-    (hl : n < 2*Q*(L+1)) (hu : L ≤ u) (hv : v ≤ M)
-    (hv' : 4*Q*k + 1 ≤ v) :
+    (hn : 4 * Q * (M + 1) ≤ n) (hn' : 0 < n)
+    (hl : n < 2 * Q * (L + 1)) (hu : L ≤ u) (hv : v ≤ M)
+    (hv' : 4 * Q * k + 1 ≤ v) :
     (k-1)*n < v * (u-v) := by
   have h : n ≤ 4*Q*(u-v) := by
     have aux : L ≤ (u-v)+M := by omega
@@ -2398,7 +2409,9 @@ theorem exists_guard (k P : ℕ) (hP : 0 < P) :
   let L := n/(2*Q)
   let S : Fin n → Finset (Fin n) := fun t => {t}
   have hx : n < 2*Q*(L+1) := Nat.lt_mul_div_succ n (by positivity)
-  have hl : 0 < L := Nat.div_pos (by nlinarith only [hn,Nat.zero_le (Q*(m*h)),Nat.zero_le (m*h),Nat.zero_le h, hq]) (by positivity)
+  have hl : 0 < L := by
+    apply Nat.div_pos _ (by positivity)
+    nlinarith only [hn,Nat.zero_le (Q*(m*h)),Nat.zero_le (m*h),Nat.zero_le h, hq]
   have a := sparse B size Q hm (by omega)
   have b := few B dis size K Q hk hspace
   have d : Q * #(low S L) ≤ 2^n := by
@@ -2503,6 +2516,7 @@ private lemma information (C : Submodule F (ι → F)) (v : ι → F)
     simp [he j hj l hl, Ne.symm hn]
   exact (congrFun e i).trans (by simp [Finset.sum_apply])
 
+omit [DecidableEq ι] in
 private lemma average (C : Submodule F (ι → F)) (v : ι → F)
     (hm : ∀ c ∈ C, #{i | v i ≠ 0} ≤ #{i | (v+c) i ≠ 0})
     (S P H : Finset ι) (hS : ∀ i ∈ S, v i = 0) (hp : P ⊆ S)
@@ -2526,7 +2540,8 @@ private lemma average (C : Submodule F (ι → F)) (v : ι → F)
       intro d
       change (if v i + (d.val i + c i) ≠ 0 then 1 else 0) + w i d = 1
       simp only [w, Pi.add_apply, ← add_assoc, bit _ e]
-      exact (show ∀ a : F, (if a+1 ≠ 0 then 1 else 0) + (if a ≠ 0 then 1 else 0) = (1 : ℕ) by decide) _
+      exact (show ∀ a : F, (if a+1 ≠ 0 then 1 else 0) + (if a ≠ 0 then 1 else 0) = (1 : ℕ) by
+        decide) _
     have hs := sum_congr (s₁ := univ) rfl (fun d _ => h d)
     simpa [sum_add_distrib, Equiv.sum_comp, m] using hs
   have pt (i : ι) :
@@ -2547,7 +2562,8 @@ private lemma average (C : Submodule F (ι → F)) (v : ι → F)
     simp [hi, pi, si]; omega
   have lo : m * #{i | v i ≠ 0} ≤ ∑ i, ∑ d : D, w i d := by
     rw [sum_comm]
-    simp only [w, sum_boole, Nat.cast_id]; simpa [m] using sum_le_sum (s := univ) (fun d _ => hm (d : D).val d.property.1)
+    simp only [w, sum_boole, Nat.cast_id]
+    simpa [m] using sum_le_sum (s := univ) (fun d _ => hm (d : D).val d.property.1)
   have hi := sum_le_sum (s := univ) (fun i _ => pt i)
   simp only [sum_add_distrib, ← mul_sum, sum_boole, filter_mem_eq_inter, univ_inter,
     sum_const, card_univ, smul_eq_mul] at hi
@@ -2584,6 +2600,7 @@ private lemma greedy (S T : Finset ι) (b : ι → ι → F) :
   rw [card_insert_of_notMem jp] at ha
   omega
 
+omit [DecidableEq ι] in
 theorem covering (C : Submodule (ZMod 2) (ι → ZMod 2)) (a : ι → ZMod 2)
     (k : ℕ) (_hk : 0 < k)
     (hd : ∀ s : Finset ι, s.Nonempty → (∀ c ∈ C, ∑ i ∈ s, c i = 0) → k ≤ s.card) :
@@ -2627,7 +2644,6 @@ theorem covering (C : Submodule (ZMod 2) (ι → ZMod 2)) (a : ι → ZMod 2)
       simp [bit _ e]
     rw [eq]
     exact (show ∀ x : ZMod 2, x + x = 0 by decide) (d i)
-
   have dis : (R : Set ι).PairwiseDisjoint A := by
     intro i hi l hl ne
     apply Finset.disjoint_left.mpr
@@ -2647,7 +2663,8 @@ theorem covering (C : Submodule (ZMod 2) (ι → ZMod 2)) (a : ι → ZMod 2)
   change 5*k * #T ≤ 4*k*(Fintype.card ι - Module.finrank (ZMod 2) C) + Fintype.card ι
   have re : #R + #H = #T := card_sdiff_add_card_eq_card ht
   have aux : 5 * #T ≤ 4 * (Fintype.card ι - #S) + #R := by omega
-  have le : Fintype.card ι - #S ≤ Fintype.card ι - Module.finrank (ZMod 2) C := Nat.sub_le_sub_left hr _
+  have le : Fintype.card ι - #S ≤ Fintype.card ι - Module.finrank (ZMod 2) C :=
+    Nat.sub_le_sub_left hr _
   have aux := aux.trans (Nat.add_le_add_right (Nat.mul_le_mul_left 4 le) _)
   linarith [Nat.mul_le_mul_left k aux]
 end Parity
@@ -2783,14 +2800,15 @@ lemma guard_zero {G : Family n} (up : Up G) {i : Site n} (hi : i ∈ G) (j : Sit
   rw [he, sum_const, nsmul_eq_mul, mul_one, ZMod.natCast_eq_zero_iff_even]
   by_cases hij : i < j
   · rw [card_Ioo_finset hij.le]
-    have h := Even.pow_of_ne_zero (by decide : Even (2 : ℕ)) (Nat.sub_ne_zero_of_lt (card_lt_card hij))
+    have h := Even.pow_of_ne_zero (by decide : Even (2 : ℕ))
+      (Nat.sub_ne_zero_of_lt (card_lt_card hij))
     rw [Nat.even_iff] at h ⊢
     omega
   · rw [Ioo_eq_empty hij, card_empty]
     exact Even.zero
 
 lemma guard_column {G : Family n} (up : Up G) (w : Labelling n) (x : Word n) (r k : ℕ)
-    (j : Site n) (hj : j.card = r+2) :
+    (j : Site n) (hj : j.card = r + 2) :
     (fun i : B w r => Guard.W G i.val j) ∈ changes G w x r k := by
   refine ⟨guardMove G j, ⟨fun i hi => ?_, fun i hi _ => ?_⟩,
     fun i _ => (D_guardMove G j i.val).symm⟩
@@ -2870,7 +2888,7 @@ def progress (G : Family n) (w : Labelling n) (r : ℕ) (x : Word n) : Prop :=
       (w i ≠ 1 → readout (x i) (D n x i) (w i) = rhs (w i))
 
 lemma progress_change {G : Family n} {w : Labelling n} {r : ℕ} {x u : Word n}
-    (hp : progress G w (r+1) x) (hu : freeChange G w x r u) :
+    (hp : progress G w (r + 1) x) (hu : freeChange G w x r u) :
     progress G w (r+1) (x+u) := by
   constructor
   · intro i hi
@@ -2896,7 +2914,7 @@ lemma D_setLayer {G : Family n} (up : Up G) (w : Labelling n) (r : ℕ) (x : Wor
     (fun h => (h.trans_lt (card_lt_card hs)).ne')
 
 lemma progress_setLayer {G : Family n} (up : Up G) {w : Labelling n} {r : ℕ} {x : Word n}
-    (hp : progress G w (r+1) x) : progress G w r (setLayer G w r x) := by
+    (hp : progress G w (r + 1) x) : progress G w r (setLayer G w r x) := by
   constructor
   · intro i hi
     exact (D_setLayer up w r x i (Or.inl hi)).trans (hp.1 i hi)
@@ -2923,7 +2941,7 @@ noncomputable def cost (G : Family n) (w : Labelling n) (k r : ℕ) : ℕ :=
   (B w r).card + 5*k*(slice (bad G k) r).card
 
 lemma advance {G : Family n} (up : Up G) {w : Labelling n} {r : ℕ} {x : Word n}
-    (hp : progress G w (r+1) x) (k : ℕ) (hk : 0 < k) :
+    (hp : progress G w (r + 1) x) (k : ℕ) (hk : 0 < k) :
     ∃ z, progress G w r z ∧
     (∀ s, r < s → failed G w z s = failed G w x s) ∧
     5*k*(failed G w z r).card ≤ cost G w k r + 4*k*(failed G w x (r+1)).card := by
@@ -2988,7 +3006,7 @@ lemma cost_sum (G : Family n) (w : Labelling n) (k : ℕ) :
     (Nat.mul_le_mul_left _ (slice_card_le _ _))
 
 lemma descend {G : Family n} (up : Up G) (w : Labelling n) (k : ℕ) (hk : 0 < k)
-    (r : ℕ) (hr : r ≤ n+1) :
+    (r : ℕ) (hr : r ≤ n + 1) :
     ∃ x, progress G w r x ∧
       k * (∑ s ∈ Ico r (n+1), (failed G w x s).card) + 4*k*(failed G w x r).card ≤
         ∑ s ∈ Ico r (n+1), cost G w k s := by
@@ -3052,7 +3070,7 @@ end Parity.Layers
 /- From the expected boundary rank estimate to the lower asymptotic. -/
 namespace Parity
 open Finset Filter
-open OMA.S_mo_420184
+open OMA.OddUpperCounts
 open scoped BigOperators
 
 lemma exp_expect_bound {α : Type} [Fintype α] [Nonempty α] (g : α → ℝ) :
@@ -3071,25 +3089,25 @@ lemma exp_expect_bound {α : Type} [Fintype α] [Nonempty α] (g : α → ℝ) :
 
 lemma log_lower_finite (n : ℕ) (pick : Layers.Labelling n → Word n)
     (hpick : ∀ w, good (pick w)) (β : ℝ) :
-    (2:ℝ)^n * Real.log (3/2) ≤ Real.log ((OMA.S_mo_420184.F n).card : ℝ) +
+    (2:ℝ)^n * Real.log (3/2) ≤ Real.log ((OMA.OddUpperCounts.F n).card : ℝ) +
       β * (𝔼 w, (Labels.misses (D n) (pick w) w : ℝ)) + (2:ℝ)^n * Real.exp (-β)/2 := by
   let g := fun w => (Labels.misses (D n) (pick w) w : ℝ) * (-β)
   have hcard : Fintype.card (Layers.Labelling n) = 3 ^ (2^n : ℕ) := by
     simp [Layers.Labelling, Labels.Label]
-  have hcount : (Labels.solutions (D n)).card = (OMA.S_mo_420184.F n).card := by
+  have hcount : (Labels.solutions (D n)).card = (OMA.OddUpperCounts.F n).card := by
     rw [count_words]
     rfl
   have h1 : (3:ℝ)^(2^n : ℕ) * Real.exp (𝔼 w, g w) ≤
-      ((OMA.S_mo_420184.F n).card : ℝ) * (2 + Real.exp (-β))^(2^n : ℕ) := by
+      ((OMA.OddUpperCounts.F n).card : ℝ) * (2 + Real.exp (-β))^(2^n : ℕ) := by
     have h := mul_le_mul_of_nonneg_left (exp_expect_bound g)
       (Nat.cast_nonneg (α := ℝ) (Fintype.card (Layers.Labelling n)))
     rw [Fintype.card_mul_expect, hcard] at h
     push_cast at h
     apply h.trans
-    simp only [g, Real.exp_natCast_mul]
+    simp only [g, Real.exp_nat_mul]
     have hw := Labels.weighted_bound (D n) (Real.exp (-β)) (Real.exp_pos _).le pick hpick
     rwa [hcount, site_card] at hw
-  have hf : (0:ℝ) < (OMA.S_mo_420184.F n).card := by exact_mod_cast count_pos n
+  have hf : (0:ℝ) < (OMA.OddUpperCounts.F n).card := by exact_mod_cast count_pos n
   have hl := Real.log_le_log (by positivity) h1
   rw [Real.log_mul (by positivity) (Real.exp_pos _).ne', Real.log_exp,
       Real.log_mul hf.ne' (by positivity), Real.log_pow, Real.log_pow] at hl
@@ -3139,8 +3157,8 @@ theorem approximate (hR : RankEstimate) (ε : ℝ) (hε : 0 < ε) :
   nlinarith only [h, mul_le_mul_of_nonneg_left hdef hk'.le,
     mul_le_mul_of_nonneg_right he.le (show 0 ≤ (2:ℝ)^n by positivity)]
 
-theorem lower (hR : RankEstimate) (a : ℝ) (ha : a < Real.log (3/2)) :
-    ∀ᶠ n : ℕ in atTop, a < Real.log ((OMA.S_mo_420184.F n).card : ℝ) / (2:ℝ)^n := by
+theorem lower (hR : RankEstimate) (a : ℝ) (ha : a < Real.log (3 / 2)) :
+    ∀ᶠ n : ℕ in atTop, a < Real.log ((OMA.OddUpperCounts.F n).card : ℝ) / (2:ℝ)^n := by
   let ε := Real.log (3/2) - a
   have hε : 0 < ε := sub_pos.mpr ha
   obtain ⟨β, hβ, hsmall⟩ := ((eventually_gt_atTop (0:ℝ)).and
@@ -3176,6 +3194,9 @@ def rank (R V : Finset α) := finrank K (space M R V)
 def active (i : α) (R V : Finset α) : Prop :=
   row M V i ∉ space M (R.erase i) V
 
+noncomputable instance decidableActive (i : α) (R V : Finset α) : Decidable (active M i R V) :=
+  Classical.propDecidable _
+
 def pivots (U R V : Finset α) : Finset α := by
   classical
   exact U.filter fun i => active M i R V
@@ -3191,9 +3212,11 @@ lemma subspace_mono {R T : Finset α} (h : R ⊆ T) (V : Finset α) :
     space M R V ≤ space M T V :=
   Submodule.span_mono (Set.image_mono (show (R : Set α) ⊆ T from h))
 
-omit [DecidableEq α] in
-lemma rank_mono_left {R T : Finset α} (h : R ⊆ T) (V : Finset α) :
-    rank M R V ≤ rank M T V := Submodule.finrank_mono (subspace_mono M h V)
+omit [Fintype α] [DecidableEq α] in
+lemma rank_mono_left [Finite α] {R T : Finset α} (h : R ⊆ T) (V : Finset α) :
+    rank M R V ≤ rank M T V := by
+  cases nonempty_fintype α
+  exact Submodule.finrank_mono (subspace_mono M h V)
 
 omit [Fintype α] [DecidableEq α] in
 lemma range_row (R V : Finset α) :
@@ -3205,20 +3228,22 @@ lemma range_row (R V : Finset α) :
   · rintro ⟨i,hi,rfl⟩
     exact ⟨⟨i,hi⟩,rfl⟩
 
-omit [DecidableEq α] in
-lemma rank_transpose (R V : Finset α) :
+omit [Fintype α] [DecidableEq α] in
+lemma rank_transpose [Finite α] (R V : Finset α) :
     rank M R V = rank (fun j i => M i j) V R := by
+  cases nonempty_fintype α
   let A : Matrix R V K := Matrix.of (fun i j => M i.val j.val)
   have he : Set.range A.row = row M V '' (R : Set α) := range_row M R V
   have he' : Set.range A.col = row (fun j i => M i j) R '' (V : Set α) :=
     range_row (fun j i => M i j) V R
-  have h := A.finrank_span_range_row.trans A.finrank_span_range_col.symm
+  have h := A.rank_eq_finrank_span_row.symm.trans A.rank_eq_finrank_span_cols
   rw [he, he'] at h
   exact h
 
-omit [DecidableEq α] in
-lemma rank_mono {R T V W : Finset α} (hr : R ⊆ T) (hv : V ⊆ W) :
+omit [Fintype α] [DecidableEq α] in
+lemma rank_mono [Finite α] {R T V W : Finset α} (hr : R ⊆ T) (hv : V ⊆ W) :
     rank M R V ≤ rank M T W := by
+  cases nonempty_fintype α
   apply (rank_mono_left M hr V).trans
   rw [rank_transpose M, rank_transpose M T W]
   exact rank_mono_left _ hv _
@@ -3246,14 +3271,17 @@ lemma active_mono {R T V W : Finset α} {i : α} (hr : T ⊆ R) (hv : V ⊆ W)
       Submodule.subset_span ⟨j, mem_erase.mpr ⟨h.1, hr h.2⟩, rfl⟩
   exact ha (hf hi)
 
-lemma rank_lower (R V : Finset α) : (pivots M R R V).card ≤ rank M R V := by
+omit [Fintype α] in
+lemma rank_lower [Finite α] (R V : Finset α) : (pivots M R R V).card ≤ rank M R V := by
+  cases nonempty_fintype α
   let P := pivots M R R V
   have sub : P ⊆ R := fun _ hi => ((mem_pivots M).mp hi).1
   have h : LinearIndepOn K (row M V) (P : Set α) := by
     rw [linearIndepOn_iff_notMem_span]
     intro i hi hi'
     apply ((mem_pivots M).mp hi).2
-    refine (Submodule.span_mono (Set.image_mono (show (P : Set α) \ {i} ⊆ (R.erase i : Finset α) from ?_))) hi'
+    refine (Submodule.span_mono (Set.image_mono
+      (show (P : Set α) \ {i} ⊆ (R.erase i : Finset α) from ?_))) hi'
     intro j hj
     exact mem_erase.mpr ⟨hj.2,sub hj.1⟩
   have he : rank M P V = P.card := by
@@ -3262,9 +3290,11 @@ lemma rank_lower (R V : Finset α) : (pivots M R R V).card ≤ rank M R V := by
     rw [← range_row, finrank_span_eq_card hh, Fintype.card_coe]
   exact he.ge.trans (rank_mono_left M sub V)
 
-lemma rank_upper (U R V : Finset α) :
+omit [Fintype α] in
+lemma rank_upper [Finite α] (U R V : Finset α) :
     rank M U V ≤ R.card + (pivots M U R V).card := by
   classical
+  cases nonempty_fintype α
   let P := pivots M U R V
   have hi : space M U V ≤ space M R V ⊔ space M P V := by
     apply Submodule.span_le.mpr
@@ -3322,7 +3352,6 @@ namespace Parity.Pivot
 open Finset ProductLaw
 open scoped symmDiff
 noncomputable section
-open Classical
 variable {α : Type} [Fintype α] [DecidableEq α]
 variable (M : α → α → K) (R V W : Finset α)
 
@@ -3333,6 +3362,10 @@ def cols (V : Finset α) (frozen : Bool) (S : Finset α) :=
 
 def event (M : α → α → K) (R V : Finset α) (frozen : Bool) (i : α) (S : Finset α) :=
   active M i (R \ S) (cols V frozen S)
+
+noncomputable instance decidableEvent (M : α → α → K) (R V : Finset α) (frozen : Bool) (i : α) :
+    DecidablePred (event M R V frozen i) :=
+  fun S => inferInstanceAs (Decidable (active M i (R \ S) (cols V frozen S)))
 
 omit [Fintype α] in
 lemma event_mono (f : Bool) (i : α) {S T : Finset α} (h : S ⊆ T) :
@@ -3462,9 +3495,11 @@ lemma expected_card (p q : ℝ) (hr : R ⊆ W) :
       exact (prob_mem _ i).trans (ite_eq_left (hr hi))
     _ = _ := by rw [sum_const, nsmul_eq_mul, mul_comm]
 
-lemma rank_loss (S : Finset α) (f : Bool) :
+omit [Fintype α] in
+lemma rank_loss [Finite α] (S : Finset α) (f : Bool) :
     (R ∩ S).card + (pivots M R (R ∩ S) (cols V f S)).card ≤
       R.card + rank M (R ∩ S) (cols V f S) := by
+  cases nonempty_fintype α
   let P := pivots M R (R ∩ S) (cols V f S)
   have hu : (R ∩ S) ∪ P ⊆ R := by
     intro i hi
@@ -3740,7 +3775,8 @@ lemma full_rank (n r : ℕ) :
     n*m ≤ ((n-r)+(r+1))*m := Nat.mul_le_mul_right _ (by omega)
     _ = m*(n-r) + m*(r+1) := by ring
     _ ≤ R.card*(n-r)+V.card*(r+1) :=
-      Nat.add_le_add (Nat.mul_le_mul_right _ (min_le_left _ _)) (Nat.mul_le_mul_right _ (min_le_right _ _))
+      Nat.add_le_add (Nat.mul_le_mul_right _ (min_le_left _ _))
+        (Nat.mul_le_mul_right _ (min_le_right _ _))
     _ ≤ n*d+n*d := Nat.add_le_add h1 h2
     _ = n*(2*d) := by ring
 
@@ -3844,7 +3880,7 @@ lemma expected_le (M : Site n → Site n → K) (R V : Family n) (p q : Site n �
   apply Nat.cast_le.mpr
   exact rank_mono _ (inter_subset_inter (Subset.refl _) h) (inter_subset_inter (Subset.refl _) h)
 
-theorem typical_rank (kkl : KKL) (δ : ℝ) (hd : 0 < δ) (hsmall : δ ≤ 1/100) :
+theorem typical_rank (kkl : KKL) (δ : ℝ) (hd : 0 < δ) (hsmall : δ ≤ 1 / 100) :
     ∃ N : ℕ, ∀ n r : ℕ, Typical N n r →
       layerErr n r ≤ 6*δ*(n.choose r) + |(n.choose r : ℝ)-n.choose (r+1)|/δ := by
   obtain ⟨N,hstep⟩ := rank_step kkl δ hd
@@ -3914,7 +3950,7 @@ theorem typical_rank (kkl : KKL) (δ : ℝ) (hd : 0 < δ) (hsmall : δ ≤ 1/100
 def exceptions (N n : ℕ) : Finset ℕ :=
   range (N+1) ∪ (range (N+2)).image (fun t => n-t) ∪ {n/2, n/2-1}
 
-lemma outside_typical (N n r : ℕ) (hr : r ∈ range (n+1)) (ht : r ∉ exceptions N n) :
+lemma outside_typical (N n r : ℕ) (hr : r ∈ range (n + 1)) (ht : r ∉ exceptions N n) :
     Typical N n r := by
   have hn := mem_range.mp hr
   simp only [exceptions, mem_union, mem_insert, mem_singleton] at ht
@@ -4117,7 +4153,8 @@ lemma short_inter (S T : Family n) : short (S ∩ T) = short S ⊓ short T := by
   · exact hx.1 i h
 
 lemma relative_supermod (A : Submodule Bit (Word n)) (S T : Family n) :
-    finrank Bit (A ⊓ short S : Submodule Bit (Word n)) + finrank Bit (A ⊓ short T : Submodule Bit (Word n)) ≤
+    finrank Bit (A ⊓ short S : Submodule Bit (Word n)) +
+      finrank Bit (A ⊓ short T : Submodule Bit (Word n)) ≤
       finrank Bit (A ⊓ short (S ∩ T) : Submodule Bit (Word n)) +
       finrank Bit (A ⊓ short (S ∪ T) : Submodule Bit (Word n)) := by
   have hle : (A ⊓ short S) ⊔ (A ⊓ short T) ≤ A ⊓ short (S ∪ T) :=
@@ -4160,8 +4197,9 @@ lemma jump_mono (i : Site n) {S T : Family n} (h : S ⊆ T) : jump i S ≤ jump 
     ext j
     by_cases he : j = i
     · simp [he]
-    · simp [he]
-      exact fun hj => h hj
+    · simp only [he, mem_inter, mem_insert, mem_erase, ne_eq, not_false_eq_true, true_and,
+        false_or]
+      exact and_iff_left_of_imp fun hj => h hj
   have hu : insert i S ∪ T.erase i = insert i T := by
     ext j
     by_cases he : j = i
@@ -4365,7 +4403,8 @@ lemma envelope_bound (z : Fin n) (d : Site n → ℕ) (S : Family n) :
       filter_mem_eq_inter,univ_inter]
   have hb' : ∑ i, badOne (flipSite z i) = E.card := (Equiv.sum_comp (flipSite z) badOne).trans hb
   have he : discrepancy z d' ≤ discrepancy z d + 2*E.card := by
-    rw [show 2*E.card = (∑ i, badOne i) + ∑ i, badOne (flipSite z i) by rw [hb,hb',two_mul], ← sum_add_distrib]
+    rw [show 2*E.card = (∑ i, badOne i) + ∑ i, badOne (flipSite z i) by
+      rw [hb,hb',two_mul], ← sum_add_distrib]
     unfold discrepancy
     rw [← sum_add_distrib]
     refine sum_le_sum fun i _ => ?_
@@ -4955,12 +4994,13 @@ private lemma face_rank (z : Fin n) (S T : Family n) :
     rintro _ ⟨p,rfl⟩ i hi
     change p.val.1.val i = 0 ∧ D n p.val.1.val i = 0
     by_cases hs : i ∈ S
-    · simp [faceU,hs] at hi
+    · simp only [faceU, mem_filter, hs, true_and, not_or, Decidable.not_not] at hi
       obtain ⟨hz,ht⟩ := hi
       obtain ⟨hy,dy⟩ := p.val.2.property (flipSite z i) ht
       have ha := congrFun (he p) (flipSite z i)
       have hb := congrFun (congrArg (D n) (he p)) (flipSite z i)
-      simp [lower_comm,lower_apply,hz,hy,dy] at ha hb
+      simp only [Pi.add_apply, lower_apply, mem_flipSite, hz, not_true_eq_false, ↓reduceIte,
+        flipSite_flip, hy, add_zero, Pi.zero_apply, map_add, lower_comm, dy, map_zero] at ha hb
       exact ⟨ha,hb⟩
     exact p.val.1.property i hs
   have h₁ := Submodule.finrank_mono hr
@@ -4980,7 +5020,8 @@ private lemma faceG_inj (z : Fin n) : Function.Injective (faceG z) := by
   ext i
   by_cases hi : z ∈ i
   · simpa [faceG,hi] using (show i ∈ (faceG z S).2 ↔ i ∈ (faceG z T).2 by rw [h])
-  simpa [faceG,hi] using (show flipSite z i ∈ (faceG z S).1 ↔ flipSite z i ∈ (faceG z T).1 by rw [h])
+  simpa [faceG,hi] using (show flipSite z i ∈ (faceG z S).1 ↔
+    flipSite z i ∈ (faceG z T).1 by rw [h])
 
 private lemma face_meet (z : Fin n) (S T : Family n) :
     faceE S ⊓ faceG z T = faceE (faceU z S T) := by
@@ -5012,7 +5053,8 @@ private lemma face_four (z : Fin n) (a b c d : Family n → ℝ)
     unfold lift
     rw [sum_comm]
     simp
-  have hpos (e : Family n → Family n × Family n) (f : Family n → ℝ) (hf : ∀ S, 0 ≤ f S) (p) : 0 ≤ lift e f p := by
+  have hpos (e : Family n → Family n × Family n) (f : Family n → ℝ) (hf : ∀ S, 0 ≤ f S) (p) :
+      0 ≤ lift e f p := by
     apply sum_nonneg
     intro S _
     split
@@ -5020,7 +5062,8 @@ private lemma face_four (z : Fin n) (a b c d : Family n → ℝ)
     · exact le_rfl
   have hev (e : Family n → Family n × Family n) (he : Function.Injective e) (f) (S) :
       lift e f (e S) = f S := by simp [lift,he.eq_iff]
-  have hz (e : Family n → Family n × Family n) (f : Family n → ℝ) (p : Family n × Family n) (hp : ¬ ∃ S, e S = p) : lift e f p = 0 :=
+  have hz (e : Family n → Family n × Family n) (f : Family n → ℝ) (p : Family n × Family n)
+      (hp : ¬ ∃ S, e S = p) : lift e f p = 0 :=
     sum_eq_zero fun S _ => ite_eq_right (fun h => hp ⟨S,h⟩)
   have hE : Function.Injective (faceE (n := n)) := fun _ _ h => congrArg Prod.fst h
   rw [← hs faceE a,← hs (faceG z) b,← hs faceE c,← hs (faceG z) d]
@@ -5180,7 +5223,7 @@ private lemma profile_step (n : ℕ) (h : ℝ) (k : ℕ) :
     by_cases he : i = ∅
     · subst i
       simpa [profile] using (m_bounds h (∅ : Site n)).2
-    obtain ⟨z, hz⟩ := Finset.ne_empty_iff_nonempty.mp he
+    obtain ⟨z, hz⟩ := Finset.nonempty_iff_ne_empty.mpr he
     have hc : (i.erase z).card + 1 = i.card := card_erase_add_one hz
     have hm := profile_at h (i.erase z)
     rw [hc] at hm
@@ -5296,8 +5339,8 @@ private lemma sum_zero_sites (n : ℕ) :
   rw [← sum_filter, sum_const, smul_eq_mul, short_count, mul_comm]
 
 lemma count_le_partition (n : ℕ) :
-    ((OMA.S_mo_420184.F n).card : ℝ) ≤ partition n (-Real.log 2) := by
-  have hc : (Labels.solutions (D n)).card = (OMA.S_mo_420184.F n).card := by
+    ((OMA.OddUpperCounts.F n).card : ℝ) ≤ partition n (-Real.log 2) := by
+  have hc : (Labels.solutions (D n)).card = (OMA.OddUpperCounts.F n).card := by
     rw [count_words]
     rfl
   have h := Labels.count_le (D n)
@@ -5310,7 +5353,7 @@ lemma count_le_partition (n : ℕ) :
       refine Fintype.sum_bijective (fun T : Family n => Tᶜ)
         (Function.Involutive.bijective (fun T => compl_compl T)) _ _ fun T => ?_
       unfold weight
-      rw [mul_comm (-Real.log 2), Real.exp_natCast_mul, Real.exp_neg, Real.exp_log (by norm_num),
+      rw [mul_comm (-Real.log 2), Real.exp_nat_mul, Real.exp_neg, Real.exp_log (by norm_num),
         inv_pow, ← card_add_card_compl T, pow_add]
       field_simp
 
@@ -5318,13 +5361,13 @@ private lemma site_factor (k : ℕ) (hk : k ≤ 2) :
     1 + Real.exp (k * Real.log 2 - Real.log 2) ≤
       Real.exp (Real.log (3/2) + k * Real.log 2 / 2) := by
   have hx : Real.exp (k * Real.log 2 - Real.log 2) = (2:ℝ)^k / 2 := by
-    rw [Real.exp_sub, Real.exp_natCast_mul, Real.exp_log (by norm_num)]
+    rw [Real.exp_sub, Real.exp_nat_mul, Real.exp_log (by norm_num)]
   have hy : Real.exp (Real.log (3/2) + k * Real.log 2 / 2) ^ 2 =
       (3/2 : ℝ)^2 * 2^k := by
     rw [sq, ← Real.exp_add, show Real.log (3/2) + k * Real.log 2 / 2 +
         (Real.log (3/2) + k * Real.log 2 / 2) =
         (Real.log (3/2) + Real.log (3/2)) + k * Real.log 2 by ring,
-      Real.exp_add, Real.exp_add, Real.exp_natCast_mul, Real.exp_log (by norm_num),
+      Real.exp_add, Real.exp_add, Real.exp_nat_mul, Real.exp_log (by norm_num),
       Real.exp_log (by norm_num), sq]
   rw [hx]
   apply le_of_sq_le_sq _ (Real.exp_pos _).le
@@ -5362,7 +5405,7 @@ lemma entropy (h : ℝ) (hh : h ≤ -Real.log 2) (d : Site n → ℕ) (hd : ∀ 
         Real.exp (L + A * Real.log 2 / 2) := by
     apply le_trans (mul_le_mul_of_nonneg_left (Real.add_one_le_exp _) (law_pos h S).le)
     have hw : law h S = Real.exp (h * S.card + r S * Real.log 2 - Real.log (partition n h)) := by
-      rw [Real.exp_sub, Real.exp_add, Real.exp_natCast_mul, Real.exp_log (by norm_num),
+      rw [Real.exp_sub, Real.exp_add, Real.exp_nat_mul, Real.exp_log (by norm_num),
         Real.exp_log (partition_pos _ _)]
       rfl
     rw [hw, ← Real.exp_add, ← Real.exp_sub, Real.exp_le_exp, sum_sub_distrib,
@@ -5718,7 +5761,7 @@ lemma first_point (n : ℕ) (ha : 0 < a) :
   field_simp
 
 lemma second_point (ha : 0 < a) (v : ℝ) (d : Site n → ℕ)
-    (he : avg v (loss d) ≤ a^3 * (2:ℝ)^n) :
+    (he : avg v (loss d) ≤ a ^ 3 * (2 : ℝ) ^ n) :
     ∃ u : ℝ, v-a^2 < u ∧ u < v ∧ slopePhi d u ≤ a * (2:ℝ)^n := by
   have h2 : 0 < a^2 := by positivity
   obtain ⟨u,hu,hs⟩ := exists_hasDerivAt_eq_slope (Phi d) (slopePhi d)
@@ -5734,12 +5777,13 @@ end Parity.Support
 
 /- Assembly of the asymptotic bounds. -/
 namespace Parity.Support
-open Finset Filter Layers OMA.S_mo_420184
+open Finset Filter Layers OMA.OddUpperCounts
 noncomputable section
 
 lemma upper_estimate (hk : Skip) (a : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
-    (ha2 : 2*a ≤ Real.log 2) :
-    ∀ᶠ n : ℕ in atTop, Real.log ((OMA.S_mo_420184.F n).card : ℝ) / (2:ℝ)^n ≤ Real.log (3/2) + 300*a := by
+    (ha2 : 2 * a ≤ Real.log 2) :
+    ∀ᶠ n : ℕ in atTop, Real.log ((OMA.OddUpperCounts.F n).card : ℝ) / (2:ℝ)^n ≤
+      Real.log (3/2) + 300*a := by
   have hsq : a^2 ≤ a := by nlinarith
   have hcub : a^3 ≤ a := by nlinarith [mul_le_mul_of_nonneg_left hsq ha.le]
   filter_upwards [eventually_gt_atTop 0, typical hk (2/a) (a^3) (by positivity) (by positivity),
@@ -5759,7 +5803,7 @@ lemma upper_estimate (hk : Skip) (a : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
   have h4 := total_mono n hu.le
   have h5 := (Phi_mono d hu'.le).trans (Phi_bounds d v).2
   have h6 := (log_diff n wu.2).2
-  have h7 : Real.log ((OMA.S_mo_420184.F n).card : ℝ) ≤ Real.log (partition n (-Real.log 2)) :=
+  have h7 : Real.log ((OMA.OddUpperCounts.F n).card : ℝ) ≤ Real.log (partition n (-Real.log 2)) :=
     Real.log_le_log (by exact_mod_cast count_pos n) (count_le_partition n)
   have h8 := mul_le_mul_of_nonneg_right hcub hp.le
   have h9 := mul_le_mul_of_nonneg_right
@@ -5767,8 +5811,8 @@ lemma upper_estimate (hk : Skip) (a : ℝ) (ha : 0 < a) (ha1 : a ≤ 1)
   rw [div_le_iff₀ hp]
   linarith only [h1,h2,h3,h4,h5,h6,h7,h8,h9,hg v,hsp,he,hdiff,mul_pos ha hp]
 
-theorem upper (hk : Skip) (b : ℝ) (hb : Real.log (3/2) < b) :
-    ∀ᶠ n : ℕ in atTop, Real.log ((OMA.S_mo_420184.F n).card : ℝ) / (2:ℝ)^n < b := by
+theorem upper (hk : Skip) (b : ℝ) (hb : Real.log (3 / 2) < b) :
+    ∀ᶠ n : ℕ in atTop, Real.log ((OMA.OddUpperCounts.F n).card : ℝ) / (2:ℝ)^n < b := by
   let a := min 1 (min (Real.log 2 / 2) ((b - Real.log (3/2))/600))
   have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have ha : 0 < a := lt_min zero_lt_one (lt_min (by positivity) (by
@@ -5782,10 +5826,10 @@ end
 end Parity.Support
 
 namespace Parity
-open OMA.S_mo_420184 Filter
+open OMA.OddUpperCounts Filter
 
 theorem asymptotic (hk : ProductLaw.KKL) (hs : Support.Skip) : exactAsymptotic := by
-  have h : Tendsto (fun n : ℕ => Real.log ((OMA.S_mo_420184.F n).card : ℝ) / (2:ℝ)^n)
+  have h : Tendsto (fun n : ℕ => Real.log ((OMA.OddUpperCounts.F n).card : ℝ) / (2:ℝ)^n)
       atTop (nhds (Real.log (3/2))) :=
     tendsto_order.mpr ⟨Layers.lower (Incidence.rank_estimate hk),Support.upper hs⟩
   have ht := h.div_const (Real.log 2)
@@ -5796,7 +5840,7 @@ theorem asymptotic (hk : ProductLaw.KKL) (hs : Support.Skip) : exactAsymptotic :
 end Parity
 
 public theorem OMA.solution :
-    Filter.Tendsto (fun n : ℕ => Real.logb 2 ((OMA.S_mo_420184.F n).card : ℝ) / (2 : ℝ) ^ n)
+    Filter.Tendsto (fun n : ℕ => Real.logb 2 ((OMA.OddUpperCounts.F n).card : ℝ) / (2 : ℝ) ^ n)
       Filter.atTop (nhds (Real.logb 2 (3 / 2))) := by
   have kkl : Parity.ProductLaw.KKL :=
     Parity.MonotoneLaw.kkl (Parity.Grid.kkl Parity.Fair.kkl)

@@ -16,16 +16,16 @@ itself, and the empty family counts. Thus log of the cardinality is
 defined for all n, including n = 0.
 -/
 
-namespace OMA.S_mo_420184
+namespace OMA.OddUpperCounts
 
 /-- The families S of subsets of Fin n in which every member lies in an odd number of members. -/
 @[expose] def F (n : ℕ) : Finset (Finset (Finset (Fin n))) :=
   Finset.univ.filter (fun S => ∀ X ∈ S, Odd ((S.filter (fun Y => X ⊆ Y)).card))
 
-end OMA.S_mo_420184
+end OMA.OddUpperCounts
 
 /-- The limit requested in the update to MathOverflow question 420184. -/
 theorem OMA.solution :
-    Filter.Tendsto (fun n : ℕ => Real.logb 2 ((OMA.S_mo_420184.F n).card : ℝ) / (2 : ℝ) ^ n)
+    Filter.Tendsto (fun n : ℕ => Real.logb 2 ((OMA.OddUpperCounts.F n).card : ℝ) / (2 : ℝ) ^ n)
       Filter.atTop (nhds (Real.logb 2 (3 / 2))) := by
   sorry

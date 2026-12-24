@@ -49,7 +49,7 @@ includes the finite estimates and limiting arguments.
 
 ## Reading and checking the formalization
 
-In [Challenge.lean](Challenge.lean), `OMA.S_mo_420184.F n` is the finite
+In [Challenge.lean](Challenge.lean), `OMA.OddUpperCounts.F n` is the finite
 set of all admissible families on `Fin n`. Its cardinality is $F_n$.
 The test runs over members only, with non-strict inclusion. There are no
 restrictions on $n$ and no hypotheses in `OMA.solution`. The theorem uses
@@ -66,11 +66,13 @@ lake build
 lake comparator --config comparator.json
 ```
 
-The pins are Lean 4.37.1 and Mathlib v4.37.1. The only axioms used by
-`OMA.solution` are `propext`, `Classical.choice` and `Quot.sound`.
-The local comparison also passed with both bundled external kernels,
-con-ron and NanoDa, registered as in the
-[Palomar template](https://github.com/PalomarRegistry/PalomarTemplate/blob/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6/scripts/verify-comparator.sh).
+This is the branch `lean-4.36.0`, a port to the Lean and Mathlib versions
+that Lean Pool uses. The pins are Lean 4.36.0 and Mathlib v4.36.0. The
+theorem is the same as on `master`, which stays on Lean 4.37.1. The
+definition is now in the namespace `OMA.OddUpperCounts`, a few Mathlib
+names have changed, and the source follows Mathlib's style linters. The
+only axioms used by `OMA.solution` are `propext`, `Classical.choice` and
+`Quot.sound`.
 
 ## Origin and credit
 

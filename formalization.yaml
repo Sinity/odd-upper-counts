@@ -92,6 +92,8 @@ status:
     unlogged count or settle the motivating descent-set problem.
   sorry_count: 0
   sorry_in_definitions: 0
+  main_results:
+    - declaration: OMA.solution
   axioms: ["propext", "Classical.choice", "Quot.sound"]
 automation:
   methods:
