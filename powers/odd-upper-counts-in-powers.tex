@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{sinity-paper}
+\hypersetup{pdftitle={Odd upper counts in powers of a poset}}
+\field{SET FAMILIES AND PARITY}\version{Research preprint}\paperdate{28 December 2026}
+\shorttitle{Odd upper counts in powers of a poset}\footlinks{}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F_2}\newcommand{\E}{\mathbb E}\renewcommand{\P}{\mathbb P}\newcommand{\sm}{\smallsetminus}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+\papertitle{Odd upper counts in powers of a poset}{Written proofs, not formalized; they use one theorem that Lean has checked. No human mathematical review.}
+Let $P$ be a finite partially ordered set. Call a subset $\mathcal S$ of $P$ \emph{odd} if every member $p$ of $\mathcal S$ has an odd number of members $q\ge p$ in $\mathcal S$, with $p$ itself included. Tikhomirov~\cite{1} asked how many odd subsets the Boolean lattice $2^{[n]}$ has. The answer is $(3/2+o(1))^{2^n}$; see~\cite{2}, with a proof in Lean. The proof uses in several places that the matrix of the strict order has square zero modulo 2. This is a special property of the Boolean lattice. Here we show that the constant $\frac32$ does not depend on it.
+
+\wthm{1} Let $Q$ be a fixed finite poset in which some two elements are comparable, and let $Q^n$ have the product order. Then the number of odd subsets of $Q^n$ is
+\[ \bigl(\tfrac32+o(1)\bigr)^{|Q|^n}\qquad(n\to\infty). \]
+
+For example, this holds for the products of chains $\{1,\dots,q\}^n$ and for the poset of the nonempty subcubes of a cube, where $Q$ has three elements. If no two elements of $Q$ are comparable, all subsets are odd and the constant is 2. The assumption that we have powers is needed: in a disjoint union of $m$ chains with two elements there are $3^m$ odd subsets, which gives the constant $\sqrt3$.
+
+A related count does change with $Q$. Call $\mathcal S$ \emph{exactly odd} if for all $p\in P$ the number of $q\ge p$ in $\mathcal S$ is odd if and only if $p\in\mathcal S$. Let $T$ be the matrix over $\F$ with $T_{pq}=1$ if $p<q$ in $Q$ and $T_{pq}=0$ otherwise, and let $r$ be the least power of 2 with $T^r=0$.
+
+\wthm{2} The number of exactly odd subsets of $Q^n$ is $2^{(1/r+o(1))\,|Q|^n}$.\upr
+
+For the Boolean lattice $r=2$, and the number is $2^{2^{n-1}}$ for $n\ge1$~\cite{3}. For chains with 3 or 4 elements $r=4$. So in the Boolean lattice the exactly odd families are already a good part of all odd ones on the logarithmic scale ($0.5$ of $0.585$), but in longer chains they are not.
+
+Both theorems hold more generally. Let $Z$ be any upper triangular $q\times q$ matrix over $\F$ with ones on the diagonal, $Z\ne I$. Put $N=q^n$ and
+\[ D=Z^{\otimes n}+I. \]
+We count the $x\in\F^N$ with $x_i(Dx)_i=0$ for all $i$, and those with $Dx=0$. If $Z$ is the matrix of $\le$ on $Q$, in an order of the elements that extends $\le$, then $(Dx)_i$ is the number of members strictly above $i$ modulo 2, so these are the odd and the exactly odd subsets. We prove the theorems for all such $Z$, with $T=Z+I$. The $N$ index words are called \emph{sites}, their $q$ possible entries \emph{letters}.
+
+\parttitle{1}{What we use from the Boolean case}
+For the Boolean lattice on $d$ elements let $D_d$ be the matrix of the strict order and $V=2^d$. Let $M_j$ be the part of $D_d$ with rows in the sets of size $j$ and columns in the sets of size $j+1$. The following three facts are proved in~\cite{2}.
+
+\smallskip
+(A) $\sum_x3^{-|\{i:\,(x_i,(D_dx)_i)\ne(0,0)\}|}=e^{o(V)}$ as $d\to\infty$.
+
+(B) Choose a random set $B$ of sites, each with probability $\frac13$ independently, and let $B_j$ be its part in size $j$. Then $\sum_j\E\bigl(|B_j|-\rk M_j[B_j,B_{j+1}]\bigr)=o(V)$.
+
+(C) Let $X\subseteq\F^s$ be a nonempty affine subspace of codimension $c$, and suppose that every nonzero vector that is orthogonal to all differences of elements of $X$ has weight at least $k$. Then $X$ has an element of weight at most $\frac45c+\frac s{5k}$.
+
+\smallskip
+In (A) and (B) the function $o(V)$ is the same for all sites and labels. For small $d$ the two quantities are at most $V\log2$ and $V$, so the bounds hold with $C\cdot V$ for all $d$.
+
+\parttitle{2}{Good heights, and Boolean cubes inside a power}
+\lead{A consecutive pair.} We may reorder the letters, keeping $Z$ upper triangular, so that for two letters $a$ and $b$ that are next to each other $T_{ab}=1$. Indeed, let $a\to b$ whenever $T_{ab}=1$, and take a pair with $a\to b$ such that no longer path leads from $a$ to $b$. Place all letters other than $a$ from which a path leads to $b$ first; none of them can be reached from $a$. Then place $a$, $b$ and the rest.
+
+\lead{Heights.} Give the letters integer heights in increasing order, such that the gaps between neighbours are different powers of 2 and the gap between $a$ and $b$ is 1. Then the differences of the heights of two letters are all different, because the binary expansion of a difference shows which gaps it contains. The \emph{grade} of a site is the sum of the heights of its letters. If $D_{ij}\ne0$ and $i\neq j$, then $j$ arises from $i$ by changing some letters to later ones, so $j$ has greater grade. If the grade is greater by exactly 1, then a single $a$ has been changed to $b$.
+
+\lead{Cubes.} Fix the places of a site at which there is a letter other than $a,b$, and these letters. The sites that agree in this form a cube of some dimension $d$, where $d$ is the number of places with $a$ or $b$, and the part of $D$ with rows and columns in the cube is $D_d$. If we order the cubes lexicographically, with $a$ and $b$ regarded as one letter, then $D$ is block upper triangular with these diagonal blocks. For a random site $d$ has a binomial distribution with mean $2n/q$. So all but $o(N)$ sites lie in cubes with $d\ge n/q$.
+
+\parttitle{3}{The upper bound}
+Consider one cube, with $V=2^d$ sites, and any fixed vector $c$. We bound the number $G$ of all $x$ on the cube with $x_iy_i=0$ for all $i$, where $y=D_dx+c$. Choose at each site one of the three equations
+\[ x_i=0,\qquad y_i=0,\qquad x_i+y_i=1, \]
+independently with probability $\frac13$. The pairs $(0,0),(0,1),(1,0)$ satisfy two of them and $(1,1)$ none. So the expected number of solutions of the whole system is $G(2/3)^V$. The number of solutions does not become smaller if we replace the system by the homogeneous one, with $x_i=0$, $(D_dx)_i=0$ or $x_i+(D_dx)_i=0$. In this one the pair $(0,0)$ satisfies all three equations and each other pair exactly one. So the expected number of solutions is the sum in (A). Hence $G\le(3/2)^Ve^{o(V)}$, uniformly in $c$.
+
+Now go through the cubes from the last one to the first. When $x$ is given on all later cubes, the condition on the current cube is of the form just treated, and there are at most $(3/2)^Ve^{o(V)}$ continuations. For the cubes with $d<n/q$ we use $2^V$. Multiplication gives the upper bound in Theorem~1.
+
+\parttitle{4}{The lower bound: a set where the parity is under control}
+For the lower bound we follow~\cite{2}. There a sparse upper set $G$ supplies additional free variables that keep the errors small. The variables on $G$ have the form $x_G=D[G,G]z$, and then $y=0$ on $G$ since $D^2=0$. Now $D^2$ need not be 0, and we use the last power of $D$ before it becomes 0.
+
+Let $r=2^s$ be as in Theorem~2; since $T\ne0$, $s\ge1$. For $0\le e<s$ we have $T^{2^e}\ne0$. Let $(a_e,b_e)$ be the pair of letters with $(T^{2^e})_{a_eb_e}=1$ and the smallest difference of heights, and let $\delta_e$ be this difference. The pair is unique because all differences are different. So $(a_0,b_0)=(a,b)$ and $\delta_0=1$. Since $T^{2^{e+1}}=T^{2^e}T^{2^e}$, we have $\delta_{e+1}\ge2\delta_e$. Over $\F$
+\begin{equation} D^{2^e}=(Z^{2^e})^{\otimes n}+I=(I+T^{2^e})^{\otimes n}+I, \tag{1} \end{equation}
+because $Z^{\otimes n}$ and $I$ commute and $Z^{2^e}=I+T^{2^e}$. In particular $D^r=0$. By (1) a nonzero entry of $D^{2^e}$ raises the grade by at least $\delta_e$, and exactly by $\delta_e$ only if a single letter $a_e$ is changed to $b_e$. Let $L=\delta_0+\dots+\delta_{s-1}$. Since
+\begin{equation} D^{r-1}=D^{1}D^{2}D^{4}\cdots D^{2^{s-1}}, \tag{2} \end{equation}
+a nonzero entry of $D^{r-1}$ raises the grade by at least $L$.
+
+\lead{The seeds.} Let $G$ be a set of sites which contains with a site $i$ all sites that arise from $i$ by changing letters to later ones. For any $z\in\F^G$ put
+\[ x_G=D[G,G]^{\,r-1}z. \]
+Paths that start in $G$ stay in $G$, so $D[G,G]^j=D^j[G,G]$. For $i\in G$ only $x_G$ contributes to $y_i$, so $y_G=D[G,G]^rz=0$, whatever $x$ is outside $G$. The influence of $z$ on $y$ outside $G$ is given by the matrix
+\[ H=D[G^c,G]\,D^{r-1}[G,G]. \]
+A variable $z_v$ with $v$ of grade $j+L+1$ has influence only on $x_i$ with $i$ of grade at most $j+1$ and on $y_i$ with $i$ of grade at most $j$.
+
+We also require that whether a site is in $G$ depends only on its first $\floor{n/2}$ places. We call a site $u\notin G$ \emph{$k$-good} if
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[--] among the first $\floor{n/2}$ places there are $k$ places with the letter $a$ such that changing any one of these to $b$ leads into $G$, and
+\item[--] among the other places there are $s$ disjoint groups of $k$ places, with the letter $a_e$ at all places of the group with number $e$, $0\le e<s$.
+\end{itemize}
+
+\lem{1}{} Let $u\notin G$ be a $k$-good site of grade $j$. Then for any set $\mathcal R$ of at most $k$ sites of grade $j$ outside $G$ with $u\in\mathcal R$ there is a column $v$ of $H$, with $v$ of grade $j+L+1$, that has a 1 in the row $u$ and 0 in all other rows of $\mathcal R$.\par
+\pf Form $k$ disjoint sets of places, each with one of the first $k$ places and one place from each group. For each of them let $v$ arise from $u$ by changing the letter $a$ at the first place to $b$, and the letter $a_e$ at the place from group $e$ to $b_e$. Then $v\in G$, and the grade is $j+1+L$.
+
+\emph{We have $H_{uv}=1$.} By (2), $H_{uv}$ is the number modulo 2 of sequences $u,g_0,g_1,\dots,g_s=v$ with $g_0\in G$ in which the step $u\to g_0$ is an entry of $D$ and $g_e\to g_{e+1}$ is an entry of $D^{2^e}$. The grade grows in all by $1+L$, so each step has the smallest possible growth. So each step changes a single letter. The first step changes an $a$ to a $b$, and leads into $G$; the step with number $e$ changes an $a_e$ to a $b_e$. In all $s+1$ steps change $s+1$ letters, so each changes one of the letters in which $u$ and $v$ differ, and to its final value. The numbers $\delta_0<\delta_1<\dots$ are different, so for $e\ge1$ the step with number $e$ is determined. The first step and the step with number 0 both change an $a$ to a $b$, one in the first half and one in the second half of the places. The change in the second half does not lead from $u$ into $G$. So the first step is the change in the first half. Hence there is exactly one sequence; its sites $g_0,\dots,g_s$ are in $G$, because $g_0$ is.
+
+\emph{The other rows.} Let $w\in\mathcal R$, $w\ne u$. If $H_{wv}=1$, then no letter of $w$ is later than the letter of $v$ at the same place. Since $w$ and $u$ have the same grade and are different, there is a place where the letter of $w$ is later than that of $u$. So $v$ differs from $u$ at this place. As the $k$ sets of places are disjoint, this holds for at most one $v$. There are at most $k-1$ rows $w$, so one of the $k$ columns $v$ has 0 in all of them.\pmark
+
+\lem{2}{} For every $k$ and $\eta>0$ and all large $n$ there is a set $G$ as above such that at most $\eta N$ sites are not $k$-good. (These include the sites in $G$.)\par
+\pf Let $p$ be the proportion of the letters that are not before $b$, so $0<p<1$. Call a place of a site \emph{marked} if its letter is one of these. Changing an $a$ to $b$ marks the place, and changing a letter to a later one never removes a mark. Let $m=\floor{n/2}$, $t=\floor{n^{1/4}}$ and $\theta=n^{-1/8}\big/\binom{\floor{pm}}t$. Choose a random collection of $t$-element subsets of the first $m$ places, each with probability $\theta$ independently. Let $G$ consist of the sites in which all places of one of the chosen sets are marked.
+
+For all but $o(N)$ sites the number $l$ of marks in the first $m$ places satisfies $|l-pm|\le n^{2/3}$, and every letter occurs at least $n/(4q)$ times in each half. Consider such a site $u$. We have $\binom lt/\binom{\floor{pm}}t=1+o(1)$, since this is a product of $t$ quotients $1+O(n^{-1/3})$. So the probability that $u\in G$ is $O(n^{-1/8})$. Suppose that $u\notin G$. For a place with the letter $a$ the change to $b$ leads into $G$ if and only if one of the $\binom l{t-1}$ sets that consist of this place and $t-1$ marked places has been chosen. For different places these are different sets, which do not matter for $u\notin G$. So the events are independent, each with probability
+\[ 1-(1-\theta)^{\binom l{t-1}}\ge c\,\theta\binom l{t-1}=c\,\theta\binom lt\frac t{l-t+1}\ge c'n^{-1/8}n^{-3/4} \]
+with constants $c,c'>0$. There are at least $n/(4q)$ such places. So the expected number of successes is at least of the order $n^{1/8}$, and with probability $1-o(1)$ there are at least $k$. In the second half there are enough letters for the groups. So the expected number of sites that violate the condition is $o(N)$, and some choice of the collection is as good as the average.\pmark
+
+\parttitle{5}{The lower bound: descending}
+Give each site at random one of the \emph{labels} $A$, $B$, $C$, with probability $\frac13$ each and independently, with the meaning $x_i=0$, $y_i=0$, $x_i+y_i=1$. For given labels we construct an $x$ with $x_iy_i=0$ for all $i$, where $y=Dx$, that violates few labels.
+
+Fix $k$ and $\eta$ and take $G$ from Lemma~2. Go down through the grades. When we come to the grade $j$, all $y_i$ of grade greater than $j$ are fixed. We first fix $y$ in the grade $j$, in a way that will be described. Then for the sites $i\notin G$ of grade $j$ we put
+\[ x_i=0\text{ for the label }A,\qquad x_i=1+y_i\text{ for }C,\qquad x_i=0\text{ for }B\text{ if }y_i=1. \]
+For the label $B$ and $y_i=0$ we leave $x_i$ free for the moment. In all cases $x_iy_i=0$. A label is violated only in the third case, for $B$ and $y_i=1$. On $G$ we have $y=0$, and we do not look at the labels there.
+
+It remains to say how $y$ is fixed in the grade $j$. We still can choose the free $x_i$ of grade $j+1$ and the variables $z_v$ with $v\in G$ of grade $j+L+1$. They do not change $y$ in greater grades. (The $z_v$ change some $x_i$ with $i\in G$, but there $y_i=0$ remains true.) After this choice, $y$ in the grade $j$ is final: all other variables that are still free have no influence on it.
+
+Let $B_j$ be the set of all sites of grade $j$ with the label $B$. Let $e_j$ be the number of violated labels in the grade $j$, outside $G$. Let $g_j$ be the number of sites of $G$ of grade $j$, and $h_j$ the number of sites outside $G$ of grade $j$ that are not $k$-good. Put $M_j$ for the part of $D$ with rows of grade $j$ and columns of grade $j+1$, and
+\[ b_j=|B_j|-\rk M_j[B_j,B_{j+1}]. \]
+Let $R$ be the set of the $k$-good sites in $B_j$. When the free variables take all values, the vector $y$ on $R$ runs through an affine space. Its codimension is at most $b_j+g_{j+1}+e_{j+1}$, since leaving out rows does not increase the row defect, and compared with $B_{j+1}$ only the columns in $G$ and those with violated labels are missing. If a nonzero vector is orthogonal to all differences in this space, then the sum of the rows of $H$ in its support, restricted to the columns of grade $j+L+1$, is 0. By Lemma~1 its weight is greater than $k$. So by (C) we can choose the variables such that $y_i=1$ for at most $\frac45(b_j+g_{j+1}+e_{j+1})+\frac{|B_j|}{5k}$ sites $i\in R$. Therefore
+\[ e_j\le\tfrac45(b_j+g_{j+1}+e_{j+1})+\tfrac{|B_j|}{5k}+h_j. \]
+Summation over all $j$ gives for the number $\sum e_j$ of violated labels outside $G$
+\begin{equation} \sum_je_j\le4\sum_jb_j+4|G|+\frac Nk+5\sum_jh_j. \tag{3} \end{equation}
+
+\lead{The rank defects.} $M_j$ has entries only between sites that differ by one change of an $a$ to a $b$. So it is a direct sum over the cubes of Section~2, and in each cube it is the matrix between two consecutive sizes. Hence $b_j$ is the sum of the defects of (B) in the cubes, for the size that belongs to the grade $j$ in each of them. The sum over all $j$ and all cubes with $d\ge n/q$ has expected value $o(N)$ by (B), and the other cubes contain only $o(N)$ sites. So $\E\sum_jb_j=o(N)$.
+
+\lead{Conclusion.} By (3) and Lemma~2 the expected number of violated labels, including those in $G$, is at most $(1/k+5\eta)N+o(N)$. Since $k$ and $\eta$ were arbitrary, for random labels the smallest number $\mu$ of labels violated by an $x$ with $x_iy_i=0$ for all $i$ has $\E\mu=o(N)$. Each such $x$ satisfies at every site exactly two of the three labels. So for $0<\lambda<1$, by Jensen's inequality,
+\[ \lambda^{\E\mu}\le\E\lambda^\mu\le\sum_x\E\lambda^{\text{number of labels violated by }x}=\#\{x\}\cdot\Bigl(\frac{2+\lambda}3\Bigr)^N. \]
+So the number of these $x$ is at least $\bigl(\frac3{2+\lambda}\bigr)^N\lambda^{o(N)}$. Let first $n\to\infty$ and then $\lambda\to0$. This proves the lower bound in Theorem~1.\pmark
+
+\parttitle{6}{Exactly odd subsets}
+\emph{Proof of Theorem 2.} The number is $2^{\dim\ker D}$. Let $h=\rk T^{r/2}>0$. We show
+\begin{equation} 0\le\dim\ker D-\frac Nr\le(q-2h)^n. \tag{4} \end{equation}
+Since $h\ge1$, the right side is $o(N)$; note that $2h\le q$, because $T^{r/2}$ has square 0.
+
+$D$ is nilpotent. Let its Jordan blocks have the sizes $l_1,l_2,\dots$; their number is $\dim\ker D$ and their sum is $N$. Since $D^r=0$, all $l_i\le r$, and this gives the first inequality. The rank of $D^{r/2}$ is $\sum_i\max(l_i-\frac r2,0)$, so
+\[ N-2\rk D^{r/2}=\sum_i\min(l_i,r-l_i). \]
+For $1\le l\le r$ we have $\min(l,r-l)\ge1-\frac lr$. The sum of the right sides is $\dim\ker D-N/r$. It remains to show that $N-2\rk D^{r/2}=(q-2h)^n$. By (1), $D^{r/2}=Y^{\otimes n}+I$ with $Y=I+T^{r/2}$. Since $(T^{r/2})^2=0$, there is a basis of $\F^q$ in which $Y$ exchanges $h$ pairs of basis vectors and fixes the other $q-2h$: take vectors $v$ whose images under $T^{r/2}$ form a basis of its image, the pairs $v,Yv$, and complete by vectors from the kernel. In the corresponding basis of the $n$-th tensor power, $Y^{\otimes n}$ is a permutation of order 2 with exactly $(q-2h)^n$ fixed vectors. The rank of a permutation of order 2 plus $I$ is the number of its transpositions, which is half of $N-(q-2h)^n$.\pmark
+
+If $q=2h$, as for the Boolean lattice and for chains with a power of 2 as the number of elements, (4) says that there are exactly $2^{N/r}$ exactly odd subsets for $n\ge1$. The case of the Boolean lattice is due to Pieprzyk, Wang and Zhang~\cite{3}.
+
+\parttitle{7}{Remarks}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[--] The proof gives an explicit error if the three facts of Section~1 are used in quantitative form. We have not included this.
+\item[--] In Theorem 1 the first correction to $(3/2)^N$ is not known, not even its sign, already for the Boolean lattice.
+\item[--] For general finite posets the constant can be as small as 1: in $m$ disjoint chains with $m$ elements each, an odd subset contains at most one element of each chain, because the second element from above in a chain would have count 2. So there are $(m+1)^m$ odd subsets of a poset with $m^2$ elements.
+\end{itemize}
+
+\references
+\bibentry{1}{M. Tikhomirov, \href{https://mathoverflow.net/questions/420184}{MathOverflow question 420184} (2022).}
+\bibentry{2}{Sinity, \href{https://hexagonmath.org/2612.05298}{\emph{Counting set families with odd upper counts}}, Hexagon 2612.05298 (2026). (A) is proved in Section 2, (B) is (9) and (C) is (10) in Section 3.}
+\bibentry{3}{J. Pieprzyk, H. Wang, X.-M. Zhang, \href{https://doi.org/10.1080/00207160.2010.509428}{\emph{M\"obius transforms, coincident Boolean functions and non-coincidence property of Boolean functions}}, Int.\ J.\ Comput.\ Math.\ 88 (2011), 1398--1416.}
+
+\provenance{Sinity directed the project. OpenAI Codex agents (GPT-6.3 Astra) found the arguments. Claude (Opus 5.6, Anthropic) wrote the paper and checked the proofs. No human mathematical review is claimed. We searched for earlier results on 26 and 28 December 2026; the search was not exhaustive.}
+\end{document}

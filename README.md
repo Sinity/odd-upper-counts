@@ -28,6 +28,13 @@ leading term of the logarithm. Smaller terms in that logarithm, an exact
 enumeration algorithm and the motivating descent-set question remain outside
 its scope.
 
+## Two more papers
+
+- [**Odd upper counts in powers of a poset**](powers/) ([PDF](powers/odd-upper-counts-in-powers.pdf)): the constant 3/2 is the same for the powers of every fixed poset with two comparable elements. Written proof, not formalized.
+- [**How many descent sets are odd**](descents/) ([PDF](descents/odd-descent-sets.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 as the number of ones in the binary expansion of *n* grows. Written proof, not formalized.
+
+The rest of this page is about the first paper.
+
 ## Why three halves?
 
 At each subset let $x$ indicate membership and $y$ be the parity of the

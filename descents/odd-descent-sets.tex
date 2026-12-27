@@ -1,0 +1,154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{sinity-paper}
+\hypersetup{pdftitle={How many descent sets are odd}}
+\field{PERMUTATIONS AND PARITY}\version{Research preprint}\paperdate{28 December 2026}
+\shorttitle{How many descent sets are odd}\footlinks{}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}\newcommand{\ceil}[1]{\lceil#1\rceil}\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F_2}\newcommand{\E}{\mathbb E}\renewcommand{\P}{\mathbb P}\newcommand{\sm}{\smallsetminus}
+\begin{document}
+\papertitle{How many descent sets are odd}{Written proofs, not formalized. The table was computed. No human mathematical review.}
+The \emph{descent set} of a permutation $\pi$ of $1,\dots,n$ is the set of all $i<n$ with $\pi(i)>\pi(i+1)$. For $S\subseteq\{1,\dots,n-1\}$ let $\beta_n(S)$ be the number of permutations with descent set $S$. For how many of the $2^{n-1}$ sets $S$ is $\beta_n(S)$ odd? Call this number $f(n)$. Chebikin, Ehrenborg, Pylyavskyy and Readdy~\cite{1} showed that $f(n)/2^{n-1}$ depends only on the number $k$ of ones in the binary expansion of $n$. It is 1 for $k=1$ and $\frac12$ for $k=2,3$, and they gave the values for $k=4,5$. Stanley~\cite{2} asked for a formula or a recurrence. We give two exact procedures that depend only on $k$, and we show that the proportion tends to $\frac12$ very fast.
+
+\wthm{1} Let $n$ have $k\ge4$ ones in binary, and let $N=\binom k{\floor{k/2}}$. Then
+\[ \Bigl|\frac{f(n)}{2^{n-2}}-1\Bigr|\;\le\;2^{-c\sqrt{N/k^3}} \]
+with an absolute constant $c>0$. So $f(n)/2^{n-1}\to\frac12$ as $k\to\infty$.\upr
+
+The bound is doubly exponential in $k$. For almost all $n$ we have $k=(\frac12+o(1))\log_2n$, and then the bound is $2^{-n^{1/4+o(1)}}$.
+
+Write $B_k=1-f(n)/2^{n-2}$ for the difference of the proportions of even and odd values. Here are the exact values for small $k$, with $n=2^k-1$ as an example.
+\begin{center}\small\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}r@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{}}
+\toprule
+$k$ & \textsf{\textbf{$f(2^k-1)$}} & \textsf{\textbf{$B_k$}} & \textsf{\textbf{decimal}} & \textsf{\textbf{$U_k$, see (3)}}\\
+\midrule
+1 & $1$ & $-1$ & & \\
+2 & $2$ & $0$ & & $0$\\
+3 & $2^5$ & $0$ & & $0$\\
+4 & $2^{8}\cdot29$ & $3/2^5$ & $0.09375$ & $0.15625$\\
+5 & $2^{17}\cdot3991$ & $105/2^{12}$ & $0.02563$ & $0.06781$\\
+6 & $2^{36}\cdot33331199$ & $223233/2^{25}$ & $0.00665$ & $0.01535$\\
+7 & $2^{65}\cdot1152608703138426901$ & $312801468420075/2^{60}$ & $0.00027$ & $0.00111$\\
+\bottomrule
+\end{tabular}\end{center}
+The values for $k\le5$ are in~\cite{1}, and the one for $k=6$ was reported in the comments to~\cite{2}. We have not found the value for $k=7$ in the literature.
+
+\parttitle{1}{Chains}
+This section is not new: \cite{1} has the reduction modulo 2, and Ehrenborg and Fox~\cite{3} have the description by chains, in terms of Euler characteristics. We give a short proof.
+
+Let $\alpha_n(T)$ be the number of permutations whose descent set is contained in $T$. If $T$ cuts $1,\dots,n$ into intervals of lengths $a_1,\dots,a_l$, then $\alpha_n(T)$ is the multinomial coefficient $n!/(a_1!\cdots a_l!)$. Let $K$ be the set of the $k$ powers of 2 whose sum is $n$. Modulo 2 we have $(x_1+\dots+x_l)^n=\prod_{e\in K}(x_1^e+\dots+x_l^e)$. So $\alpha_n(T)$ is odd if and only if $K$ can be split into parts with sums $a_1,\dots,a_l$, and then this is possible in only one way.
+
+By inclusion and exclusion $\beta_n(S)\equiv\sum_{T\subseteq S}\alpha_n(T)\pmod2$. The unions of the first parts turn the odd terms into chains
+\[ \varnothing\subsetneq v_1\subsetneq\dots\subsetneq v_{l-1}\subsetneq K. \]
+So $\beta_n(S)$ is modulo 2 the number of those chains whose inner members $v$ all have their sum in $S$. Different sets $v$ have different sums. Now choose $S$ at random, all sets with equal probability. For $\varnothing\ne v\subsetneq K$ let $s_v=1$ if the sum of $v$ is in $S$, and $s_v=0$ otherwise. These are $2^k-2$ independent fair bits, and
+\begin{equation} \beta_n(S)\equiv\text{number of chains from }\varnothing\text{ to }K\text{ with }s_v=1\text{ at all inner members }v. \tag{1} \end{equation}
+In particular only $k$ matters, and $B_k=\E(-1)^{\beta_n(S)}$. From now on $K$ is any set with $k$ elements, and all sums that count something are in $\F$.
+
+To count the chains, put $w(\varnothing)=1$ and go through the other sets in order of size:
+\begin{equation} z(v)=\sum_{u\subsetneq v}w(u),\qquad w(v)=s_vz(v). \tag{2} \end{equation}
+Then $w(v)$ counts the chains that end at $v$. We call $v$ \emph{active} if $z(v)=1$. If $v$ is not active, then $s_v$ has no effect.
+
+\parttitle{2}{Two exact procedures}
+Let $r=\floor{k/2}$ and $R=k-r$. We average over the bits of the $N=\binom kr$ sets of size $r$ by hand. For the sets of size less than $r$ compute $w$ by (2). For the sets $t$ of size greater than $r$ do the same from above: $y(K)=1$, and $y(t)=s_t\sum_{t'\supsetneq t}y(t')$. For a set $V$ of size $r$ let $z(V)$ and $z'(V)$ be the two sums, from below and from above. A chain contains at most one set of size $r$. So the number of all chains is
+\[ J+\sum_{|V|=r}s_V\,z(V)z'(V),\qquad J=\sum_{\substack{u\subset t\\|u|<r<|t|}}w(u)y(t). \]
+If some product $z(V)z'(V)$ is 1, then the average over $s_V$ of the sign is 0. Therefore, if $\mathcal E$ is the event that $z(V)z'(V)=0$ for all $V$ of size $r$, we have
+\begin{equation} B_k=\E\bigl[(-1)^J\mathbf 1_{\mathcal E}\bigr],\qquad|B_k|\le U_k:=\P(\mathcal E). \tag{3} \end{equation}
+
+\wthm{2} (a) Formula (3) gives $B_k$ as a finite sum: go through the sets of size less than $r$, and separately through those of size greater than $r$. At a set that is not active multiply the weight by 2. At an active set take both values of $w$. Add $(-1)^J$ times the product of the two weights over all pairs of results for which $\mathcal E$ holds, and divide by $2^{2^k-2-N}$.
+
+(b) Let $k\ge3$. Compute $w$ by (2) for all sets of size at most $k-3$. Let $b_i$ be the sum of these $w(u)$ over all $u\subseteq K\sm\{i\}$, and $b_*$ the sum of all of them. Let $G$ be the graph on $K$ in which $i$ and $j$ are joined if $K\sm\{i,j\}$ is active. Let the \emph{value} be 0 if $G$ is not bipartite or if the sum of the $b_i$ over some component of $G$ is 1. Otherwise let it be
+\[ 2^{l-k}\,(-1)^{b_*+\sum_ip_ib_i}, \]
+where $l$ is the number of components and $p$ is any colouring of $K$ by 0 and 1 in which joined elements have different colours. Then $B_k$ is the average value.\upr
+\pf Part (a) is (3). For (b) let $x_{ij}$ be the bits of the active sets $K\sm\{i,j\}$. The set $K\sm\{i\}$ is active if and only if $b_i+\sum_jx_{ij}=1$, with the sum over the neighbours $j$ of $i$. As before, the average over the bits of the sets of size $k-1$ is 0 if one of them is active. If none is, the number of chains is $b_*+\sum x_{ij}$. So the value is the average, over all $x$, of $(-1)^{b_*+\sum x_{ij}}$ if $\sum_jx_{ij}=b_i$ for all $i$, and of 0 otherwise. In a component with $h$ elements the equations have rank $h-1$, and they can be solved if and only if the $b_i$ add up to 0. So a proportion $2^{l-k}$ of all $x$ are solutions. If there is an odd cycle, changing $x$ along it gives new solutions with the other sign, so the average is 0. If $G$ is bipartite, then $\sum x_{ij}=\sum_ip_i\sum_jx_{ij}=\sum_ip_ib_i$, since each edge has exactly one end with $p_i=1$.\pmark
+
+For $k=3$ the graph is a triangle, and $B_3=0$. For $k=4$ let the four bits $s_{\{i\}}$ colour $K$. A pair is active if its elements have the same colour. Its complement is an edge of $G$. If three elements or all four have the same colour, then $G$ has a triangle or is a star, and in the star the $b_i$ add up to 1. If there are two of each colour, $G$ consists of two disjoint edges, $b_i=1+s_{\{i\}}$ and $b_*=1$, and the value is $2^{2-4}$. So $B_4=\frac6{16}\cdot\frac14=\frac3{32}$.
+
+The number of steps in (a) and (b) is doubly exponential in $k$, but it does not depend on $n$. Tikhomirov~\cite{4} had a procedure of a similar kind. A formula that is much shorter is not known to us.
+
+\parttitle{3}{Inactive sets split, and activity spreads}
+The rest of the paper proves Theorem 1. By (3) it is enough to bound $U_k$. We look at one side only: let $m$ be $r$ or $R$, let $w$ and $z$ be given by (2) for all sets of size less than $m$, and look at $z(V)$ for the sets $V$ of size $m$, the \emph{targets}. The \emph{sites} are the nonempty sets of size less than $m$; let $M$ be their number. The other side is of the same form after taking complements.
+
+\lem{1}{} If a target $V$ is not active, then there is a set $A$ with $\varnothing\ne A\subsetneq V$ such that $A$ and $V\sm A$ are both active.\par
+\pf Put $w(V)=0$ and $P(X)=\sum_{Y\subseteq X}w(Y)$. Then $\sum_{A\subseteq V}w(A)P(V\sm A)$ is the sum of $w(A)w(B)$ over all ordered pairs of disjoint subsets of $V$. The pairs $(A,B)$ and $(B,A)$ cancel, except for $A=B=\varnothing$, so the sum is 1. The term with $A=\varnothing$ is $P(V)=z(V)=0$, and the term with $A=V$ is 0. So for some other $A$ we have $w(A)=1$ and $P(V\sm A)=1$. The first gives $z(A)=1$. The second gives $z(V\sm A)=1$, because $P=z+w=z(1+s)$ at a site.\pmark
+
+Now let $Q$ be \emph{any} probability distribution on the $2^M$ values of the bits $s_v$ of the sites. We measure its distance from the uniform distribution by
+\[ D=M-H(Q), \]
+where $H$ is the entropy in bits. For example, if $Q$ is the uniform distribution under the condition that an event of probability $q>0$ occurs, then $D=\log_2(1/q)$. We want to show that $D$ is large if few targets are active.
+
+We read the bits one after the other, in one of two orders:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[--] \emph{by size};
+\item[--] \emph{in two blocks}, for a given element $i$: first the sites without $i$, by size, then the sites with $i$, by size.
+\end{itemize}
+In both orders all proper subsets of a site are read before it. So we know whether a site is active before we read its bit. We put a \emph{mark} on a site if, given the bits read before, the probability under $Q$ that its bit is 1 is less than $\frac14$ or greater than $\frac34$. Let $h_2$ be the binary entropy function and $\delta=1-h_2(\frac14)>0$. By the chain rule for the entropy
+\begin{equation} \E\,(\text{number of marks})\le D/\delta. \tag{4} \end{equation}
+
+\lem{2}{} Let $\varnothing\ne A\subsetneq V$, where $V$ is a target, and in the second order let $i\in A$. Suppose that all bits before $A$ have been read, by a rule that decides to stop there from the bits read so far, and that $A$ is active. Then, given these bits, with probability at least
+\[ b=\frac14\prod_{d\ge2}\bigl(1-(\tfrac34)^{d/2}\bigr)>0 \]
+$V$ is active or there is a mark in
+\[ F(A,V)=\{X:\varnothing\ne X\subsetneq V,\ |A\sm X|\le1\} \]
+at $A$ or later.\par
+\pf Change the process: at every site of $F(A,V)$ that would get a mark, from $A$ on, use a fair bit instead. The two processes agree until the first such mark. So it is enough to show that in the changed process $V$ is active with probability at least $b$. There, each bit in $F(A,V)$ from $A$ on has both values with probability at least $\frac14$, given all bits before it.
+
+For $A\subsetneq W\subseteq V$ let $C_W$ be the event that one of the sets $W\sm\{j\}$ with $j\in W\sm A$ is active. Let $d=|W\sm A|$. We show that
+\begin{equation} \P(C_W)\ge\prod_{e=2}^d\bigl(1-(\tfrac34)^{e/2}\bigr). \tag{5} \end{equation}
+For $d=1$ this is clear, since $W\sm\{j\}=A$. Let $d\ge2$. Consider the moment when the sites of size $|W|-2$ begin, in the second order those in the block with $i$; or the moment before $A$, if this is later. (It is later only for $d=2$.) At this moment we know which sets of size $|W|-2$ in this block are active, and none of those that contain $A$ and lie in $W$ has been read. Join $j,l\in W\sm A$ by an edge if $W\sm\{j,l\}$ is active, and let $t$ be the number of elements that have an edge.
+
+The $d$ values $z(W\sm\{j\})$ are a known vector plus a sum of columns, one for each active site $u$ of size $|W|-2$ that is still to be read and whose bit is 1. The column of $u$ shows for which $j$ we have $u\subset W\sm\{j\}$. If it is not zero, then $u=W\sm\{x,y\}$ and $x$ or $y$ is not in $A$, so $u\in F(A,V)$. The columns of the edges are the columns of the incidence matrix of the graph, and their rank is at least $t/2$. So the rank $\rho$ of all columns is at least $t/2$. Go through the columns in reverse order and keep each one that is not in the span of the later ones. At each of these $\rho$ sites, given the bits before it, at most one value of the bit still allows all $z(W\sm\{j\})$ to become 0, because no later column can correct the other value. So all of them become 0 with probability at most $(\frac34)^\rho$, and by concavity
+\[ \P(C_W\mid\text{bits read})\ge1-(\tfrac34)^{t/2}\ge\frac td\bigl(1-(\tfrac34)^{d/2}\bigr). \]
+Now $j$ has an edge exactly if $C_{W\sm\{j\}}$ occurs. So $\E t\ge d\prod_{e<d}(1-(\frac34)^{e/2})$ by induction, and (5) follows.
+
+For $W=V$ consider the moment when the sites of size $m-1$ begin in the block, or the moment before $A$, if this is later. If $C_V$ occurs, there is an active site $V\sm\{j\}\supseteq A$ that is still to be read. All sites $V\sm\{x\}$ belong to $F(A,V)$. When the last active one is read, one of the two values of its bit makes $V$ active, and it has probability at least $\frac14$.\pmark
+
+It is important here that $F(A,V)$ also contains sets that do not contain $A$. The bits of the sets between $A$ and $V$ alone do not suffice.
+
+\parttitle{4}{Reading the same bits twice}
+\lem{3}{} There is an absolute constant $C$ with the following property. Let $\mathcal T$ be a family of targets that all contain an element $i$, and let $\Sigma$ be the expected number of active members of $\mathcal T$ under $Q$. Then
+\[ (1+b+b^2)\,\Sigma+Ck^3D^2\ge\tfrac12b^2\,|\mathcal T|. \]
+\pf For $V\in\mathcal T$ let $a_V$ be the probability that $V$ is active.
+
+\emph{First reading, in two blocks.} For each $V$ stop before the first active $A$ with $i\in A\subsetneq V$ for which $V\sm A$ is active too. Since $V\sm A$ is in the first block, this is known when we come to $A$. By Lemma~1 the rule stops whenever $V$ is not active. So by Lemma~2 with probability at least $b(1-a_V)-a_V$ the rule stops and there is a mark $X\in F(A,V)$. Then the active set $V\sm A$ and $X$ together contain all elements of $V$ except at most one.
+
+Let $\mathcal L$ be the list of all marks, but replace it by the empty list if it has more than $h=2D/(\delta b)$ members. By (4) this happens with probability at most $b/2$. So with probability at least
+\begin{equation} \tfrac b2-(1+b)a_V \tag{6} \end{equation}
+there are an active set $B$ with $\varnothing\ne B\subsetneq V$ and an $X\in\mathcal L$ with $X\subsetneq V$ and $|V\sm(B\cup X)|\le1$. Since $\mathcal L$ is given by at most $h$ sets, its entropy is at most $(k+1)h$.
+
+\emph{Second reading, by size.} Fix the value of $\mathcal L$, and read the same bits again, now by size and with the conditional distribution given $\mathcal L$. Let $\mathcal K$ be the set of the marks for this distribution and this order. The expected value of $M$ minus the conditional entropy is $D+H(\mathcal L)$, because $\mathcal L$ is a function of the bits. So by (4)
+\[ \E|\mathcal K|\le\frac{D+(k+1)h}\delta. \]
+For each $V$ stop before the first active $B$ with the property above. By (6) this happens with probability at least $\frac b2-(1+b)a_V$. By Lemma~2, applied for each value of $\mathcal L$, with probability at least
+\[ b\bigl(\tfrac b2-(1+b)a_V\bigr)-a_V=\tfrac12b^2-(1+b+b^2)a_V \]
+the rule stops and there is a $Y\in\mathcal K\cap F(B,V)$. Then $X\in\mathcal L$ and $Y\in\mathcal K$ are subsets of $V$, and $X\cup Y$ contains all elements of $V$ except at most two. For given $X$ and $Y$ there are at most $1+k+\binom k2$ such $V$. Summation over $V\in\mathcal T$ gives
+\[ \tfrac12b^2|\mathcal T|-(1+b+b^2)\Sigma\le\Bigl(1+k+\binom k2\Bigr)\E\bigl(|\mathcal L||\mathcal K|\bigr)\le\Bigl(1+k+\binom k2\Bigr)h\,\E|\mathcal K|, \]
+and the right side is at most $Ck^3D^2$. (For $D=0$ there are no marks, and $h=0$.)\pmark
+
+The second reading is needed because $B$ may come before or after $X$ in the first one, and because Lemma~2 must be applied at $B$. The list has to be short for two reasons: its entropy is part of the cost of the second reading, and $|\mathcal L|\le h$ allows us to bound the product.
+
+\parttitle{5}{Proof of Theorem 1}
+Let $\eps=b^2/(12(1+b+b^2))$. Take the uniform distribution on the bits of one side.
+
+(i) \emph{The probability that at most $\eps N$ targets are active is at most $2^{-c_1\sqrt{N/k^3}}$.} If it is not 0, let $Q$ be the conditional distribution. Some element $i$ lies in at least $mN/k\ge N/3$ targets. Let $\mathcal T$ be the family of these targets. Then $\Sigma\le\eps N$, and Lemma~3 gives $Ck^3D^2\ge\frac16b^2N-\frac1{12}b^2N$. So $D\ge c_1\sqrt{N/k^3}$, and $D$ is $\log_2$ of the reciprocal of the probability.
+
+(ii) \emph{Let $\mathcal T'$ be a fixed family of at least $\eps N$ targets. The probability that none of them is active is at most $2^{-c_2\sqrt{N/k^3}}$.} At least a third of $\mathcal T'$ have a common element. For these $\Sigma=0$ under the conditional distribution, and we use Lemma~3 again.
+
+Now consider both sides. Choose the bits of the sets of size greater than $r$ first. By (i) with probability at least $1-2^{-c_1\sqrt{N/k^3}}$ more than $\eps N$ of the values $z'(V)$ are 1. If this is so, then $\mathcal E$ requires that $z(V)=0$ for all these $V$. The bits of the other side are independent of this choice, so by (ii) this has probability at most $2^{-c_2\sqrt{N/k^3}}$. So $U_k$ is at most the sum of the two bounds. For large $k$ the sum is at most $2^{-c\sqrt{N/k^3}}$ for a smaller constant $c$. For each of the finitely many other $k$ we have $U_k<1$, because $\mathcal E$ does not occur if all bits are 0. So we only have to make $c$ smaller again.\pmark
+
+\lead{How good is the bound for $U_k$?} Let $D_0\subset K$ have $r-1$ elements. On both sides (from above, take complements) let the bits be 1 for all nonempty subsets of $D_0$ and 0 for all nonempty subsets of $K\sm D_0$. Then by induction $w(v)=1$ exactly for the subsets of $D_0$: a set that meets both $D_0$ and $K\sm D_0$ has an even number of subsets in $D_0$, so it is not active. A target is active only if it is contained in $K\sm D_0$. But $V$ and $K\sm V$ cannot both be contained in $K\sm D_0$. So $\mathcal E$ occurs, and since we have fixed at most $2^{R+3}$ bits, $U_k\ge2^{-2^{R+3}}$. Together with the upper bound
+\[ \log_2\log_2(1/U_k)=\tfrac k2+O(\log k). \]
+This concerns $U_k$ only. In (3) there may be further cancellation, and we have no lower bound for $|B_k|$.
+
+\parttitle{6}{Computation}
+The program \texttt{descents.cc} next to this paper computes $B_k$ and $U_k$ by Theorem~2(a), with three savings. Results from below that differ only by a permutation of $K$ are treated together. Equal functions $w$ are treated together. From above only the sets of size greater than $r+1$ are enumerated; for given values there, all conditions and the exponent $J$ are linear in the bits of the active sets of size $r+1$, so the sum over these bits follows from the rank of a system of linear equations over $\F$. For $k\le4$ the results agree with a direct count of all descent sets for $n\le16$. For $k=5$ and $k=6$ they agree with the published values, and for $k=5$ also with Theorem~2(b). For $k=7$ there are 2624 classes from below and 4774912 functions from above; this took about 6 minutes on two processor cores. This value has been computed only with this program.
+
+\parttitle{7}{Questions}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item[--] Is $B_k\ne0$ for all $k\ge4$? In other words, is $k=2,3$ the only case in which exactly half of the sets $S$ are odd? This question is in~\cite{3}, in another form.
+\item[--] Is $B_k>0$ for all $k\ge4$?
+\item[--] What is the true order of $\log(1/|B_k|)$?
+\end{itemize}
+
+\references
+\bibentry{1}{D. Chebikin, R. Ehrenborg, P. Pylyavskyy, M. Readdy, \href{https://arxiv.org/abs/0705.2451}{\emph{Cyclotomic factors of the descent set polynomial}}, J.\ Combin.\ Theory Ser.\ A 116 (2009), 247--264. Theorem 2.1 and Table 1 of arXiv version 2.}
+\bibentry{2}{R. P. Stanley, \href{https://mathoverflow.net/questions/419698}{MathOverflow question 419698} (2022).}
+\bibentry{3}{R. Ehrenborg, N. B. Fox, \href{https://arxiv.org/abs/1408.6858}{\emph{The descent set polynomial revisited}}, European J.\ Combin.\ 51 (2016), 47--68. Theorem 3.2 and Section 10 of arXiv version 2.}
+\bibentry{4}{M. Tikhomirov, \href{https://mathoverflow.net/questions/420184}{MathOverflow question 420184} (2022), and comments to~\cite{2}.}
+
+\provenance{Sinity directed the project. OpenAI Codex agents (GPT-6.3 Astra) found the arguments. Claude (Opus 5.6, Anthropic) wrote the paper and the program and checked the proofs. No human mathematical review is claimed. We searched for earlier results on 26 and 28 December 2026, on the web and on arXiv; the search was not exhaustive.}
+\end{document}
