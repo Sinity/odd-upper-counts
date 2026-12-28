@@ -1,5 +1,7 @@
 # Two cyclotomic factors of the fourteenth descent set polynomial
 
+> This paper is now part of [*How often is a descent statistic odd?*](../descent-parity/), Theorem 1.2 and Sections 2 and 5. The files here stay as they were, and the Lean files here belong to both papers.
+
 Sinity · Research preprint · 28 December 2026
 
 [Paper](digits.pdf) · [LaTeX source](digits.tex) · [Lean computation](Fourteen.lean)

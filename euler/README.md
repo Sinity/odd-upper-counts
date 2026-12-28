@@ -1,5 +1,7 @@
 # Euler parity of induced subcomplexes
 
+> This paper is now part of [*How often is a descent statistic odd?*](../descent-parity/), Theorem 1.3 and Section 6. The files here stay as they were, and the Lean files here belong to both papers.
+
 Sinity · Research preprint · 28 December 2026
 
 [Paper](euler.pdf) · [LaTeX source](euler.tex) · [Lean supplement](Triangles.lean)

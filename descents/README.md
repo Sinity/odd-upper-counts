@@ -1,5 +1,7 @@
 # How many descent sets are odd
 
+> This paper is now part of [*How often is a descent statistic odd?*](../descent-parity/), Theorem 1.1 and Sections 2 to 4. The files here stay as they were, and the Lean files here belong to both papers.
+
 [Paper (PDF)](odd-descent-sets.pdf) · [Program](descents.cc) · [Lean supplement](lean/)
 
 The descent set of a permutation of 1, …, *n* is the set of the places *i* at which the next value is smaller. For how many of the 2^(*n*−1) sets *S* is the number of permutations with descent set *S* odd? Chebikin, Ehrenborg, Pylyavskyy and Readdy ([arXiv:0705.2451](https://arxiv.org/abs/0705.2451)) showed that the proportion of these sets depends only on the number *k* of ones in the binary expansion of *n*. Richard Stanley asked for a formula or a recurrence ([MathOverflow 419698](https://mathoverflow.net/questions/419698)).

@@ -1,0 +1,712 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% merged-paper.sty: sinity-paper with numbered sections, amsthm statements and a standard bibliography. 2026-12-28.
+% inline.py in this directory makes one self-contained .tex file.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+
+\let\openbox\relax\usepackage{amsthm}
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=1pt,leftmargin=2em}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\let\@version\@empty\let\@flinks\@empty
+% --- sections
+\setcounter{secnumdepth}{2}
+\renewcommand{\@seccntformat}[1]{\textcolor{jade}{\csname the#1\endcsname}\hspace{.7em}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-18pt plus -4pt minus -2pt}{4pt}%
+  {\color{ink}\fontsize{17}{21}\selectfont\bfseries}}
+\renewcommand{\paragraph}[1]{\lead{#1}\ignorespaces}
+\numberwithin{equation}{section}
+% --- statements
+\newtheoremstyle{sinityplain}{9pt plus 2pt}{6pt plus 1pt}{\itshape}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\newtheoremstyle{sinityremark}{7pt plus 1pt}{5pt plus 1pt}{}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\theoremstyle{sinityplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{sinityremark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{remark}{Remark}
+\renewcommand{\qedsymbol}{\textcolor{jade}{$\blacksquare$}}
+% --- abstract, status tags
+\renewenvironment{abstract}{\par\small\lead{Abstract.}}{\par\normalsize\vspace{4pt}}
+\newcommand{\status}[1]{\textcolor{clay}{\sffamily\small#1}}
+% --- Lean names may break after an underscore
+\newcommand{\lean@break}[1]{\ifx#1\relax\else#1\ifnum`#1=95 \discretionary{}{}{}\fi\ifnum`#1=46 \discretionary{}{}{}\fi\expandafter\lean@break\fi}
+\renewcommand{\lean}[1]{\leavevmode{\ttfamily\small\expandafter\lean@break\detokenize{#1}\relax}}
+% --- standard citations and bibliography
+\DeclareRobustCommand\cite{\@ifnextchar[{\@tempswatrue\@citex}{\@tempswafalse\@citex[]}}
+\renewenvironment{thebibliography}[1]{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak\small
+  \list{\@biblabel{\@arabic\c@enumiv}}{\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin\labelsep
+  \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\sfcode`\.\@m}{\endlist}
+\makeatother
+\field{DESCENT SETS}\shorttitle{How often is a descent statistic odd?}\paperdate{28 December 2026}
+\hypersetup{pdftitle={How often is a descent statistic odd?},pdfsubject={Parity and residues of descent set statistics and Euler characteristics of induced subcomplexes},pdfkeywords={descent set, parity, multinomial coefficient, cyclotomic factor, Euler characteristic, induced subcomplex, entropy, Lean}}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\sm}{\setminus}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\newcommand{\des}{\operatorname{des}}
+\begin{document}
+\papertitle[24]{How often is a descent statistic odd?}{AI systems developed the proofs, programs and text under Sinity's direction.}
+\begin{abstract}
+Let $\beta_n(S)$ be the number of permutations of $1,\dots,n$ with descent set $S$. The proportion of sets $S$ for which it is odd depends only on the number $k$ of ones in the binary expansion of $n$. We show that it differs from $\frac12$ by at most $2^{-c\sqrt{N/k^3}}$ with $N=\binom k{\floor{k/2}}$, which is doubly exponential in $k$, and we give two exact procedures. The reduction to digits extends to all prime powers. With it we explain two cyclotomic factors of the descent set polynomial at $n=14$ that Ehrenborg and Fox left open: among all $n$ with at most three ones the factor $\Phi_4$ occurs exactly for $n=2^h\ge4$ and $n=14\cdot2^h$. Modulo two $\beta_n(S)$ is a reduced Euler characteristic of an induced subcomplex. For general complexes we give tests that decide in several classes whether exactly half of the induced subcomplexes have odd Euler characteristic. Finally we consider the parity of the number of descents: for fillings of two rows even numbers always win, and we find the exact difference.
+\end{abstract}
+
+\section{Results}
+\subsection{The question}
+The \emph{descent set} of a permutation $\sigma$ of $1,\dots,n$ is the set of all $i<n$ with $\sigma(i)>\sigma(i+1)$. For $S\subseteq\{1,\dots,n-1\}$ let $\beta_n(S)$ be the number of permutations with descent set $S$. Chebikin, Ehrenborg, Pylyavskyy and Readdy \cite{CEPR} studied the \emph{descent set polynomial}
+\[
+ Q_n(t)=\sum_{S\subseteq\{1,\dots,n-1\}}t^{\beta_n(S)} .
+\]
+A cyclotomic factor of $Q_n$ expresses a balance of the residues of $\beta_n(S)$. The simplest case is $Q_n(-1)=0$: exactly half of the numbers $\beta_n(S)$ are odd. We study four questions.
+\begin{itemize}
+\item Let $f(n)$ be the number of $S$ for which $\beta_n(S)$ is odd. The proportion $f(n)/2^{n-1}$ depends only on the number $k$ of ones in the binary expansion of $n$. It is $1$ for $k=1$ and $\frac12$ for $k=2,3$, and the values for $k=4,5$ are in \cite{CEPR}. Stanley \cite{MOs} asked for a formula or a recurrence.
+\item Ehrenborg and Fox \cite[Section~10]{EF} found the factors $\Phi_4$ and $\Phi_{28}$ of $Q_{14}$ in their table, which ends at $n=23$, and asked for an explanation. Four is not squarefree, so the Chinese remainder theorem does not help.
+\item Modulo two $\beta_n(S)$ is the reduced Euler characteristic of an induced subcomplex $\Delta[S]$ of a simplicial complex \cite[Theorem~3.2]{EF}. In the same section Ehrenborg and Fox ask for a classification of the complexes for which exactly half of the induced subcomplexes have odd Euler characteristic. We call such complexes \emph{balanced}.
+\item Is the \emph{number} of descents more often even or odd? For permutations this is classical. For two rows it was asked in \cite{MOc}.
+\end{itemize}
+
+\subsection{Almost exactly half}
+\begin{theorem}\label{t:half}
+Let $n$ have $k\ge4$ ones in binary, and let $N=\binom k{\floor{k/2}}$. Then
+\[
+ \Bigl|\frac{f(n)}{2^{n-2}}-1\Bigr|\ \le\ 2^{-c\sqrt{N/k^3}}
+\]
+with an absolute constant $c>0$. So $f(n)/2^{n-1}\to\frac12$ as $k\to\infty$.
+\end{theorem}
+For almost all $n$ we have $k=(\frac12+o(1))\log_2n$, and then the bound is $2^{-n^{1/4+o(1)}}$. Write
+\begin{equation}\label{e:Bk}
+ B_k=1-\frac{f(n)}{2^{n-2}}=\E(-1)^{\beta_n(S)}
+\end{equation}
+for the difference of the proportions of even and odd values, where $S$ is a uniformly random set. Theorem~\ref{t:exact} gives two exact procedures for $B_k$ whose number of steps depends only on $k$. The values for small $k$ are as follows, with $n=2^k-1$ as an example.
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{@{}r@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{}}
+\toprule
+$k$ & $f(2^k-1)$ & $B_k$ & decimal & $U_k$, see (\ref{e:middle})\\
+\midrule
+1 & $1$ & $-1$ & & \\
+2 & $2$ & $0$ & & $0$\\
+3 & $2^5$ & $0$ & & $0$\\
+4 & $2^{8}\cdot29$ & $3/2^5$ & $0.09375$ & $0.15625$\\
+5 & $2^{17}\cdot3991$ & $105/2^{12}$ & $0.02563$ & $0.06781$\\
+6 & $2^{36}\cdot33331199$ & $223233/2^{25}$ & $0.00665$ & $0.01535$\\
+7 & $2^{65}\cdot1152608703138426901$ & $312801468420075/2^{60}$ & $0.00027$ & $0.00111$\\
+\bottomrule
+\end{tabular}\end{center}
+The values for $k\le5$ are in \cite{CEPR}, and the one for $k=6$ was reported in the comments to \cite{MOs}. We have not found the value for $k=7$ in the literature.
+
+\subsection{Residues modulo prime powers}
+Section~\ref{s:chains} reduces the residues of $(-1)^{|S|}\beta_n(S)$ modulo $p^r$ to a recursion on a product of chains, one for each block of digits of $n$ in base $p$. The case $p^r=2$ is the starting point of Theorem~\ref{t:half}, and the case $p^r=4$ gives the following.
+\begin{theorem}\label{t:four}
+\begin{enumerate}
+\item Let $n$ have at most three ones in binary. Then $\Phi_4$ divides $Q_n$ if and only if $n=2^h$ with $h\ge2$ or $n=14\cdot2^h$ with $h\ge0$.
+\item Let $n=14\cdot2^h$. Then $\Phi_{4d}$ divides $Q_n$ for every positive divisor $d$ of
+\[
+ 7\prod_{\substack{13\cdot 2^h<p<14\cdot 2^h\\p\ \mathrm{prime}}}p .
+\]
+For every such $d$ and a uniformly random $S$, the residue of $\beta_n(S)$ modulo four is uniform, also under the condition that $\beta_n(S)$ has a given possible residue modulo~$d$.
+\end{enumerate}
+\end{theorem}
+So $\Phi_4$ and $\Phi_{28}$ are not isolated. Both occur at all lengths $14\cdot2^h$. The next one is $28$, outside the table. At $n=56$ we also get $\Phi_{212}$ and $\Phi_{1484}$ from $p=53$. The powers of two in (a) are known \cite[Theorem~7.4]{CEPR}. We say nothing about multiplicities and about larger numbers of ones.
+
+\subsection{Induced subcomplexes}
+For a finite simplicial complex $\Delta$ with vertex set $V$ write $\Delta[S]$ for the subcomplex induced on $S\subseteq V$, and let
+\begin{equation}\label{e:W}
+ W(\Delta)=\sum_{S\subseteq V}(-1)^{\chi(\Delta[S])} .
+\end{equation}
+Here $\chi$ is the Euler characteristic, with $\chi(\varnothing)=0$, and $S=\varnothing$ is counted. So $(2^{|V|}-W)/2$ subsets give an odd value, and $\Delta$ is balanced if $W(\Delta)=0$. The reduced Euler characteristic exchanges the two counts and gives the same notion. A vertex is \emph{private} if it belongs to only one facet.
+\begin{theorem}\label{t:complex}
+\begin{enumerate}
+\item If the number of smallest covers of $V$ by distinct faces of size at least two is odd, $\Delta$ is not balanced. If every facet has at least two private vertices, $\Delta$ is not balanced. A join of two complexes with nonempty vertex sets is never balanced.
+\item For a finite simple graph $G$ let $D(G)$ be the complex in which each edge of $G$ is extended to a filled triangle by its own new vertex. It is balanced if and only if
+\[
+ Z(G)=\sum_{T\ \mathrm{independent}}\ \prod_{v\in T}(-1)^{\deg v+1}=0 .
+\]
+Three subdivisions of one edge of $G$ do not change whether $D(G)$ is balanced. If $G$ arises from a graph $G_0$ by replacing every edge by a path whose length is a multiple of three, $D(G)$ is balanced if and only if some component of $G_0$ has an odd number of vertices and edges together.
+\item A loose chain of $m\ge1$ filled triangles is balanced if and only if $3\mid m$. A loose cycle of $m\ge3$ filled triangles is never balanced.
+\item If the incidence graph of facets and vertices is a forest, or if the graph of intersecting facets is a forest, a recursion with linearly many integer operations computes $W(\Delta)$.
+\end{enumerate}
+\end{theorem}
+In a loose chain or cycle consecutive triangles share one vertex, and all other pairs are disjoint. Let $\Delta_k$ be the complex of all chains of nonempty proper subsets of a set with $k$ elements, the barycentric subdivision of the boundary of a simplex. By Corollary~\ref{c:mod2} we have $W(\Delta_k)=-2^{2^k-2}B_k$. So $\Delta_2$ and $\Delta_3$ are balanced, and Theorem~\ref{t:half} says that $\Delta_k$ is very nearly balanced for large~$k$.
+
+\subsection{The number of descents}
+For permutations the classical series $\sum_{n\ge0}\sum_\sigma(-1)^{\des\sigma}t^n/n!=1+\tanh t$ shows that even and odd numbers of descents are equally frequent for even $n$, and that the sign of the difference alternates for odd $n$. Now fill two rows of $N$ columns bijectively with $1,\dots,2N$. A \emph{descent} is a pair of entries in consecutive columns with the larger one on the left. All four comparisons between two consecutive columns count. Let $D_N$ be the number of fillings with an even number of descents minus the number of those with an odd number, and $D_0=1$.
+\begin{theorem}\label{t:rows}
+With $x=\sqrt2\,t$ we have
+\[
+ \sum_{N\ge0}D_N\frac{t^{2N}}{(2N)!}=\frac{\cosh x}{\cosh x-(x/2)\sinh x}.
+\]
+In particular $D_N>0$ for every $N$. If $\kappa$ is the positive solution of $\kappa\tanh\kappa=2$, then
+\[
+ \frac{D_N}{(2N)!}\sim\frac4{\kappa^2-2}\Bigl(\frac2{\kappa^2}\Bigr)^N ,\qquad \kappa\approx2.0653,\quad \frac2{\kappa^2}\approx0.4689 .
+\]
+\end{theorem}
+The values for $N=1,\dots,6$ are 2, 8, 144, 3200, 152320 and 8672256. Section~\ref{s:rows} also gives an injection from the odd to the even fillings that can be computed in polynomial time.
+
+\subsection{Earlier work}
+The dependence on $k$, the values for $k\le5$ and many cyclotomic factors are due to \cite{CEPR}. The description by chains modulo two is in \cite[Section~2]{CEPR} and, as an Euler characteristic, in \cite[Theorem~3.2]{EF}. Tikhomirov \cite{MOt} had an exact procedure of a kind similar to ours. For odd primes $p$ and even powers of $\beta_n$, Corollary~\ref{c:power} with $r=1$ is \cite[Theorem~3.2]{EH}. New here are Theorem~\ref{t:half}, the procedures, Theorem~\ref{t:blocks} for $r\ge2$, the lengths $14\cdot2^h$, the tests for complexes and Theorem~\ref{t:rows}, as far as we know. For related work on subdivision and independence complexes see \cite{C}. The question about two rows is WunderNatur's \cite{MOc}. A comment by Per Alexandersson there concerns two columns of arbitrary height. Transposing changes which entries are compared.
+
+\section{Descent statistics as weighted chains}\label{s:chains}
+\subsection{Signed counts}
+For $T\subseteq\{1,\dots,n-1\}$ let $\alpha_n(T)$ be the number of permutations whose descent set is contained in $T$. If $T$ cuts $1,\dots,n$ into intervals of lengths $a_1,\dots,a_l$, then $\alpha_n(T)=n!/(a_1!\cdots a_l!)$, because the permutation increases on every interval. Put $F_n(S)=(-1)^{|S|}\beta_n(S)$. By inclusion and exclusion, and by grouping the nonempty $T$ by their last element,
+\begin{equation}\label{e:F}
+ F_n(S)=\sum_{T\subseteq S}(-1)^{|T|}\alpha_n(T)=1-\sum_{j\in S}\binom nj\,F_j\bigl(S\cap\{1,\dots,j-1\}\bigr).
+\end{equation}
+The sign $(-1)^{|S|}$ does not matter modulo two, but it matters for every other modulus. If $\binom nj$ is zero modulo $q$, then all terms with $j\in T$ vanish modulo $q$, since $\binom nj$ divides $\alpha_n(T)$. So the residue of $F_n(S)$ modulo $q$ depends only on the \emph{active cuts} $j\in S$, those with $q\nmid\binom nj$.
+
+\subsection{Digit blocks}
+Let $p$ be a prime and $r\ge1$. Let $n_e$ be the digits of $n$ in base $p$. Go through the positions $e$ with $n_e\ne0$ in increasing order and put successive ones into the same group if they differ by \emph{less than} $r$. For a group with lowest position $l$ let $s=\max(0,l-r+1)$, and let $b=\sum_en_ep^{e-s}$ over the group be its \emph{block value}. So $n=\sum_jp^{s_j}b_j$, and $p^{r-1}\mid b_j$ whenever $s_j>0$. If $u_j$ is the highest position of group $j$, the intervals $[s_j,u_j]$ are disjoint, because the next group begins at $u_j+r$ or later. Let
+\[
+ \mathcal B=\prod_j\{0,1,\dots,b_j\},\qquad b=(b_j)_j,\qquad \lambda(v)=\sum_jp^{s_j}v_j\quad(v\in\mathcal B),
+\]
+with the order of the coordinates. The labels $\lambda(v)$ are distinct, since each coordinate has its own interval of digits. For $0<v\le b$ define
+\begin{equation}\label{e:G}
+ G(v)=1-\sum_{0<u<v,\ \lambda(u)\in S}\Bigl(\prod_j\binom{v_j}{u_j}\Bigr)G(u)\pmod{p^r}.
+\end{equation}
+\begin{theorem}\label{t:blocks}
+We have $F_n(S)\equiv G(b)\pmod{p^r}$. For a uniformly random $S$ the distribution of $F_n(S)$ modulo $p^r$ depends only on the multiset of the block values.
+\end{theorem}
+\begin{proof}
+Let $P=\sum_iX_i$ with any number of variables. For $s>0$ the polynomials $P^{p^s}$ and $\sum_iX_i^{p^s}$ agree modulo $p$. If two polynomials agree modulo $p^t$, $t\ge1$, their $p$th powers agree modulo $p^{t+1}$ by the binomial theorem. Since $p^{r-1}\mid b_j$ if $s_j>0$, we get
+\begin{equation}\label{e:P}
+ P^n\equiv\prod_j\Bigl(\sum_iX_i^{p^{s_j}}\Bigr)^{b_j}\pmod{p^r}.
+\end{equation}
+Factors with $s_j=0$ need no congruence. Take the monomial $\prod_iX_i^{a_i}$ of a composition $(a_1,\dots,a_l)$ of $n$. A term of the product on the right belongs to it if and only if the $j$th factor contributes $a_{ij}\ge0$ to the variable $X_i$ with $\sum_ia_{ij}=b_j$ and $\sum_jp^{s_j}a_{ij}=a_i$. The partial sums $v_i=(a_{1j}+\dots+a_{ij})_j$ lie in $\mathcal B$ and have the labels $a_1+\dots+a_i$. As labels are distinct, there is at most one such array, and the partial sums form a strict chain $0<v_1<\dots<v_{l-1}<b$ whose labels are the cuts. Conversely each strict chain gives a composition with positive parts. The coefficient is the product over $j$ of the multinomial coefficients of the columns. Hence $F_n(S)$ is modulo $p^r$ the sum of these products over all strict chains with labels in $S$, with the sign $(-1)^{l-1}$. Splitting off the last member $u$ of the chain gives the factor $\prod_j\binom{b_j}{u_j}$, and the same holds below every $v$. This is (\ref{e:G}).
+
+The inner labels are distinct numbers between 1 and $n-1$, so the events $\lambda(u)\in S$ are independent with probability $\frac12$. They enter (\ref{e:G}) only through $\mathcal B$. A permutation of the blocks does not change the distribution.
+\end{proof}
+The digits of a smaller label need not form the same groups. The proof does not use this.
+\begin{corollary}\label{c:power}
+For an odd prime $p$ and even $d>0$ the residue of $2^{1-n}\sum_S\beta_n(S)^d$ modulo $p^r$ depends only on the multiset of the block values.
+\end{corollary}
+\begin{proof}
+We have $\beta_n(S)^d=F_n(S)^d$, and $2$ is a unit modulo $p^r$.
+\end{proof}
+
+\subsection{Modulo two}
+For $p=2$ and $r=1$ each one in the binary expansion is a block of value $1$, and all binomial coefficients in (\ref{e:G}) are $1$. Let $\Omega$ be a set with $k$ elements, one for each one of $n$. Then $\mathcal B$ is the set of all subsets of $\Omega$.
+\begin{corollary}\label{c:mod2}
+For $\varnothing\ne v\subsetneq\Omega$ let $s_v$ be independent fair bits. Then $\beta_n(S)$, for a uniformly random $S$, has modulo two the same distribution as
+\begin{equation}\label{e:chains}
+ \text{the number of chains }\varnothing\subsetneq v_1\subsetneq\dots\subsetneq v_{l-1}\subsetneq\Omega,\ l\ge1,\text{ with }s_{v_i}=1\text{ for all }i .
+\end{equation}
+In particular $B_k$ depends only on $k$. The number (\ref{e:chains}) is modulo two $1+\chi(\Delta_k[\{v:s_v=1\}])$, and $W(\Delta_k)=-2^{2^k-2}B_k$.
+\end{corollary}
+\begin{proof}
+The first part is Theorem~\ref{t:blocks}, since signs do not matter modulo two. The chains with $l\ge2$ are the nonempty faces of $\Delta_k[\{v:s_v=1\}]$, and modulo two the Euler characteristic is the number of nonempty faces. Now take the mean of $(-1)^{1+\chi}$ over all $2^{2^k-2}$ sets of vertices.
+\end{proof}
+From now on all sums that count something modulo two are in $\F$. To count the chains put $w(\varnothing)=1$ and go through the other sets in order of size:
+\begin{equation}\label{e:wz}
+ z(v)=\sum_{u\subsetneq v}w(u),\qquad w(v)=s_vz(v).
+\end{equation}
+Then $w(v)$ counts the chains that end at $v$, and (\ref{e:chains}) is $z(\Omega)$. We call $v$ \emph{active} if $z(v)=1$. If $v$ is not active, then $s_v$ has no effect.
+
+\section{Two exact procedures}\label{s:exact}
+Let $k\ge2$, $r=\floor{k/2}$ and $R=k-r$. We average over the bits of the $N=\binom kr$ sets of size $r$ by hand. For the sets of size less than $r$ compute $w$ by (\ref{e:wz}). For the sets $t$ of size greater than $r$ do the same from above: $y(\Omega)=1$ and $y(t)=s_t\sum_{t'\supsetneq t}y(t')$. For a set $V$ of size $r$ let $z(V)$ and $z'(V)$ be the two sums, from below and from above. A chain contains at most one set of size $r$. So the number of all chains is
+\[
+ J+\sum_{|V|=r}s_V\,z(V)z'(V),\qquad J=\sum_{\substack{u\subset t\\|u|<r<|t|}}w(u)y(t).
+\]
+If some product $z(V)z'(V)$ is 1, the average of the sign over $s_V$ is 0. Therefore, if $\mathcal E$ is the event that $z(V)z'(V)=0$ for all $V$ of size $r$, we have
+\begin{equation}\label{e:middle}
+ B_k=\E\bigl[(-1)^J\mathbf 1_{\mathcal E}\bigr],\qquad|B_k|\le U_k:=\P(\mathcal E).
+\end{equation}
+\begin{theorem}\label{t:exact}
+\begin{enumerate}
+\item Formula (\ref{e:middle}) gives $B_k$ as a finite sum: go through the sets of size less than $r$, and separately through those of size greater than $r$. At a set that is not active multiply the weight by 2. At an active set take both values of $w$. Add $(-1)^J$ times the product of the two weights over all pairs of results for which $\mathcal E$ holds, and divide by $2^{2^k-2-N}$.
+\item Let $k\ge3$. Compute $w$ by (\ref{e:wz}) for all sets of size at most $k-3$. Let $a_i$ be the sum of these $w(u)$ over all $u\subseteq\Omega\sm\{i\}$, and $a_*$ the sum of all of them. Let $H$ be the graph on $\Omega$ in which $i$ and $j$ are joined if $\Omega\sm\{i,j\}$ is active. Let the \emph{value} be 0 if $H$ is not bipartite or if the sum of the $a_i$ over some component of $H$ is 1. Otherwise let it be
+\[
+ 2^{l-k}\,(-1)^{a_*+\sum_ig_ia_i},
+\]
+where $l$ is the number of components and $g$ is any colouring of $\Omega$ by 0 and 1 in which joined elements have different colours. Then $B_k$ is the average value.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part (a) is (\ref{e:middle}). For (b) let $x_{ij}$ be the bits of the active sets $\Omega\sm\{i,j\}$. The set $\Omega\sm\{i\}$ is active if and only if $a_i+\sum_jx_{ij}=1$, with the sum over the neighbours $j$ of $i$. As before, the average over the bits of the sets of size $k-1$ is 0 if one of them is active. If none is, the number of chains is $a_*+\sum x_{ij}$. So the value is the average, over all $x$, of $(-1)^{a_*+\sum x_{ij}}$ if $\sum_jx_{ij}=a_i$ for all $i$, and of 0 otherwise. In a component with $h$ elements the equations have rank $h-1$, and they can be solved if and only if the $a_i$ add up to 0. So a proportion $2^{l-k}$ of all $x$ are solutions. If there is an odd cycle, changing $x$ along it gives new solutions with the other sign, so the average is 0. If $H$ is bipartite, then $\sum x_{ij}=\sum_ig_i\sum_jx_{ij}=\sum_ig_ia_i$, since each edge has exactly one end with $g_i=1$.
+\end{proof}
+\begin{example}
+For $k=3$ the graph is a triangle, and $B_3=0$. For $k=4$ let the four bits $s_{\{i\}}$ colour $\Omega$. A pair is active if its elements have the same colour. Its complement is an edge of $H$. If all four elements have the same colour, $H$ is complete. If exactly three have, $H$ is a star, and the $a_i$ add up to 1. If there are two of each colour, $H$ consists of two disjoint edges, $a_i=1+s_{\{i\}}$ and $a_*=1$, and the value is $2^{2-4}$. So $B_4=\frac6{16}\cdot\frac14=\frac3{32}$.
+\end{example}
+The number of steps in (a) and (b) is doubly exponential in $k$, but it does not depend on $n$. A formula that is much shorter is not known to us.
+
+\paragraph{Computation.} The program \texttt{descents.cc} next to this text computes $B_k$ and $U_k$ by Theorem~\ref{t:exact}(a), with three savings. Results from below that differ only by a permutation of $\Omega$ are treated together. Equal functions $w$ are treated together. From above only the sets of size greater than $r+1$ are enumerated: for given values there, all conditions and the exponent $J$ are linear in the bits of the active sets of size $r+1$, so the sum over these bits follows from the rank of a system of linear equations over $\F$. For $k\le4$ the results agree with a direct count of all descent sets for $n\le16$. For $k=5$ and $k=6$ they agree with the published values, and for $k=5$ also with Theorem~\ref{t:exact}(b). For $k=7$ there are 2624 classes from below and 4774912 functions from above. This took about 6 minutes on two processor cores. For $k=7$ a second program, written independently when this text was reviewed, gives the same $B_7$ and $U_7$.
+
+\section{Proof of Theorem~\ref{t:half}}\label{s:proof}
+By (\ref{e:middle}) it is enough to bound $U_k$. We look at one side only: let $m$ be $r$ or $R$, let $w$ and $z$ be given by (\ref{e:wz}) for all sets of size less than $m$, and look at $z(V)$ for the sets $V$ of size $m$, the \emph{targets}. The \emph{sites} are the nonempty sets of size less than $m$. Let $M$ be their number. The other side is of the same form after taking complements.
+
+\subsection{Inactive sets split}
+\begin{lemma}\label{l:split}
+If a target $V$ is not active, then there is a set $A$ with $\varnothing\ne A\subsetneq V$ such that $A$ and $V\sm A$ are both active.
+\end{lemma}
+\begin{proof}
+Put $w(V)=0$ and $g(X)=\sum_{Y\subseteq X}w(Y)$. Then $\sum_{A\subseteq V}w(A)g(V\sm A)$ is the sum of $w(A)w(B)$ over all ordered pairs of disjoint subsets of $V$. The pairs $(A,B)$ and $(B,A)$ cancel, except for $A=B=\varnothing$, so the sum is 1. The term with $A=\varnothing$ is $g(V)=z(V)=0$, and the term with $A=V$ is 0. So for some other $A$ we have $w(A)=1$ and $g(V\sm A)=1$. The first gives $z(A)=1$. The second gives $z(V\sm A)=1$, because $g=z+w=z(1+s)$ at a site.
+\end{proof}
+
+\subsection{Activity spreads}
+Now let $\nu$ be \emph{any} probability distribution on the $2^M$ values of the bits $s_v$ of the sites. We measure its distance from the uniform distribution by
+\[
+ \Theta=M-H(\nu),
+\]
+where $H$ is the entropy in bits. For example, if $\nu$ is the uniform distribution under the condition that an event of probability $q>0$ occurs, then $\Theta=\log_2(1/q)$. We want to show that $\Theta$ is large if few targets are active.
+
+We read the bits one after the other, in one of two orders:
+\begin{itemize}
+\item \emph{by size};
+\item \emph{in two blocks}, for a given element $i$: first the sites without $i$, by size, then the sites with $i$, by size.
+\end{itemize}
+In both orders all proper subsets of a site are read before it. So we know whether a site is active before we read its bit. We put a \emph{mark} on a site if, given the bits read before, the probability under $\nu$ that its bit is 1 is less than $\frac14$ or greater than $\frac34$. Let $h_2$ be the binary entropy function and $\delta=1-h_2(\frac14)>0$. By the chain rule for the entropy
+\begin{equation}\label{e:marks}
+ \E\,(\text{number of marks})\le\Theta/\delta .
+\end{equation}
+\begin{lemma}\label{l:spread}
+Let $\varnothing\ne A\subsetneq V$, where $V$ is a target, and in the second order let $i\in A$. Suppose that all bits before $A$ have been read, by a rule that decides to stop there from the bits read so far, and that $A$ is active. Then, given these bits, with probability at least
+\[
+ \eta=\frac14\prod_{d\ge2}\bigl(1-(\tfrac34)^{d/2}\bigr)>0
+\]
+$V$ is active or there is a mark in
+\[
+ \mathcal F(A,V)=\{X:\varnothing\ne X\subsetneq V,\ |A\sm X|\le1\}
+\]
+at $A$ or later.
+\end{lemma}
+\begin{proof}
+Change the process: at every site of $\mathcal F(A,V)$ that would get a mark, from $A$ on, use a fair bit instead. If the bits read so far have probability 0 under $\nu$, which can happen only after such a change, use fair bits from then on. The two processes agree until the first such mark. So it is enough to show that in the changed process $V$ is active with probability at least $\eta$. There, each bit in $\mathcal F(A,V)$ from $A$ on has both values with probability at least $\frac14$, given all bits before it.
+
+For $A\subsetneq X\subseteq V$ let $C_X$ be the event that one of the sets $X\sm\{j\}$ with $j\in X\sm A$ is active. Let $d=|X\sm A|$. We show that
+\begin{equation}\label{e:CX}
+ \P(C_X)\ge\prod_{e=2}^d\bigl(1-(\tfrac34)^{e/2}\bigr).
+\end{equation}
+For $d=1$ this is clear, since $X\sm\{j\}=A$. Let $d\ge2$. Consider the moment when the sites of size $|X|-2$ begin, in the second order those in the block with $i$; or the moment before $A$, if this is later. (It is later only for $d=2$.) At this moment we know which sets of size $|X|-2$ in this block are active, and none of those that contain $A$ and lie in $X$ has been read. Join $j,l\in X\sm A$ by an edge if $X\sm\{j,l\}$ is active, and let $t$ be the number of elements that have an edge.
+
+The $d$ values $z(X\sm\{j\})$ are a known vector plus a sum of columns, one for each active site $u$ of size $|X|-2$ that is still to be read and whose bit is 1. The column of $u$ shows for which $j$ we have $u\subset X\sm\{j\}$. If it is not zero, then $u=X\sm\{x,y\}$ and $x$ or $y$ is not in $A$, so $u\in\mathcal F(A,V)$. The columns of the edges are the columns of the incidence matrix of the graph, and their rank is at least $t/2$. So the rank $\varrho$ of all columns is at least $t/2$. Go through the columns in reverse order and keep each one that is not in the span of the later ones. At each of these $\varrho$ sites, given the bits before it, at most one value of the bit still allows all $z(X\sm\{j\})$ to become 0, because no later column can correct the other value. So all of them become 0 with probability at most $(\frac34)^\varrho$, and by concavity
+\[
+ \P(C_X\mid\text{bits read})\ge1-(\tfrac34)^{t/2}\ge\frac td\bigl(1-(\tfrac34)^{d/2}\bigr).
+\]
+Now $j$ has an edge exactly if $C_{X\sm\{j\}}$ occurs. So $\E t\ge d\prod_{e<d}(1-(\frac34)^{e/2})$ by induction, and (\ref{e:CX}) follows.
+
+For $X=V$ consider the moment when the sites of size $m-1$ begin in the block, or the moment before $A$, if this is later. If $C_V$ occurs, there is an active site $V\sm\{j\}\supseteq A$ that is still to be read. All sites $V\sm\{x\}$ belong to $\mathcal F(A,V)$. When the last active one is read, one of the two values of its bit makes $V$ active, and it has probability at least $\frac14$.
+\end{proof}
+It is important here that $\mathcal F(A,V)$ also contains sets that do not contain $A$. The bits of the sets between $A$ and $V$ alone do not suffice.
+
+\subsection{Reading the same bits twice}
+\begin{lemma}\label{l:twice}
+There is an absolute constant $C$ with the following property. Let $\mathcal T$ be a family of targets that all contain an element $i$, and let $\Sigma$ be the expected number of active members of $\mathcal T$ under $\nu$. Then
+\[
+ (1+\eta+\eta^2)\,\Sigma+Ck^3\Theta^2\ge\tfrac12\eta^2\,|\mathcal T|.
+\]
+\end{lemma}
+\begin{proof}
+For $V\in\mathcal T$ let $\pi_V$ be the probability that $V$ is active.
+
+\emph{First reading, in two blocks.} For each $V$ stop before the first active $A$ with $i\in A\subsetneq V$ for which $V\sm A$ is active too. Since $V\sm A$ is in the first block, this is known when we come to $A$. By Lemma~\ref{l:split} the rule stops whenever $V$ is not active. So by Lemma~\ref{l:spread} with probability at least $\eta(1-\pi_V)-\pi_V$ the rule stops and there is a mark $X\in\mathcal F(A,V)$. Then the active set $V\sm A$ and $X$ together contain all elements of $V$ except at most one.
+
+Let $\mathcal L$ be the list of all marks, but replace it by the empty list if it has more than $h=2\Theta/(\delta\eta)$ members. By (\ref{e:marks}) this happens with probability at most $\eta/2$. So with probability at least
+\begin{equation}\label{e:first}
+ \tfrac\eta2-(1+\eta)\pi_V
+\end{equation}
+there are an active set $B$ with $\varnothing\ne B\subsetneq V$ and an $X\in\mathcal L$ with $X\subsetneq V$ and $|V\sm(B\cup X)|\le1$. Since $\mathcal L$ is given by at most $h$ sets, its entropy is at most $(k+1)h$.
+
+\emph{Second reading, by size.} Fix the value of $\mathcal L$, and read the same bits again, now by size and with the conditional distribution given $\mathcal L$. Let $\mathcal K$ be the set of the marks for this distribution and this order. The expected value of $M$ minus the conditional entropy is $\Theta+H(\mathcal L)$, because $\mathcal L$ is a function of the bits. So by (\ref{e:marks})
+\[
+ \E|\mathcal K|\le\frac{\Theta+(k+1)h}\delta.
+\]
+For each $V$ stop before the first active $B$ with the property above. By (\ref{e:first}) this happens with probability at least $\frac\eta2-(1+\eta)\pi_V$. By Lemma~\ref{l:spread}, applied for each value of $\mathcal L$, with probability at least
+\[
+ \eta\bigl(\tfrac\eta2-(1+\eta)\pi_V\bigr)-\pi_V=\tfrac12\eta^2-(1+\eta+\eta^2)\pi_V
+\]
+the rule stops and there is a $Y\in\mathcal K\cap\mathcal F(B,V)$. Then $X\in\mathcal L$ and $Y\in\mathcal K$ are subsets of $V$, and $X\cup Y$ contains all elements of $V$ except at most two. For given $X$ and $Y$ there are at most $1+k+\binom k2$ such $V$. Summation over $V\in\mathcal T$ gives
+\[
+ \tfrac12\eta^2|\mathcal T|-(1+\eta+\eta^2)\Sigma\le\Bigl(1+k+\binom k2\Bigr)\E\bigl(|\mathcal L||\mathcal K|\bigr)\le\Bigl(1+k+\binom k2\Bigr)h\,\E|\mathcal K|,
+\]
+and the right side is at most $Ck^3\Theta^2$. (For $\Theta=0$ there are no marks, and $h=0$.)
+\end{proof}
+The second reading is needed because $B$ may come before or after $X$ in the first one, and because Lemma~\ref{l:spread} must be applied at $B$. The list has to be short for two reasons: its entropy is part of the cost of the second reading, and $|\mathcal L|\le h$ allows us to bound the product.
+
+\subsection{End of the proof}
+\begin{proof}[Proof of Theorem~\ref{t:half}]
+Let $\varepsilon=\eta^2/(12(1+\eta+\eta^2))$. Take the uniform distribution on the bits of one side.
+
+(i) \emph{The probability that at most $\varepsilon N$ targets are active is at most $2^{-c_1\sqrt{N/k^3}}$.} If it is not 0, let $\nu$ be the conditional distribution. Some element $i$ lies in at least $mN/k\ge N/3$ targets. Let $\mathcal T$ be the family of these targets. Then $\Sigma\le\varepsilon N$, and Lemma~\ref{l:twice} gives $Ck^3\Theta^2\ge\frac16\eta^2N-\frac1{12}\eta^2N$. So $\Theta\ge c_1\sqrt{N/k^3}$, and $\Theta$ is $\log_2$ of the reciprocal of the probability.
+
+(ii) \emph{Let $\mathcal T'$ be a fixed family of at least $\varepsilon N$ targets. The probability that none of them is active is at most $2^{-c_2\sqrt{N/k^3}}$.} At least a third of $\mathcal T'$ have a common element. For these $\Sigma=0$ under the conditional distribution, and we use Lemma~\ref{l:twice} again.
+
+Now consider both sides. Choose the bits of the sets of size greater than $r$ first. By (i) with probability at least $1-2^{-c_1\sqrt{N/k^3}}$ more than $\varepsilon N$ of the values $z'(V)$ are 1. If this is so, then $\mathcal E$ requires that $z(V)=0$ for all these $V$. The bits of the other side are independent of this choice, so by (ii) this has probability at most $2^{-c_2\sqrt{N/k^3}}$. So $U_k$ is at most the sum of the two bounds. For large $k$ the sum is at most $2^{-c\sqrt{N/k^3}}$ for a smaller constant $c$. For each of the finitely many other $k$ we have $U_k<1$, because $\mathcal E$ does not occur if all bits are 0. So we only have to make $c$ smaller again.
+\end{proof}
+
+\paragraph{How good is the bound for $U_k$?} Let $A_0\subset\Omega$ have $r-1$ elements. On both sides (from above, take complements) let the bits be 1 for all nonempty subsets of $A_0$ and 0 for all nonempty subsets of $\Omega\sm A_0$. Then by induction $w(v)=1$ exactly for the subsets of $A_0$: a set that meets both $A_0$ and $\Omega\sm A_0$ has an even number of subsets in $A_0$, so it is not active. A target is active only if it is contained in $\Omega\sm A_0$. But $V$ and $\Omega\sm V$ cannot both be contained in $\Omega\sm A_0$. So $\mathcal E$ occurs, and since we have fixed at most $2^{R+3}$ bits, $U_k\ge2^{-2^{R+3}}$. Together with the upper bound
+\[
+ \log_2\log_2(1/U_k)=\tfrac k2+O(\log k).
+\]
+This concerns $U_k$ only. In (\ref{e:middle}) there may be further cancellation, and we have no lower bound for $|B_k|$.
+
+\section{Residues modulo four}\label{s:four}
+\subsection{Twelve representative lengths}
+Take $p=r=2$. The groups of Section~\ref{s:chains} are the runs of consecutive ones. A run of $a$ ones has the block value $2^a-1$ if it begins at position $0$, and $2(2^a-1)$ otherwise. So the multiset of block values does not change if we lower the lowest position to at most $1$ and every gap between successive ones to at most $2$. For two ones this leaves four lengths, and for three ones eight. For example, 22 and 26 both give the multiset $\{2,6\}$.
+
+For each of them we compute the whole distribution. Let $A_n=\{1\le j<n:4\nmid\binom nj\}$ be the active cuts. For $i=0,1,2,3$ let $N_i$ be the number of subsets $S\subseteq A_n$ with $F_n(S)\equiv i\pmod4$. All other bits are free.
+\begin{center}\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}rlrrrrr@{\hspace{8mm}}rlrrrrr@{}}
+\toprule
+$n$ & blocks & $|A_n|$ & $N_0$ & $N_1$ & $N_2$ & $N_3$ & $n$ & blocks & $|A_n|$ & $N_0$ & $N_1$ & $N_2$ & $N_3$\\
+\midrule
+3  & 3   & 2 & 0 & 2 & 2 & 0       & 13 & 1, 6    & 10 & 296 & 240 & 216 & 272\\
+5  & 1, 2 & 4 & 6 & 2 & 2 & 6       & 21 & 1, 2, 2 & 14 & 4976 & 4240 & 3216 & 3952\\
+6  & 6   & 4 & 2 & 4 & 6 & 4       & 14 & 14      & 10 & 256 & 256 & 256 & 256\\
+10 & 2, 2 & 6 & 20 & 16 & 12 & 16   & 22 & 6, 2    & 14 & 4368 & 4096 & 3824 & 4096\\
+7  & 7   & 6 & 14 & 14 & 18 & 18   & 26 & 2, 6    & 14 & 4368 & 4096 & 3824 & 4096\\
+11 & 3, 2 & 10 & 280 & 232 & 232 & 280 & 42 & 2, 2, 2 & 18 & 72384 & 65536 & 58688 & 65536\\
+\bottomrule
+\end{tabular}
+\end{center}
+To reproduce the table, take an array indexed by the subsets $T$ of $A_n$ with the entries $(-1)^{|T|}\alpha_n(T)$ modulo four. For each cut $j$ add to every entry whose index contains $j$ the current entry with $j$ removed. After all cuts are processed the entries are the numbers $F_n(S)$ modulo four. The program \texttt{residues.py} does this with at most $2^{18}$ entries, and \texttt{lastcut.py} repeats it by the recurrence in (\ref{e:F}).
+
+\begin{proof}[Proof of Theorem~\ref{t:four}(a)]
+Since $\beta_n(S)=\pm F_n(S)$, we have $\cos(\pi\beta_n(S)/2)=\cos(\pi F_n(S)/2)$. So the real part of $2^{1-n}Q_n(\mathrm i)$ is $(N_0-N_2)/2^{|A_n|}$ at the representative length. Hence $\Phi_4\nmid Q_n$ for all $n$ with two or three ones, except in the row of $14$, which stands for the lengths $14\cdot2^h$. For these the claim follows from part (b) with $d=1$. Now let $n=2^h$. We have $Q_1=t$ and $Q_2=2t$. For $h\ge1$ there is one block, of value $2$, and $G(b)=1-2s$, where $s=1$ if $n/2\in S$ and $s=0$ otherwise. For $h\ge2$ the bit at position $1$ is not used, so the sign $(-1)^{|S|}$ is independent of $F_n(S)$ modulo four and fair. Hence $\beta_n(S)$ is $1$ or $3$ modulo four with equal probability, and $Q_n(\mathrm i)=0$.
+\end{proof}
+
+\subsection{Simultaneous factors}
+\begin{proof}[Proof of Theorem~\ref{t:four}(b)]
+Let $m=2^h$ and $n=14m$. By Theorem~\ref{t:blocks} there is one block, of value $14$, with the labels $jm$, and $F_n$ modulo four is the function $F_{14}$ of the cuts $jm$. As $4\mid\binom{14}j$ for $j=3,7,11$, only the ten cuts $jm$ with
+\begin{equation}\label{e:ten}
+ j\in\{1,2,4,5,6,8,9,10,12,13\}
+\end{equation}
+are used. By the table $F_n(S)$ is uniform modulo four.
+
+Modulo $7$ we have $P^{14m}\equiv(\sum_iX_i^7)^{2m}$ in the notation of (\ref{e:P}). So only cuts divisible by $7$ occur, and none of the ten is. Let $p$ be a prime with $13m<p<14m$. Then $P^n\equiv(\sum_iX_i^p)P^{n-p}\pmod p$, so every cut that occurs is at most $n-p<m$ or at least $p>13m$. Again none of the ten occurs. The numbers $4$, $7$ and these $p$ are pairwise coprime. So the residue of $F_n(S)$ modulo $d$ is a function of bits that are independent of those which determine $F_n(S)$ modulo four. Finally the bit at $3m$ is not used for either of them, so the sign $(-1)^{|S|}$ is fair and independent of the pair of residues. Hence $\beta_n(S)=(-1)^{|S|}F_n(S)$ is uniform modulo four under the condition that its residue modulo $d$ is given.
+
+Let $\zeta$ be a primitive root of unity of order $4d$, and fix a residue modulo $d$. By the Chinese remainder theorem $\beta_n(S)$ has four equally likely residues modulo $4d$. They differ by multiples of $d$, and $\zeta^d$ has order four, so the four powers of $\zeta$ add up to zero. Hence $Q_n(\zeta)=0$.
+\end{proof}
+
+\section{Euler characteristics of induced subcomplexes}\label{s:complex}
+We prove Theorem~\ref{t:complex}. All complexes are finite, and every vertex is a face. Modulo two $\chi(\Delta[S])$ is the number of nonempty faces contained in $S$.
+\subsection{Three general tests}
+\begin{proposition}\label{p:cover}
+Let $c_j$ be the number of covers of $V$ by $j$ distinct faces of size at least two, overlaps allowed. Then
+\begin{equation}\label{e:cover}
+ W(\Delta)=(-1)^{|V|}\sum_{j\ge0}(-2)^jc_j .
+\end{equation}
+If $j_0$ is the smallest $j$ with $c_j\ne0$ and $c_{j_0}$ is odd, then $2^{j_0}$ is the exact power of $2$ that divides $W(\Delta)$, and $\Delta$ is not balanced. In particular this holds if $d\ge2$ is the largest size of a face, $|V|=dt$, and the number of partitions of $V$ into $t$ faces of size $d$ is odd.
+\end{proposition}
+\begin{proof}
+We have $(-1)^{\chi(\Delta[S])}=(-1)^{|S|}\prod_F(1-2\cdot\mathbf 1_{F\subseteq S})$ over all faces $F$ of size at least two. Expand the product. The sum of $(-1)^{|S|}$ over all $S$ that contain the union of the chosen faces is zero, unless this union is $V$.
+\end{proof}
+The identity (\ref{e:cover}) holds for every complex, but it can be expensive to use.
+
+\paragraph{Unions and joins.} For a disjoint union $W$ is multiplicative. So the union is balanced if and only if a component is. Now consider a join of two complexes with nonempty vertex sets. Count all faces including the empty one, so that the parity changes for every $S$. The number of faces of an induced subcomplex of the join is the product of the numbers for the two factors. In each factor the proportion of subsets with an odd number is a dyadic rational strictly between 0 and 1, since the empty set gives 1 and a single vertex gives 2. The product of two such numbers, written with odd numerators and even denominators, is not $\frac12$. So a join is never balanced. The same holds whenever $V$ is a union of two nonempty disjoint sets and every minimal nonface lies in one of them.
+
+\subsection{Private vertices}
+Let $\Delta$ consist of a complex $\Gamma$ on a set $U$ and of simplices $F_i\cup P_i$, where $F_i$ is a face of $\Gamma$ and the sets $P_i\ne\varnothing$ consist of new vertices and are pairwise disjoint. We allow $F_i=\varnothing$ and $F_i=F_j$. Let $r_i=|P_i|$. Then
+\begin{equation}\label{e:private}
+ W(\Delta)=\sum_{S\subseteq U}(-1)^{\chi(\Gamma[S])}\prod_{i:\,S\cap F_i\ne\varnothing}2^{r_i}\prod_{i:\,S\cap F_i=\varnothing}(2-2^{r_i}).
+\end{equation}
+Indeed, let $S\subseteq U$ be given. If $S$ meets $F_i$, the new simplex meets the old complex in a nonempty simplex and does not change the Euler characteristic. If not, a nonempty subset of $P_i$ adds one.
+
+Suppose that every facet has at least two private vertices. Take all private vertices as the $P_i$ and $\Gamma=\Delta[U]$ for the other vertices $U$. Divide (\ref{e:private}) by $2$ for each facet. The term with $S=\varnothing$ becomes odd. Every nonempty $S$ meets some $F_i$ and gives an even term. So with $\varphi$ facets $2^\varphi$ is the exact power of $2$ that divides $W(\Delta)$, and $\Delta$ is not balanced. This allows arbitrary overlaps among the vertices that are not private. Theorem~\ref{t:complex}(a) is proved.
+
+\subsection{Triangles over a graph}
+Let $G$ be a finite simple graph with $|G|$ vertices and $e(G)$ edges. The complex $D(G)$ has the edges of $G$ extended to filled triangles by one new vertex for each edge. Isolated vertices stay. There are no other faces of size three, even over the triangles of $G$. This is the case $r_i=1$ of (\ref{e:private}): only sets $S$ that meet every edge contribute. Their complement $T$ is independent, and $\chi(G[S])=|G|-e(G)+\sum_{v\in T}(\deg v-1)$. Hence
+\begin{equation}\label{e:Z}
+ W(D(G))=2^{e(G)}(-1)^{|G|-e(G)}Z(G)
+\end{equation}
+with $Z(G)$ from Theorem~\ref{t:complex}. If all degrees are odd, $Z(G)$ is the number of independent sets, so $D(G)$ is not balanced. If all degrees are even, $Z(G)$ is the independence polynomial of $G$ at $-1$. An isolated vertex gives the factor $0$. On a rooted forest the sums $A_v,B_v$ over the part below $v$, with $v\notin T$ and $v\in T$, satisfy $A_v=\prod_u(A_u+B_u)$ and $B_v=(-1)^{\deg v+1}\prod_uA_u$ over the children $u$, and $Z$ is the product of $A_v+B_v$ over the roots.
+
+\paragraph{Subdivision.} Replace an edge of $G$ by a path of $s$ edges. For given states of its two old ends, 1 for $v\in T$ and 0 for $v\notin T$, add up the weights of the inner vertices. Each of them has weight $-1$. The weights of the old ends are not included, and they do not change since the degrees do not. This gives the matrices
+\[
+ M_1=\begin{pmatrix}1&1\\1&0\end{pmatrix},\quad
+ M_2=\begin{pmatrix}0&1\\1&1\end{pmatrix},\quad
+ M_3=\begin{pmatrix}-1&0\\0&1\end{pmatrix}.
+\]
+We have $M_{s+1}=M_sA$ with $A=\operatorname{diag}(1,-1)M_1=\bigl(\begin{smallmatrix}1&1\\-1&0\end{smallmatrix}\bigr)$. As $A^3=-I$, it follows that $M_{s+3}=-M_s$.
+\begin{itemize}
+\item Three further subdivisions of one edge multiply $W(D(G))$ by $-8$, since the numbers of vertices and edges both increase by three. So they preserve balance.
+\item If all lengths $s$ are 1 modulo 3, the result is balanced if and only if $D(G)$ is. The same holds if all lengths are 2 modulo 3: complement the states of all old vertices. This exchanges $M_2$ and $M_1$ and multiplies the product of the weights by the constant $(-1)^{|G|}$, since the degrees have an even sum.
+\item If all lengths are divisible by 3, the diagonal matrix $M_3$ forces a constant state on each component of $G$. For a component with $v$ vertices and $e$ edges the two states contribute $(-1)^e$ and $(-1)^v$ up to a common sign. So the result is balanced if and only if some component of $G$ has odd $v+e$. For connected $G$ this means that the cycle rank $e-v+1$ is even. It holds for trees.
+\end{itemize}
+This proves Theorem~\ref{t:complex}(b).
+
+\paragraph{Loose chains and cycles.} A loose chain of $m$ filled triangles is $D(G)$ for the path with $m$ edges. We have $W=-6,-12,0$ for $m=1,2,3$, so by the first item it is balanced exactly for $3\mid m$. For $m\ge3$ a loose cycle is $D(G)$ for the cycle with $m$ edges, and (\ref{e:Z}) gives $W=2^m\operatorname{tr}(A^m)=2^{m+1}\cos(m\pi/3)\ne0$. This proves Theorem~\ref{t:complex}(c). At least $\lceil m/2\rceil$ vertices are needed to meet every triangle of the chain, since a vertex belongs to at most two triangles. For loose chains and cycles of facets of size at least four, every facet has two private vertices, so they are never balanced.
+
+The formal proof uses a direct enumeration. In each triangle let $a$ and $b$ be the selection bits of the vertices that it shares with its left and right neighbour, and $t$ the bit of its private vertex. The induced simplex has the Euler characteristic $\mathbf 1_{a\lor b\lor t}$. Subtract $b$ to avoid double counting. Summing $(-1)^{\mathbf 1_{a\lor b\lor t}-b}$ over $t$ gives the matrix
+\begin{equation}\label{e:local}
+ L=\begin{pmatrix}0&2\\-2&2\end{pmatrix},\qquad L^3=-8I .
+\end{equation}
+No vertex lies in three triangles. So $W=(1,1)L^m(1,-1)^{\mathsf T}$ for chains, where the last vector restores the last vertex, and $W=\operatorname{tr}(L^m)$ for cycles.
+
+\subsection{Two recursions for forests}
+\paragraph{Incidence forests.} Suppose that the bipartite graph of facets and vertices, with edges for incidence, is a forest. Many facets may share a vertex, and there is no bound on the dimension. Root each component at a vertex. Let $A_v$ and $B_v$ be the signed sums below the vertex $v$ under the condition that $v\notin S$ and $v\in S$, where the contribution of $v$ itself is \emph{removed}. For a leaf both are $1$. For a facet $F$ below $v$ take its other vertices $u$ as children and put
+\[
+ R_F=\prod_{u\in F\sm\{v\}}A_u,\qquad T_F=\prod_{u\in F\sm\{v\}}(A_u+B_u).
+\]
+Then
+\[
+ A_v=\prod_F(2R_F-T_F),\qquad B_v=\prod_FT_F
+\]
+over the facets below $v$, and the signed sum of the component with root $v$ is $A_v-B_v$. Indeed, if $v\in S$, gluing the simplex along $v$ contributes nothing once $v$ is removed. If $v\notin S$, the simplex contributes one unless no child is in $S$. The parts below the children do not meet each other. The proof covers facets with one vertex. The number of integer operations is linear in the number of incidences, and the integers have at most as many bits as there are vertices, plus a constant.
+
+\paragraph{Pairwise overlaps.} Suppose that the graph whose vertices are the facets, joined if they intersect, is a forest. Then each vertex of $\Delta$ lies in one or two facets. For an edge $e$ of this forest let $s_e$ be the number of vertices shared by its two facets, and for a facet $F$ let $r_F$ be the number of its private vertices. The Euler characteristic of an induced subcomplex is the number of facets that meet $S$ minus the number of intersections that meet $S$, since there are no triple intersections. For a bit $x_e$ that tells whether $S$ meets the intersection, the signed number of choices is $g_e(0)=1$ and $g_e(1)=1-2^{s_e}$. A facet has the weight $2-2^{r_F}$ if no edge at it is hit, and $-2^{r_F}$ otherwise. Root each component at a facet. If $H_e$ is the message from the child along the edge $e$, let $T=\prod_e(g_e(0)H_e(0)+g_e(1)H_e(1))$ and $R=\prod_eH_e(0)$ over the edges to the children. The facet $F$ sends to its parent
+\[
+ H(1)=-2^{r_F}T,\qquad H(0)=2R-2^{r_F}T .
+\]
+At the root use $H(0)$, and multiply over the components. Theorem~\ref{t:complex}(d) is proved. The first recursion covers stars of facets with a common vertex, and the second trees of facets glued along edges.
+
+These results settle the listed classes. A simple classification of all complexes remains open. The homotopy type alone does not decide: a filled triangle and a loose chain of three filled triangles are both contractible, and only the second is balanced.
+
+\section{Fillings with two rows}\label{s:rows}
+\subsection{Chords}
+We prove Theorem~\ref{t:rows}. Take the ranks of $2N$ independent uniform points on a circle of circumference one, measured clockwise from a fixed cut, and join the two points of each column by a chord. Consider the boundary between two columns. A left entry is the larger one in an odd number of comparisons exactly if it lies between the two right entries. So the number of descents at this boundary is odd exactly if the four endpoints alternate on the circle, that is, if the chords cross. This does not depend on the cut.
+
+For a chord whose shorter arc has length $\ell$ use the coordinate $u=1-2\ell$. It is uniform on $[0,1]$, because the clockwise distance is uniform. Given the length, the shorter arc starts at a uniform point. A new chord with shorter arc of length $\ell'$ crosses the old one with probability $2\min(\ell,\ell')$. Indeed exactly one new endpoint must lie on the old shorter arc, and the symmetric difference of this arc with its translate by $\ell'$ has the length $2\ell-2\max(\ell-\ell',0)$, as $\ell+\ell'\le1$. With $v=1-2\ell'$ the mean sign is
+\[
+ 1-4\min(\ell,\ell')=2\max(u,v)-1 .
+\]
+Given the current chord, the expected product of the signs of $m$ further boundaries depends only on $u$, and given the next chord, the later columns are again independent of the past. So these expectations satisfy
+\[
+ f_0=1,\qquad f_{m+1}(u)=(\mathcal Kf_m)(u)=\int_0^1(2\max(u,v)-1)f_m(v)\,dv ,
+\]
+and $D_N/(2N)!=\int_0^1f_{N-1}(u)\,du$ for $N\ge1$. The signs at different boundaries need not be independent.
+
+\subsection{The operator}
+Splitting the integral at $u$ gives for every integer $q\ge0$
+\[
+ \mathcal K(v^q)(u)=\frac{q+2u^{q+2}}{(q+1)(q+2)} .
+\]
+So every $f_m$ is a polynomial with nonnegative coefficients and a positive leading coefficient, and $D_N>0$.
+
+We calculate with formal power series in $t$. Let $f=\sum_{m\ge0}t^{2m}f_m=1+t^2\mathcal Kf$. Since $(\mathcal Kf)'(u)=2\int_0^uf(v)\,dv$, we get
+\[
+ f''=x^2f,\qquad f'(0)=0,\qquad f(1)=1+t^2\int_0^1f(v)\,dv=1+f'(1)/2 .
+\]
+The first two conditions give $f(u)=f(0)\cosh(xu)$, and the third determines $f(0)$. The desired series is $f(1)=1+t^2\int_0^1f$. This proves the formula.
+
+\subsection{The size of the difference}
+Let $g(x)=\cosh x-(x/2)\sinh x$. The quotient $\cosh x/g(x)$ is a meromorphic function of $x^2$. If $g(x)=0$, then integration as above shows $\mathcal K(\cosh(xv))=2x^{-2}\cosh(xu)$. The kernel of $\mathcal K$ is real and symmetric, so $x^2$ is real. For $x>0$ the equation is $x\tanh x=2$. The left side increases, so $x=\kappa$ is the only solution, and $\kappa<2.07$. For $x=\mathrm iy$, $y>0$, it is $y\tan y=-2$. There is no solution with $y\le\pi/2$, and on $(\pi/2,\pi)$ the left side increases and is less than $-3$ at $y=2.07$. So all these solutions satisfy $y>\kappa$. Hence the pole at $x^2=\kappa^2$ is the only one of smallest modulus. We have $g'(\kappa)=\cosh\kappa\cdot(2-\kappa^2)/(2\kappa)\ne0$, so near this pole
+\[
+ \frac{\cosh x}{g(x)}=\frac4{\kappa^2-2}\cdot\frac1{1-x^2/\kappa^2}+O(1).
+\]
+With $x^2=2t^2$ this gives the asymptotic formula of Theorem~\ref{t:rows}.\hfill\qedsymbol
+
+\subsection{Pairing odd fillings with even ones}
+At step $j$ record the ordered ranks of the new column within the first $j$ columns. Every sequence of ordered pairs of distinct ranks in $\{1,\dots,2j\}$, $j=1,\dots,N$, gives a unique filling. To decode, go backwards and remove each pair from the remaining sorted list.
+
+Keep the last pair and the sign so far. For each new pair, lift the previous ranks into the ordered complement of the new ranks, and flip the sign exactly if the endpoints alternate. Start with positive sign and no comparison at the first step. For each target sign, tabulate the numbers of completions backwards. There are $O(N^3)$ states and $O(N^5)$ transitions, and each count needs $O(N\log(N+1))$ bits.
+
+Given an odd filling, compute its index among the odd ones in lexicographic order by adding the completion counts for earlier choices at each step. Then find the even filling with this index by subtracting the counts of skipped branches. As $D_N>0$, it exists, and distinct indices give distinct even fillings. So this is an injection from the odd to the even fillings that is computed in polynomial time.
+
+\section{Questions}
+\begin{question}
+Is $B_k\ne0$ for all $k\ge4$? In other words, is $k=2,3$ the only case in which exactly half of the numbers $\beta_n(S)$ are odd? In the language of Ehrenborg and Fox \cite{EF} this asks which of the complexes $\Delta_k$ are balanced.
+\end{question}
+\begin{question}
+Is $B_k>0$ for all $k\ge4$? What is the true order of $\log(1/|B_k|)$?
+\end{question}
+\begin{question}
+Which power of two divides $W(\Delta_k)$?
+\end{question}
+For $k=4,5,6,7$ the exponents are $9,18,37,66$ by the table in Section~1. A finite value for every $k\ge4$ would answer the first question. The smallest covers in Proposition~\ref{p:cover} have $N=6,10,20,35$ faces by Dilworth's theorem, so in these cases their number is even, and the simple test gives nothing.
+\begin{question}
+For which $n$ with four or more ones does $\Phi_4$ divide $Q_n$?
+\end{question}
+For $k$ ones the real part of $2^{1-n}Q_n(\mathrm i)$ takes at most $2^k$ values, by the reduction in Section~\ref{s:four}. So for each $k$ this part is a finite calculation.
+\begin{question}[Ehrenborg and Fox \cite{EF}]
+Is there a classification of the balanced complexes?
+\end{question}
+
+\section{What is verified}
+The Lean files are public in \href{https://github.com/Sinity/odd-upper-counts}{\texttt{Sinity/odd-upper-counts}}, in the directories \lean{descents/lean}, \lean{digits} and \lean{euler}, with check scripts. They use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The programs test finite steps. Only the table in Section~\ref{s:four} is part of a proof, that of Theorem~\ref{t:four}. It has been computed by two independent programs.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{60mm}>{\raggedright\arraybackslash}p{88mm}@{}}\toprule
+Statement&State\\\midrule
+$f(n)$ by the recurrence (\ref{e:F}) modulo two, for all $n$, from permutations&Lean, \texttt{Stanley.LTS.recurrence}, \texttt{Stanley.LTS.scalar}\\
+Corollary~\ref{c:mod2}, the number of chains and dependence on $k$ only&Lean, \texttt{StanleyBits.lts\_parity}, \texttt{StanleyBits.lts\_scale}\\
+The finite identity behind (\ref{e:middle})&Lean, for any rank, \texttt{StanleyBits.lts\_exact\_cut}\\
+Theorem~\ref{t:half}, Theorem~\ref{t:exact}&written. The value for $k=7$ comes from two independent programs\\
+Theorem~\ref{t:blocks}, Corollary~\ref{c:power}&written, 24570 cases compared directly\\
+Omitting cuts with $4\mid\binom nj$, and the row of $14$&Lean, \lean{ActiveCuts.ignore}, \lean{ActiveCuts.fourteen}, \lean{Fourteen.recurrence_histogram}. They concern solutions of (\ref{e:F}), not permutations\\
+Theorem~\ref{t:four}&written, with the table computed\\
+Theorem~\ref{t:complex}(c)&Lean, \texttt{Triangles.classification}, for the sums defined by (\ref{e:local}). The link to the Euler characteristic is written\\
+The rest of Theorem~\ref{t:complex}, Theorem~\ref{t:rows}&written, small cases compared directly\\\bottomrule
+\end{tabular}
+\end{center}
+\texttt{residues.py} also compares (\ref{e:G}) with a direct calculation for $n\le12$ and six prime powers, and checks the joint distribution modulo 28 for $n=14,28,56,112$. \texttt{chains.py} counts all descent sets for $n\le15$, carries out Theorem~\ref{t:exact} for $k\le5$ and tests Lemma~\ref{l:split}. \texttt{complexes.py} compares the formulas of Section~\ref{s:complex} with direct counts of faces. \texttt{rows.py} counts fillings directly for $N\le4$ and by ranks for $N\le12$, and checks the series for $N\le40$.
+
+\provenance{AI systems developed the arguments, the programs, the formal proofs and the text under Sinity's direction. The proofs were checked by AI systems and have had no independent human review. This text merges four papers of 27 and 28 December 2026: \emph{How many descent sets are odd}, \emph{Two cyclotomic factors of the fourteenth descent set polynomial}, \emph{Euler parity of induced subcomplexes} and \emph{Why even totals win in two rows}. For the first, OpenAI Codex agents found the arguments, and Claude wrote the paper and the program and checked the proofs. New here are the lengths with one or two ones in Theorem~\ref{t:four}(a) and the asymptotic formula in Theorem~\ref{t:rows}. Literature searches on 26 to 28 December 2026 were not exhaustive, and we make no claim of priority. Text CC BY 4.0, programs Apache 2.0.}
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{CEPR} D. Chebikin, R. Ehrenborg, P. Pylyavskyy and M. Readdy, Cyclotomic factors of the descent set polynomial, \emph{J. Combin. Theory Ser.~A} 116 (2009), 247--264, \href{https://arxiv.org/abs/0705.2451v2}{arXiv:0705.2451v2}.
+\bibitem{C} P. Csorba, Subdivision yields Alexander duality on independence complexes, \emph{Electron. J. Combin.} 16(2) (2009), R11, \href{https://doi.org/10.37236/77}{doi:10.37236/77}.
+\bibitem{EF} R. Ehrenborg and N. B. Fox, The descent set polynomial revisited, \emph{European J. Combin.} 51 (2016), 47--68, \href{https://arxiv.org/abs/1408.6858v2}{arXiv:1408.6858v2}.
+\bibitem{EH} R. Ehrenborg and A. Happ, On the powers of the descent set statistic, \href{https://arxiv.org/abs/1709.00778}{arXiv:1709.00778}.
+\bibitem{MOs} R. P. Stanley, \href{https://mathoverflow.net/questions/419698}{MathOverflow 419698} (2022), with comments.
+\bibitem{MOt} M. Tikhomirov, \href{https://mathoverflow.net/questions/420184}{MathOverflow 420184} (2022), and comments to \cite{MOs}.
+\bibitem{MOc} WunderNatur, \href{https://mathoverflow.net/questions/302273}{MathOverflow 302273} and \href{https://math.stackexchange.com/questions/2810939}{Mathematics Stack Exchange 2810939}.
+\end{thebibliography}
+\end{document}

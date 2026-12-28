@@ -33,7 +33,9 @@ its scope.
 ## More papers
 
 - [**Counting subsets with odd upper counts**](odd-upper-sets/) ([PDF](odd-upper-sets/odd-upper-sets.pdf)): the constant 3/2 is the same for the powers of every fixed poset with two comparable elements. If an odd count also forces membership, the constant depends on the poset and is determined. Written proof, not formalized beyond the case below. This paper replaces the one described on this page and [the earlier paper on powers](powers/).
-- [**How many descent sets are odd**](descents/) ([PDF](descents/odd-descent-sets.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 as the number of ones in the binary expansion of *n* grows. The limit has a written proof. A [Lean supplement](descents/lean/) proves the exact recurrence and the finite reduction by binary weight.
+- [**How often is a descent statistic odd?**](descent-parity/) ([PDF](descent-parity/descent-parity.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 very fast as the number of ones in the binary expansion of *n* grows. The same method explains two factors of a descent set polynomial. The paper also treats the Euler characteristics of induced subcomplexes and descents in two rows. Written proofs, with parts in Lean. It replaces the earlier papers [*How many descent sets are odd*](descents/), [*Two cyclotomic factors*](digits/), [*Euler parity*](euler/) and [*Why even totals win in two rows*](#why-even-totals-win-in-two-rows).
+- [**Which pairs of descent sets occur?**](pairs/) ([PDF](pairs/pairs.pdf)): a criterion for the descent sets of a permutation and its inverse.
+- [**Fair coins for families with odd upper counts**](families/) ([PDF](families/families.pdf)): limit laws for a random construction of the families above.
 
 The next sections are about the paper on families of sets.
 
@@ -109,6 +111,8 @@ The whole repository, including the paper, is licensed under
 licences.
 
 ## Why even totals win in two rows
+
+> This paper is now part of [*How often is a descent statistic odd?*](descent-parity/), Theorem 1.4 and Section 7.
 
 [Preprint](columns/columns.pdf) · [LaTeX](columns/columns.tex) · [Checks](columns/check.py)
 
