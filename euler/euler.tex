@@ -1,0 +1,106 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Euler parity of induced subcomplexes},pdfauthor={Sinity}}
+\raggedbottom
+\title{Euler parity of induced subcomplexes}
+\author{Sinity}
+\date{Research preprint \quad 28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+When do exactly half the induced subcomplexes of a finite simplicial complex have odd Euler characteristic? We give a signed cover criterion, an obstruction from private vertices, and two linear recursions for complexes with tree structure. Extending each edge of a graph to a filled triangle gives a weighted independence polynomial. A loose chain of triangles balances precisely when its length is divisible by three, and a loose cycle never balances.
+\end{abstract}
+
+\section{Two general tests}
+Ehrenborg and Fox \cite[Section 10]{EF} ask for a classification of complexes with this balance property. We count by vertex subset, including the empty subset. For a finite simplicial complex $K$ on $V$ write $K[S]$ for its induced subcomplex on $S$ and put
+\[
+ W(K)=\sum_{S\subseteq V}(-1)^{\chi(K[S])},\qquad O(K)=(2^{|V|}-W(K))/2.
+\]
+Here $\chi$ is ordinary Euler characteristic with $\chi(\varnothing)=0$, so $O$ counts the odd cases. We call $K$ balanced when $W=0$. Using reduced Euler characteristic exchanges the two counts and preserves balance. Modulo two the Euler characteristic equals the number of nonempty faces.
+
+
+Let $c_j$ count unordered covers of $V$ by $j$ \textbf{distinct faces of size at least two}, overlaps allowed. Then
+\begin{equation*}
+W(K)=(-1)^{|V|}\sum_{j\ge0}(-2)^j c_j. \tag{1}
+\end{equation*}
+In particular an odd number of minimum covers excludes balance. If $|V|=dt$ and the largest face size is $d\ge2$, an odd number of partitions into $t$ faces of size $d$ excludes balance. In either case, after dividing the sum by the power of two corresponding to the minimum cover size, only its first nonzero term is odd. For (1), separate the factor $(-1)^{|S|}$ from the vertices and expand the remaining product of $1-2\mathbf 1_{F\subseteq S}$ over nonsingleton faces. Summing over $S$ cancels unless the chosen faces cover $V$. This algebraic criterion for all complexes can be expensive. It is an elementary inclusion-exclusion identity.
+
+A disjoint union is balanced exactly when some component is, by multiplication of $W$. A join of two complexes with nonempty vertex sets \textbf{never balances}. Indeed the parity of the number of faces including the empty face on each induced join is the product of those parities in the factors. Each probability of odd parity is a dyadic rational strictly between zero and one (empty selection and singleton). Their product cannot be $1/2$, since the two reduced denominators are both even and the numerators odd. This also applies when two nonempty groups of vertices separate every minimal nonface, that is, every minimal nonface lies in one group or the other.
+
+
+\section{Removing private vertices}
+
+Let $K$ consist of a complex $L$ on $V$ and simplices $F_i\cup P_i$ attached on faces $F_i$ of $L$, with the nonempty $P_i$ pairwise disjoint and new. Empty $F_i$ and repeated attaching faces are allowed. Write $r_i=|P_i|$. For each $S\subseteq V$ a hit on $F_i$ makes the new simplex contribute zero to the change in Euler characteristic, since its intersection with the old complex is a nonempty simplex. If $F_i$ is missed, a nonempty choice from $P_i$ adds one. Therefore
+\begin{equation*}
+W(K)=\sum_{S\subseteq V}(-1)^{\chi(L[S])}
+ \prod_{i:S\cap F_i\ne\varnothing}2^{r_i}
+ \prod_{i:S\cap F_i=\varnothing}(2-2^{r_i}). \tag{2}
+\end{equation*}
+
+\textbf{Obstruction.} If every facet has at least two private vertices (belonging to no other facet), $W$ has exact 2-adic valuation the number of facets. Take all private vertices as the $P_i$, the rest as $V$, and $L=K[V]$. Divide by two per facet. The empty $S$ term is odd. Every nonempty $S$ hits some $F_i$ and gives an even term. This includes arbitrary overlaps among the nonprivate vertices.
+
+\textbf{The first nonlinear case.} For a finite simple graph $G=(V,E)$ let $D(G)$ have the edges of $G$ extended to filled triangles by one fresh vertex per edge, with isolated vertices retained. There are no other higher faces, even over graph triangles. Equation (2) forces $S$ to cover every edge. Its complement $T$ is independent and $\chi(G[S])=|V|-|E|+\sum_{v\in T}(\deg v-1)$. Hence
+\begin{equation*}
+W(D(G))=2^{|E|}(-1)^{|V|-|E|} Z(G),\qquad
+Z(G)=\sum_{T\text{ independent}}\prod_{v\in T}(-1)^{\deg v+1}.\tag{3}
+\end{equation*}
+Thus all-odd-degree graphs give no balance. If all degrees are even, the remaining sum is the familiar independence polynomial at $-1$. An isolated vertex supplies a cancelling factor. On a rooted forest the absent and present totals obey $A_v=\prod_{u}(A_u+B_u)$ and $B_v=(-1)^{\deg v+1}\prod_u A_u$ over the children, with empty product one. Multiply root sums for $Z$.
+
+\section{Subdividing edges}
+
+Replace an edge by a path of $s$ edges before applying $D$. For fixed inclusion bits of its two old endpoints in $T$, sum the weights of the internal vertices (each has weight $-1$), without the endpoint weights. With indices 0,1 the matrices are
+\begin{equation*}
+M_1=\begin{pmatrix}1&1\\1&0\end{pmatrix},\quad
+M_2=\begin{pmatrix}0&1\\1&1\end{pmatrix},\quad
+M_3=\begin{pmatrix}-1&0\\0&1\end{pmatrix}.
+\end{equation*}
+Indeed $M_{s+1}=M_s\operatorname{diag}(1,-1)M_1$ and the cube of the right multiplier is $-I$. In particular $M_{s+3}=-M_s$. In the global sum the original endpoint weights occur once per vertex, independently of these matrices. The weighted identity (3) keeps the signs of the original degrees. For related work on subdivision of independence complexes see \cite{C}.
+
+\begin{itemize}
+\item Adding three subdivisions on any one edge multiplies $W(D(G))$ by $-8$, since both vertex and edge counts increase by three and the matrix acquires a minus sign. Thus it preserves balance.
+\item If every replacement length is 1 mod 3, balance is the original test. If every length is 2 mod 3, simultaneously complement the old inclusion bits. This interchanges $M_2$ and $M_1$, multiplying the endpoint weights by the constant $(-1)^{|V|}$, and again preserves balance.
+\item If every length is divisible by 3, the diagonal $M_3$ forces a constant choice on each original connected component. For a component with $v$ vertices and $e$ edges the two choices give $(-1)^e$ and $(-1)^v$ up to a common sign. \textbf{Balance holds if and only if at least one original component has $v+e$ odd.} For a connected graph this means even cycle rank $e-v+1$, including trees.
+\end{itemize}
+
+\subsection{Loose chains and cycles}
+A loose chain of $m\ge1$ filled triangles, in which consecutive triangles share one vertex and all other pairs are disjoint, is $D$ of the path of $m$ edges. It balances exactly for $3\mid m$ ($W_1=-6,W_2=-12,W_3=0$). At least $\lceil m/2\rceil$ vertices are needed to meet every triangle, since a vertex belongs to at most two triangles. For the analogous loose cycle with distinct junctions and $m\ge3$, (3) gives $W=2^m\,2\cos(m\pi/3)\ne0$ by tracing $(\operatorname{diag}(1,-1)M_1)^m$. For loose paths and cycles of facets of size at least four, Section~2 excludes balance at once.
+
+Here is a direct enumeration for the two loose families. In each triangle write $a,b$ for the selection bits of its left and right junctions and $t$ for the selection bit of its private vertex. Its induced simplex contributes Euler characteristic $\mathbf 1_{a\lor b\lor t}$. Deduct the right junction $b$ to avoid double counting, restoring the final endpoint once for an open path. Thus each triangle has local sign $(-1)^{\mathbf 1_{a\lor b\lor t}-b}$. Summing over $t$ gives the matrix
+\[
+ P=\begin{pmatrix}0&2\\-2&2\end{pmatrix},\qquad P^3=-8I.
+\]
+There are no triple intersections. Hence the chain and cycle signs sum respectively to $(1,1)P^m(1,-1)^\mathsf{T}$ and $\operatorname{tr}(P^m)$. This also proves the two classifications directly, including the boundary signs.
+
+\section{Two forest recursions}
+
+Suppose the bipartite graph of facets versus vertices, with edges for incidence, is a forest. This allows many facets to share a vertex, branching in both parts and no bound on dimension. Root a component at a vertex. Define $(A_v,B_v)$ as the two signed totals below that vertex conditional on it being absent or present, \textbf{removing} the contribution of $v$ itself. Thus leaf vertices have $(1,1)$. For a facet $F$ below $v$, take its other vertices as children, put
+\begin{equation*}
+R_F=\prod_{u\in F\setminus\{v\}} A_u,\qquad
+T_F=\prod_{u\in F\setminus\{v\}}(A_u+B_u).
+\end{equation*}
+Then $A_v=\prod_F(2R_F-T_F)$ and $B_v=\prod_F T_F$ over child facets. The component balances if and only if $A_v=B_v$ at its root and its signed sum is $A_v-B_v$. Indeed gluing a simplex through a present parent vertex contributes zero after removing the shared vertex. For an absent parent vertex the simplex contributes one unless all child vertices are absent. The child subtrees add no further intersections by acyclicity. This proves the recursion, including a singleton facet. It uses linearly many integer operations in the incidence size, with integers of at most the number of vertices plus a constant in bit length.
+
+There is also a tree test for \textbf{arbitrary pairwise overlaps} when the graph of intersecting facets is a forest. Each vertex occurs in one or two facets. Group vertices shared by neighboring facets along their edge $e$ (size $s_e$), and let $r_F$ count the private vertices at a facet. The Euler characteristic of an induced subcomplex is the number of hit facets minus the number of hit intersections, by inclusion-exclusion with no triple intersections. For an edge bit $x_e$ indicating a hit, the signed multiplicity is $g_e(0)=1$, $g_e(1)=1-2^{s_e}$. At a facet the signed weight is $2-2^{r_F}$ if no incident edge hits and $-2^{r_F}$ otherwise. This gives another linear recursion. At a rooted facet multiply the child edge sums $g_e(0)H_e(0)+g_e(1)H_e(1)$ to obtain $T$, and multiply $H_e(0)$ alone to obtain $R$, where $H_e$ is the child message. Send $H(1)=-2^{r_F}T$ and $H(0)=2R-2^{r_F}T$. Use $H(0)$ at the root and multiply over components. In particular these two tests handle stars with a common vertex and trees of facets glued along edges, respectively.
+
+
+These results give structural answers for the listed families. A simple classification of unrestricted complexes remains open. Homotopy type alone cannot suffice. A single filled triangle and a loose chain of three filled triangles are both contractible and have different balance.
+
+\section*{Verification and attribution}
+The file \texttt{Triangles.lean} proves the shift and zero tests at every length for the signed enumeration of loose chains and cycles. Its recursion sums both choices for the next junction and for the private vertex, with endpoints fixed. The identification with induced Euler characteristic is proved above. The other results are written proofs. The supplementary \texttt{check.py} compares direct face counts on small examples with the formulas.
+
+AI systems developed the arguments, code, formal proofs and text under Sinity's direction. No independent human review is claimed. Text under CC BY 4.0, code under Apache 2.0.
+
+\begin{thebibliography}{9}\small
+\bibitem{EF} R. Ehrenborg and N. B. Fox,
+\href{https://arxiv.org/pdf/1408.6858#page=24}{The descent set polynomial revisited}, arXiv:1408.6858v2.
+\bibitem{C} P. Csorba, \href{https://doi.org/10.37236/77}{Subdivision yields Alexander duality on independence complexes}, Electron. J. Combin. 16(2) (2009), R11.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,91 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Fair coins for families with odd upper counts},pdfauthor={Sinity}}
+\raggedbottom
+\title{Fair coins for families with odd upper counts}
+\author{Sinity}
+\date{Research preprint \quad 28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A top-down sampler on the Boolean lattice uses a fair coin whenever the current set has an even number of previously chosen supersets. With the top skipped, the number of available choices and the size of the resulting family have a joint Gaussian limit with convergence of moments. The sampler produces feasible families with a law whose total variation distance from uniform tends to one.
+\end{abstract}
+
+\section{The experiment}
+Say a family of subsets of $[k]$ is feasible if every member lies in an odd number of members, including itself. The question of Tikhomirov and the answer of Meyerowitz \cite{MO} suggest the following experiment. Skip the top $[k]$ and visit the other $M=2^k-1$ sites in decreasing order of size, including the empty set. A site is \emph{available} when an even number of its strict supersets have been selected. Toss an independent fair coin at each available site to decide whether to select it. Write $A$ for the number of available sites and $L$ for the number selected.
+
+\textbf{Theorem.} As $k\to\infty$,
+\[
+\frac1{\sqrt M}\begin{pmatrix}A-M/2\\ L-M/4\end{pmatrix}
+\ \Longrightarrow\
+\mathcal N\left(0,\begin{pmatrix}1/4&1/8\\1/8&3/16\end{pmatrix}\right)
+\]
+with convergence of all joint moments. The total variation distance between this sampling law on families and the uniform law on feasible families tends to one, whether or not the family consisting of the top alone is included in the uniform comparison.
+
+If the sampler also tosses at the top, with probability $1/2$ it selects the top and no later decision is available. The theorem concerns the other branch and counts only the sites below the top. On that branch the typical fraction of available sites does approach one half. This fact alone does not determine the exponential rate for the number of feasible families.
+
+\section{Chains and the exact means}
+Index sites instead by their nonempty complements $V$. Assign fair independent bits $s_V$ to every site, even when a bit goes unused. In binary arithmetic
+\[
+ z_V=1+\sum_{\varnothing\ne W\subsetneq V} z_Ws_W.
+\]
+Here $z_V$ is its availability indicator, also called its activity, and $z_Vs_V$ is its selection indicator. The expansion of $z_V$ is a sum over strict chains of nonempty proper subsets of $V$, with the empty chain contributing one and every other chain contributing the product of its bits.
+
+For a positive integer $n$ write $f(n)$ for the number of descent sets occurring with odd multiplicity among permutations of $[n]$. The last-step chain identity \cite[equation (2)]{desc} gives $\Pr(z_V=1)=\rho_{|V|}$, where $\rho_j=f(2^j-1)/2^{2^j-2}$. Since $s_V$ is independent of its own availability,
+\[
+ \mathbb E A=2\mathbb E L=\sum_{j=1}^k\binom kj\rho_j.
+\]
+Equivalently, on the open Boolean interval $P$ with both extremes removed, let $a(U)$ count the available sites of $P$ for a feasible family $U$ there. Then
+\[
+ 2\rho_k-1=2^{-|P|}\sum_{U\text{ feasible}} (-1)^{|U|}2^{|P|-a(U)} .
+\]
+Indeed $z_{[k]}=1+|U|\pmod 2$ and the exponent counts unused coins. At $k=3$ choosing just $\{1,2\}$ in the original coordinates blocks the two singletons below it and gives multiplicity four, versus one for the empty family.
+
+\section{Controlling mixed signs}
+
+
+We use Lemma~3 of \cite{desc}. We spell out the needed consequence to make the conditioning explicit. On $m$ labels take either middle rank, of size $N=\binom m{\lfloor m/2\rfloor}$. For any fixed $\alpha>0$ and deterministic subfamily of size at least $\alpha N$, the probability that fewer than $\eta_\alpha N$ members are active is at most
+\begin{equation*}
+2^{-c_\alpha\sqrt{N/m^3}}. \tag{1}
+\end{equation*}
+This applies for sufficiently large $m$ to either direction of the chain recursion. Forward activity uses the indicated recursion on subsets. Reverse activity is defined by complementation in the ambient set and uses strict supersets other than the ambient set. Indeed some label belongs to at least $\alpha N/3$ members. Condition the independent input bits on the event in question, when nonempty. The entropy deficit $D$ in bits is minus its log probability in base two. On the common-label subfamily $\mathcal T$ the inequality reads
+\begin{equation*}
+(1+b+b^2)\sum_{V\in\mathcal T}\Pr(z_V=1\mid\text{event})+Cm^3D^2
+\ge b^2|\mathcal T|/2
+\end{equation*}
+for absolute $b,C>0$. Taking $\eta_\alpha=b^2\alpha/[12(1+b+b^2)]$ gives (1). In particular it bounds the probability of missing the whole subfamily.
+
+\textbf{Mixed signs.} Put $Z_V=(-1)^{z_V}$ and $S_V=(-1)^{s_V}$. For any fixed $d$ take two sets $I,J$ of sites with $1\le |I\cup J|\le d$, and let $m$ be the largest size of a site in the union. For all sufficiently large $m$,
+\begin{equation*}
+\left|\mathbb E\prod_{V\in I} Z_V\prod_{W\in J} S_W\right|
+\le 2^{-c_d\sqrt{\binom m{\lfloor m/2\rfloor}/m^3}}. \tag{2}
+\end{equation*}
+If a site of $J$ is no strict subset of any site of $I$, its own bit averages to zero. Otherwise choose a largest $V$ in $I$, of size $m$. For each other site of $I$ choose a label in $V$ outside it. At rank $r=\lfloor m/2\rfloor$ of $V$, retain those containing all chosen labels, deleting the at most $d$ sites of $J$. This family $\mathcal R$ still has positive density depending only on $d$ in that rank, since at most $d-1$ labels are prescribed. No other tested sign uses its bits.
+
+Every chain uses at most one site of that rank. Conditional on the other bits, $z_V$ is affine in the retained bits with coefficient at $X\in\mathcal R$ equal to the product of activity from below and activity from above in the interval $[\varnothing,V]$. In fact the chains containing $X$ split uniquely into the chain below $X$, the bit of $X$ itself and the chain strictly between $X$ and $V$. The two activity fields use disjoint ranks, each with fair bits. Apply (1) on the reverse side first. Except for the indicated small probability, at least a fixed positive fraction of the rank remains. Conditional on that side, apply (1) to the forward side on exactly these remaining sites. Unless this second exceptional event occurs, a coefficient is one and averaging its coin kills the product of signs. Absorb the factor of two into $c_d$. No independence between different sites of the same rank is assumed.
+
+\section{Moment comparison} Compare $(Z,S,ZS)$ with the same triple built from two independent fair signs at each site, independent across sites. After subtracting $1/2$ and $1/4$ respectively, the availability and selection indicators are $-Z/2$ and $(-Z-S+ZS)/4$. Expand any degree-$d$ joint moment of their sums. Repeated signs square to one. Terms reducing to the constant agree exactly. If $t\ge1$ distinct sites survive, at most $(d-t)/2$ other distinct sites disappeared, each with at most $M$ choices. For the surviving sites of maximum size $m$, at most $(\sum_{j=1}^m\binom kj)^t$ ordered choices occur. Summed against (2) this last bound costs only $2^{O_d(\log^2 k)}$ over all $m$. Indeed below $4\log_2 k$ use $k^{O_d(\log k)}$. Above it, $\sqrt{N/m^3}\gg 2^{m/2}/m^2$ dominates $dk$ uniformly as $k$ grows. Thus after division by $M^{d/2}$ the total error is at most $O_d(M^{-1/2})2^{O_d(\log^2 k)}=o(1)$. In the independent comparison the availability and selection indicators have means $1/2$ and $1/4$. Their product equals the latter, so their covariance is $1/4-(1/2)(1/4)=1/8$. The independent comparison thus has the displayed covariance, and its bounded summands give the Gaussian limit with moments by the usual pairing expansion. Applying the univariate moment theorem to all linear combinations now gives convergence in distribution by Cram\'er--Wold. The Gaussian is moment determinate, proving the theorem.
+
+\section{Distance from the uniform law} For a fixed feasible family that omits the top, every available decision is forced, and exactly the $M-A$ unused coins are arbitrary. Its sampling probability is therefore $2^{-A}$. The event $A\le (1/2+\epsilon)M$ has fair-coin probability tending to one. It contains at most $2^{(1/2+\epsilon)M}$ families. By the count theorem \cite{count}, for $0<\epsilon<\log_2(3/2)-1/2$ its uniform probability tends to zero, even excluding the top singleton. The total variation distance tends to one.
+
+
+\section*{Verification and attribution}
+The file \texttt{Coins.lean} proves the preimage count for a finite decision rule depending on previously accepted bits. The program \texttt{check.py} enumerates all raw inputs and feasible outputs through $k=4$, including the availability probabilities and the signed formula above. It also checks the odd descent counts through eight letters. The Boolean interpretation of the decision rule and the analytic argument remain written proofs.
+
+AI systems developed the arguments, code, formal proofs and text under Sinity's direction. No independent human review is claimed. Text under CC BY 4.0, code under Apache 2.0.
+
+\begin{thebibliography}{9}\small
+\bibitem{MO} M. Tikhomirov and A. Meyerowitz,
+\href{https://mathoverflow.net/questions/420184/families-of-sets-with-parity-conditions}{Families of sets with parity conditions}, MathOverflow 420184, question and answer.
+\bibitem{desc} Sinity, \href{https://github.com/Sinity/odd-upper-counts/blob/b673836b2325e20e612220b0e13f6ea94d1cd634/descents/odd-descent-sets.tex}{How many descent sets are odd}, research preprint, 2026.
+\bibitem{count} Sinity, \href{https://github.com/Sinity/odd-upper-counts/blob/b673836b2325e20e612220b0e13f6ea94d1cd634/Solution.lean}{Counting set families with odd upper counts}, formal proof, 2026.
+\end{thebibliography}
+\end{document}

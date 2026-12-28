@@ -1,0 +1,110 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Two cyclotomic factors of the fourteenth descent set polynomial},pdfauthor={Sinity}}
+\raggedbottom
+\title{Two cyclotomic factors of the fourteenth\\descent set polynomial}
+\author{Sinity}
+\date{Research preprint \quad 28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Among positive integers with three ones in binary, the ordinary descent set polynomial has the fourth cyclotomic factor exactly at lengths $14\cdot2^h$. At each such length the factor of index 28 occurs as well. This explains two entries in the table of Ehrenborg and Fox and shows why their apparent isolation ends at length 28. We use a reduction of the signed descent statistic modulo prime powers to a product of chains and an exact calculation at eight representative lengths.
+\end{abstract}
+
+\section{The question and a reduction by digit blocks}
+For $n\ge1$ put $\beta_n(S)=\#\{w\in\mathfrak S_n:D(w)=S\}$, where $D(w)$ is the set of descents, and put $Q_n(t)=\sum_{S\subseteq\{1,\ldots,n-1\}}t^{\beta_n(S)}$. We study ordinary permutations. Ehrenborg and Fox \cite[Section 10 and Table 6]{EF} record the factors $\Phi_4$ and $\Phi_{28}$ at $n=14$ and ask for an explanation. Their table ends at 23.
+
+\textbf{Theorem.} Among all positive integers with three ones in binary,
+\[
+ \Phi_4\mid Q_n\quad\Longleftrightarrow\quad n=14\cdot2^h\quad(h\ge0).
+\]
+For each such $n$, if $S$ is uniform then $\beta_n(S)$ modulo four is uniform conditional on any occurring residue modulo seven. In fact $\Phi_{4d}\mid Q_n$ for every positive divisor $d$ of
+\[
+ 7\prod_{\substack{13\cdot 2^h<p<14\cdot 2^h\\p\ \mathrm{prime}}}p.
+\]
+Thus $n=28$ already has both factors, and $n=56$ also has $\Phi_{212}$ and $\Phi_{1484}$ by taking $p=53$. We make no assertion about multiplicity or a classification at higher binary weight.
+
+
+
+Write $F_n(S)=(-1)^{|S|}\beta_n(S)$. By sorting blocks and applying inclusion-exclusion,
+\begin{equation*}
+F_n(S)=\sum_{T\subseteq S}(-1)^{|T|}\binom n{\operatorname{comp}_n(T)}
+      =1-\sum_{j\in S}\binom nj F_j(S\cap[1,j-1]). \tag{1}
+\end{equation*}
+The composition consists of the gaps between consecutive members of $\{0,n\}\cup T$. The last equality groups nonempty cuts by their final member. This normalization matters for every modulus above two.
+
+\textbf{Digit blocks.} Fix a prime $p$ and $r\ge1$. Group successive nonzero base-$p$ digits of $n$ whenever their positions differ by \textbf{less} than $r$ (taking transitive closure). For each group with bottom and top positions $l,u$ use $s=\max(0,l-r+1)$ and put $b=\sum_{e\text{ in group}}n_ep^{e-s}$. Thus $n=\sum_j p^{s_j}b_j$. The intervals $[s_j,u_j]$ are disjoint. Let $B=\prod_j\{0,\ldots,b_j\}$ with the coordinate order and $b=(b_j)_j$. Label $v\in B$ by $L(v)=\sum_jp^{s_j}v_j$. Labels are distinct since each coordinate fits in its own interval.
+
+For $0<v\le b$ in this order set
+\begin{equation*}
+G(v)=1-\sum_{0<w<v}\mathbf1_{L(w)\in S}
+                \left(\prod_j\binom{v_j}{w_j}\right)G(w)\pmod {p^r}.
+\tag{2}
+\end{equation*}
+Then $F_n(S)\equiv G(b)\pmod {p^r}$. In particular the entire residue \textbf{law} for $F$ depends only on the multiset of block values $b_j$.
+
+\textbf{Proof.} Write $P=\sum_i X_i$ with any number of variables. For $s>0$ the two polynomials $P^{p^s}$ and $\sum_i X_i^{p^s}$ agree mod $p$. Raising congruent polynomials mod $p^t$, $t\ge1$, to the $p$th power raises the agreement to mod $p^{t+1}$ by the binomial theorem. Since $p^{r-1}\mid b_j$ whenever $s_j>0$, we get
+\begin{equation*}
+P^n\equiv\prod_j\left(\sum_i X_i^{p^{s_j}}\right)^{b_j}\pmod {p^r}.
+\end{equation*}
+The factors with $s_j=0$ need no congruence. A composition monomial in this product comes from a unique array of nonnegative allocations, column sums $b_j$, because the digit intervals are disjoint. The running row sums in each column give a strict chain from 0 to $b$ with internal labels the cuts. Conversely, every such chain gives positive parts. Its coefficient is the product of the column multinomials. Splitting off the last cut factors each column multinomial by its last binomial coefficient. Summing with the signs of (1) gives (2). The independent fair mask bits on internal labels prove the law. This proof does not assume the same digit decomposition is canonical for a smaller $L(v)$.
+
+\textbf{Power sums.} For odd $p$ and even $d>0$, $2^{1-n}\sum_S\beta_n(S)^d$ modulo $p^r$ therefore depends only on this same multiset. The case $r=1$ is \cite[Theorem 3.2]{EH}. The lift keeps nearby digits together.  For $p=2,r=1$ (2) is the Boolean chain description in \cite[Section 2]{CEPR} and \cite[Theorem 3.2]{EF}.
+
+
+\section{Eight representative lengths}
+Take $p=r=2$. With three occupied positions in increasing order we may truncate the lowest position to at most 1 and both successive gaps to at most 2. This retains the runs of consecutive ones and whether the lowest run meets position zero. Thus the multiset of block values is unchanged. For example, 22 and 26 both give the multiset $\{2,6\}$.
+
+Here is a short finite calculation of the entire distribution. At length $n$ keep just the cuts
+\[
+ A_n=\{1\le j<n:\tbinom nj\not\equiv0\pmod4\}.
+\]
+Indeed every multinomial in (1) with a cut at $j$ contains $\binom nj$ as a factor, by first separating the positions to the left and right of the cut. For $r=0,1,2,3$ write $N_r$ for the number of subsets $S\subseteq A_n$ giving $F_n(S)\equiv r\pmod4$. All omitted bits are free. The exact counts are
+\begin{center}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & Blocks & $|A_n|$ & $N_0$ & $N_1$ & $N_2$ & $N_3$\\
+\midrule
+7  & 7     & 6  & 14 & 14 & 18 & 18\\
+11 & 3,2   & 10 & 280 & 232 & 232 & 280\\
+13 & 1,6   & 10 & 296 & 240 & 216 & 272\\
+21 & 1,2,2 & 14 & 4976 & 4240 & 3216 & 3952\\
+14 & 14    & 10 & 256 & 256 & 256 & 256\\
+22 & 6,2   & 14 & 4368 & 4096 & 3824 & 4096\\
+26 & 2,6   & 14 & 4368 & 4096 & 3824 & 4096\\
+42 & 2,2,2 & 18 & 72384 & 65536 & 58688 & 65536\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility, initialize an array indexed by subsets $T$ of $A_n$ with the signed multinomial from (1), reduced modulo four. For each cut $j$ add to every entry containing $j$ the current entry with $j$ removed. After processing a set of cuts, each entry has summed over all ways of deleting those processed cuts. Thus the final array is exactly $F_n$ modulo four. The program \texttt{check.py} performs this transform, using at most $2^{18}$ entries.
+
+Because $\cos(\pi F_n/2)=\cos(\pi\beta_n/2)$ pointwise, the real part of $2^{1-n}Q_n(i)$ is $(N_0-N_2)/2^{|A_n|}$ at each representative, and is preserved by the block reduction. This rules out the factor $\Phi_4$ in every row except 14. In that row all four counts agree. We must still justify passing from $F_n$ to $\beta_n$ in a joint residue law.
+
+\section{Simultaneous factors}
+
+
+Let $m=2^h$, $n=14m$. The prime-power expansion of Section~1 shows that $F_n\bmod4$ is exactly $F_{14}$ on the scaled cuts $jm$. By the computation of Section~2 only $j\in\{1,2,4,5,6,8,9,10,12,13\}$ are used. Modulo 7, $P^{14m}\equiv(\sum X_i^7)^{2m}$, so only cuts divisible by seven occur. None of the ten are. For a prime $13m<p<14m$, $P^n\equiv(\sum X_i^p)P^{n-p}\pmod p$, so every internal cut is $\le n-p$ or $\ge p$. This again avoids all ten. Consequently $F_n\bmod4$ is uniform and independent of $F_n\bmod d$ for every stated $d$ by the Chinese remainder theorem on the \textbf{odd} part. Position $3m$ is unused for both, making $(-1)^{|S|}$ fair and independent of the pair. Multiplication by this sign preserves conditional uniformity mod four. For a primitive $4d$th root, fixing a residue mod $d$ leaves four equally likely lifts with sum of their characters zero. Thus $Q_n$ vanishes there. Taking $d=1$ also proves the remaining direction for the fourth cyclotomic polynomial.
+
+
+\section*{Verification and attribution}
+In addition to the eight rows, \texttt{check.py} compares the block calculation with direct multinomial inversion in 24570 small cases. It checks the joint residue law modulo 28 at lengths $14,28,56,112$. At length 14, \texttt{Fourteen.lean} independently computes the histogram using the last-cut recurrence on the ten active cuts. Each mask contributes $2048^r$ for its residue $r$, and the 1024 contributions cannot carry in radix 2048. The kernel checks the resulting integer identity. The translation to that finite recurrence, the other seven rows and the general proof are outside Lean.
+
+AI systems developed the arguments, code, formal proofs and text under Sinity's direction. No independent human review is claimed. Text under CC BY 4.0, code under Apache 2.0.
+
+\begin{thebibliography}{9}\small
+\bibitem{EF} R. Ehrenborg and N. B. Fox,
+\href{https://arxiv.org/pdf/1408.6858#page=24}{The descent set polynomial revisited}, arXiv:1408.6858v2.
+\bibitem{EH} R. Ehrenborg and A. Happ,
+\href{https://arxiv.org/pdf/1709.00778}{On the powers of the descent set statistic}, arXiv:1709.00778.
+\bibitem{CEPR} D. Chebikin, R. Ehrenborg, P. Pylyavskyy and M. Readdy,
+\href{https://arxiv.org/abs/0705.2451}{Cyclotomic factors of the descent set polynomial}, J. Combin. Theory Ser. A 116 (2009), 247--264.
+\end{thebibliography}
+\end{document}
