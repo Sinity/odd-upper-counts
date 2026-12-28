@@ -1,0 +1,115 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Which pairs of descent sets occur?},pdfauthor={Sinity}}
+\raggedbottom
+\title{Which pairs of descent sets occur?}
+\author{Sinity}
+\date{Research preprint \quad 28 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A permutation and its inverse can have prescribed descent sets if and only if a single binary margin test passes, after exchanging the two sets if necessary. We construct a common tableau shape with exactly the dimensions that force both descent sets. For independent uniform subsets of $[n-1]$, the probability of nonoccurrence is $(8n+4)(3/4)^n/9$ up to an exponentially smaller error. These results prove Jandhyala's dominance criterion and give the limiting constant in the deficit problem.
+\end{abstract}
+
+\section{One test for two descent sets}
+Let $D(w)=\{i:w(i)>w(i+1)\}$ for a permutation of $[n]=\{1,\ldots,n\}$. Write $F(n)$ for the number of ordered pairs $(S,T)=(D(w),D(w^{-1}))$ that occur, as in Stanley's question \cite{Sta} and OEIS A380394 \cite{OEIS}. Jandhyala \cite{J} proved that $F(n)\sim4^{n-1}$, identified a necessary dominance condition and asked whether it suffices. We prove that it does. We also evaluate the first two terms of the exponentially small missing fraction. For $\gamma=(3+\sqrt5)/8<3/4$ we prove
+\begin{equation*}
+ 1-\frac{F(n)}{4^{n-1}}
+ =\frac{8n+4}{9}\left(\frac34\right)^n+O(n^4\gamma^n). \tag{1}
+\end{equation*}
+The missing fraction vanishes at $n=1$ and is positive for $n\ge2$ since only the identity has empty descent set.
+
+
+For $U\subseteq[n-1]$ cut $1,\ldots,n$ after each position in $U$ and call the composition of lengths $\alpha(U)$. Put $\delta(U)=\alpha([n-1]\setminus U)$. Thus these are lengths of increasing and decreasing runs, respectively. We pad partitions by zeros. A down arrow sorts parts in decreasing order, a prime transposes a partition, and $\preceq$ denotes dominance (every prefix sum at most the corresponding one).
+
+\textbf{Criterion.} Exchange $S,T$ if needed so $|S|\ge|T|$. Then $(S,T)$ occurs iff
+\begin{equation*}
+\alpha(T)^\downarrow\preceq(\delta(S)^\downarrow)' .\tag{2}
+\end{equation*}
+
+Necessity holds in either orientation, as in \cite[Lemma 3.5]{J}. Each increasing run of the inverse consists of consecutive values in increasing order of their positions. Each decreasing run of the permutation consists of consecutive positions in decreasing order of their values. They intersect in at most one entry. Thus any $j$ of the former runs contain at most $\sum_i\min(j,\delta_i(S))$ entries. This proves (2).
+
+\textbf{A common shape.} Put $a=|T|+1$, $b=n-|S|$, $\alpha=\alpha(T)^\downarrow$, $\delta=\delta(S)^\downarrow$. Then $a,b$ count the parts and $a+b-1\le n$. For integers $j\ge0$ form
+\begin{equation*}
+ L_j=\min\left\{\sum_i\min(j,\delta_i),\ n-a+j,\ n\right\}.
+\end{equation*}
+These are nondecreasing concave prefix sums (the pointwise minimum of concave functions is concave). They start at zero and eventually reach $n$. Thus $\lambda_j=L_j-L_{j-1}$ gives a partition after dropping zero parts. Each quantity in the minimum dominates the prefix sum of $\alpha$ by (2) and the $a-j$ remaining positive parts when $j<a$. Hence
+\begin{equation*}
+ \alpha\preceq\lambda\preceq\delta'.
+\end{equation*}
+In particular $L_a=n$ while $L_{a-1}<n$. Also $L_1=b$ since $b\le n-a+1$. The shape has \textbf{exactly $a$ rows and $b$ columns}. Equivalently it is the meet of $\delta'$ and the hook of height $a$. One can also take the join of $\alpha$ with the hook of width $b$. There is no assertion that these two choices coincide.
+
+\textbf{Forcing equality of the descent sets.} A descent in a standard tableau is an $i$ for which $i+1$ occurs in a strictly lower row. The following standard Kostka-positivity argument is included for clarity. For a composition $c$ with $h$ parts and a shape $\mu$ of height $h$ dominating $c^\downarrow$, there is a standard tableau of shape $\mu$ with descents exactly at the $h-1$ proper partial sums of $c$.
+
+Indeed assign $c_i$ copies of symbol $i$ to different columns of capacities $\mu'_j$. A zero-one incidence matrix exists by the binary margin criterion. In the complete bipartite flow network with unit middle edges the cut conditions are $\sum_{i\in I}c_i\le\sum_j\min(|I|,\mu'_j)$ for all $I$, precisely the stated dominance, so integral max-flow suffices. Sort each column strictly from top to bottom, then sort each row weakly from left to right. Columns stay strict, since the $t$ smallest entries of a lower row each had a distinct smaller entry above, so the $t$-th smallest above is strictly smaller. Replace equal symbols by consecutive numbers from left to right. Their row numbers weakly decrease in this order, since an equal entry strictly southeast would contradict strict columns and weak rows. This gives a standard tableau with descents only at the claimed boundaries. Yet the first appearance of every row after the first forces a descent at the preceding number. All $h-1$ boundaries are therefore descents.
+
+Apply this argument to $\mu=\lambda$ and $c=\alpha(T)$ in its original order, obtaining descents $T$. Since conjugation reverses dominance, $\delta\preceq\lambda'$. Apply it again to $\lambda'$ with $c=\delta(S)$ to get the complement of $S$. Transposing this second tableau complements its descent set, giving $S$. For consecutive labels the larger is either strictly lower or strictly farther right, never both, which explains the complement. The two tableaux now have exactly the same shape. Robinson--Schensted with insertion descents $T$ and recording descents $S$ gives the required permutation (same convention as \cite[Section 2]{J}). Inversion undoes the initial exchange.
+
+This proves sufficiency of the cross inequalities (3.2) of \cite{J}, equivalently intersection of the two dominance intervals in Conjecture 5.1 of \cite{J}. It does not assert that every shape in the intersection works. The height and width constraints are what force exactness.
+
+\section{Exact enumeration}
+
+Use independent uniform subsets $S,T$. For one orientation the two compositions $\alpha(T)$ and $\delta(S)$ are independent uniform compositions of $n$, made by independent fair cuts at the $n-1$ gaps. Call their sorted forms $X,Y$, with $r,q$ parts. Write $T_j(X)$ for the sum of the $j$ largest parts. Failure of $X\preceq Y'$ is equivalent to
+\begin{equation*}
+ T_k(X)+T_l(Y)>n+kl
+ \quad\text{for some }1\le k\le r,\ 1\le l\le q. \tag{3}
+\end{equation*}
+Indeed $n-\sum_i\min(k,Y_i)=\max_l(T_l(Y)-kl)$, allowing zero which cannot witness failure. Indices larger than $r$ need never be used on the first side.
+
+In (3), $T_k(X)\le n-r+k$ and similarly for $Y$, so $r+q<n+k+l-kl\le n+1$. The opposite orientation has part counts $n+1-r,n+1-q$. The two failures are disjoint, and equiprobable. Consequently with $w(X)=r!/\prod_j m_j(X)!$ for part multiplicities $m_j$,
+\begin{equation*}
+ F(n)=4^{n-1}-2\sum_{\substack{X,Y\vdash n\\X\not\preceq Y'}} w(X)w(Y).\tag{4}
+\end{equation*}
+This justifies the partition computation suggested in \cite{J} before Conjecture 3.8. The non-occurrence test is symmetric in $X,Y$, including when their lengths coincide. The sum is ordered.
+
+\section{The sharp deficit}
+
+Work in one orientation. If $k=1$ the failure is $\max X>q$. By symmetry $l=1$ gives $\max Y>r$. We first bound everything with $k,l\ge2$ and then control the overlaps of the two single-part events.
+
+\textbf{Larger witnesses.} Write $B_j(Y)=\sum_i\min(j,Y_i)$. A failure with given $k$ needs $T_k(X)>B_k(Y)$. Conditional on $Y$, for any threshold $t$ the probability of $k$ parts of $X$ summing to more than $t$ is at most $n^{2k}2^{k-t}$. Choose their start and end positions. The disjoint intervals force more than $t-k$ noncuts in total. A weighted composition sum gives
+\begin{equation*}
+ \mathbb E\,2^{-B_j(Y)}
+ =2^{1-n}[z^n]\frac1{1-\sum_{s\ge1}2^{-\min(j,s)}z^s}.
+\end{equation*}
+For $j=2$ the rational function is $(1-z)/(1-3z/2+z^2/4)$. Its poles are simple, so the expectation is $O(\gamma^n)$. This disposes of $k=2$ with cost $O(n^4\gamma^n)$, and also $l=2$ by symmetry.
+
+For $j=3$ the series in the denominator is strictly smaller at the first positive pole $3-\sqrt5$ of the $j=2$ function. Thus one can evaluate at a slightly larger real $z<1$ while the series is still below one. Nonnegative coefficients give $\mathbb E\,2^{-B_3(Y)}=O(\gamma_0^n)$ for some $\gamma_0<\gamma$. For $3\le k\le 6\log_2 n$ use $B_k\ge B_3$ and sum, at cost $2^{O(\log^2 n)}\gamma_0^n=o(\gamma^n)$. Likewise for $l$.
+
+When both indices exceed $6\log_2 n$, specifying both lists of intervals costs at most $n^{2(k+l)}$ choices and forces more than $n+kl-k-l$ noncuts across the two strings. Since $kl/(k+l)>3\log_2 n$, summing over at most $n^2$ choices of the indices costs $O(n^2 2^{-n})$. This proves the claimed bound for the union with $k,l\ge2$.
+
+\textbf{Single parts.} Let $U$ count parts of $X$ larger than $q$. Given $q<n$, a start at position one needs $q$ noncuts, and each of the $n-q-1$ other potential starts also needs a preceding cut. Hence $\mathbb E(U\mid q)=(n+1-q)2^{-q-1}$, with zero instead for $q=n$. Under $q=1+\mathrm{Bin}(n-1,1/2)$ the tilt by $2^{-q}$ has mass $(3/4)^{n-1}/2$ and changes the binomial parameter to $1/3$. Thus
+\begin{equation*}
+ \mathbb E U=\frac{2n+1}{9}(3/4)^n-4^{-n}.
+\end{equation*}
+Two distinct valid starts require disjoint strings of $q$ noncuts. The difference between $\mathbb E U$ and $\Pr(U>0)$ is bounded by $n^2\mathbb E4^{-q}=O(n^2(5/8)^n)$.
+
+For the simultaneous events $\max X>q,\ \max Y>r$, choose $r,q$ and both starts. There are at most
+\begin{equation*}
+ \binom{n-1-q}{r-1}\binom{n-1-r}{q-1}
+\end{equation*}
+pairs of cut strings, since each specified long run forbids cuts in its interior. Ignore infeasible parameters. Put $x=(\sqrt5-1)/2$, so $x(1+x)=1$. Bounding $\binom Nj\le(1+x)^N x^{-j}$ gives at most $(1+x)^{2n-4}$ pairs for fixed choices. After dividing by $4^{n-1}$ and allowing $n^4$ choices the bound is $O(n^4\gamma^n)$.
+
+There are two single-part events in each of two disjoint orientations. Combining these estimates proves (1). In particular the normalized missing fraction tends to $8/9$, proving the asymptotic bounds of Conjecture 3.8 of \cite{J}.
+
+
+\section*{Reproduction and attribution}
+The accompanying \texttt{check.py} compares the criterion with every pair of masks through $n=8$ and checks the partition count at $1$ through $13$, $20$ and $24$. The separate \texttt{witness.py} constructs and verifies a permutation for every passing pair through $n=8$. These finite tests are supplementary. The proofs above are independent of the programs.
+
+AI systems developed the arguments, code and text under Sinity's direction. No independent human review is claimed. Text licensed under CC BY 4.0, code under Apache 2.0.
+
+\begin{thebibliography}{9}\small
+\bibitem{Sta} R. P. Stanley,
+\href{https://mathoverflow.net/q/486548}{Descent sets and inverse descent sets of a permutation}, MathOverflow 486548.
+\bibitem{OEIS} OEIS Foundation, \href{https://oeis.org/A380394}{A380394}, The On-Line Encyclopedia of Integer Sequences.
+\bibitem{J} V. Jandhyala,
+\href{https://hexagonmath.org/pdf/2612.02605v1}{Descent sets of a permutation and its inverse: almost every pair occurs}, manuscript version 3, 18 November 2026, Hexagon 2612.02605v1.
+\end{thebibliography}
+\end{document}
