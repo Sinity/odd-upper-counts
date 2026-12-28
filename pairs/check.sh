@@ -6,13 +6,28 @@ lean --version | grep -F 'version 4.37.1,'
 test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
-cp "$src"/{Shape,Runs}.lean "$out/"
+cp "$src"/{Shape,Runs,Prefix}.lean "$out/"
 cd "$out"
-sha256sum Shape.lean Runs.lean
+sha256sum Shape.lean Runs.lean Prefix.lean
 export LEAN_PATH="$PWD:$LEAN_PATH"
 lean -j1 -o Shape.olean Shape.lean
 lean -j1 -o Runs.olean Runs.lean
+lean -j1 -o Prefix.olean Prefix.lean
 names=(
+  JointDescents.represented
+  JointDescents.label_count
+  JointDescents.label_positive
+  JointDescents.conjugate_mono
+  JointDescents.conjugate_concave
+  JointDescents.conjugate_width
+  JointDescents.largest_cap
+  JointDescents.largest_full
+  JointDescents.largest_hook
+  JointDescents.prefixes
+  JointDescents.common
+  JointDescents.label_card
+  JointDescents.gaps_total
+  JointDescents.oriented
   JointDescents.shape
   JointDescents.witnessLength
   JointDescents.no_cut
@@ -31,7 +46,7 @@ names=(
   JointDescents.disjoint_failures
 )
 {
-  echo 'import Runs'
+  echo 'import Prefix'
   printf '#check %s\n' "${names[@]}"
   printf '#print axioms %s\n' "${names[@]}"
 } > Audit.lean

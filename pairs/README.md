@@ -2,7 +2,7 @@
 
 Sinity · Research preprint · 28 December 2026
 
-[Paper](pairs.pdf) · [LaTeX source](pairs.tex) · [Run inequalities](Runs.lean) · [Common shape](Shape.lean)
+[Paper](pairs.pdf) · [LaTeX source](pairs.tex) · [Run inequalities](Runs.lean) · [Common shape](Prefix.lean)
 
 For prescribed descent sets of a permutation and its inverse, one dominance comparison after choosing the orientation is necessary and sufficient. The missing proportion divided by n(3/4)ⁿ tends to 8/9. These settle Conjecture 5.1 and the asymptotic bounds of Conjecture 3.8 of [Vamshi Jandhyala, manuscript version 3](https://hexagonmath.org/pdf/2612.02605v1). The earlier leading asymptotic and growth constant are due to that work. This paper addresses existence of an ordered pair, independently of its multiplicity.
 
@@ -22,12 +22,13 @@ The second program constructs a witness permutation for every passing pair throu
 
 ## Formal scope
 
-Run `lake env bash pairs/check.sh` from the repository root with its pinned Lean 4.37.1 and Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf. The script compiles both files in a temporary directory, prints all 16 statements and checks axiom reports against propext, Classical.choice and Quot.sound.
+Run `lake env bash pairs/check.sh` from the repository root with its pinned Lean 4.37.1 and Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf. The script compiles all three files in a temporary directory, prints all 30 statements and checks axiom reports against propext, Classical.choice and Quot.sound.
 
 * `JointDescents.necessary` proves (2) for the actual descent sets of a permutation and its inverse. Indices start at zero. Cuts are stored at the preceding position. Membership of the last index never affects the runs. All positions with the same preceding cuts form one run. The comparison uses arbitrary sets of run labels in place of the largest j parts. Among j labels the largest j runs maximize the left side, while unused labels add zero mass.
 * `JointDescents.witness` characterizes a failed comparison by the strict inequality in (3). The first set may include unused labels. Removing them preserves the strict inequality. `obstruction_length` gives the length constraint and `disjoint_failures` rules out failure in both orientations for every positive n.
 * `JointDescents.shape` proves the common shape construction given the prefix inequalities, monotonicity, concavity and endpoint conditions in its statement. `witnessLength` is the arithmetic lemma used in the length argument. Shape.lean uses only Std.
+* `JointDescents.common` derives those prefix hypotheses from the actual run sets under the orientation and dominance conditions. It proves the exact width, height, concavity and bounds. `largest` uses the maximum mass of at most j runs and `conjugate` sums their truncated sizes. `oriented` identifies the part-count condition with comparing the numbers of genuine cuts.
 
-The edition remains partially formalized. The passage to all prefix hypotheses, construction of tableaux, Robinson–Schensted correspondence, sufficiency for actual permutations, enumeration and asymptotic estimates have written proofs.
+The edition remains partially formalized. The construction of tableaux, Robinson–Schensted correspondence, sufficiency for actual permutations, enumeration and asymptotic estimates have written proofs.
 
 AI systems developed the arguments, code, formal proofs and text under Sinity's direction. No independent human review is claimed. Text under CC BY 4.0, code under Apache 2.0.
