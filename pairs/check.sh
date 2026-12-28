@@ -6,13 +6,13 @@ lean --version | grep -F 'version 4.37.1,'
 test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
-cp "$src"/{Shape,Runs,Prefix}.lean "$out/"
+cp "$src"/{Shape,Runs,Prefix,Criterion,Deficit}.lean "$out/"
 cd "$out"
-sha256sum Shape.lean Runs.lean Prefix.lean
+sha256sum *.lean
 export LEAN_PATH="$PWD:$LEAN_PATH"
-lean -j1 -o Shape.olean Shape.lean
-lean -j1 -o Runs.olean Runs.lean
-lean -j1 -o Prefix.olean Prefix.lean
+for module in Shape Runs Prefix Criterion Deficit; do
+  lean -j1 -o "$module.olean" "$module.lean"
+done
 names=(
   JointDescents.represented
   JointDescents.label_count
@@ -44,9 +44,96 @@ names=(
   JointDescents.mass_bound
   JointDescents.obstruction_length
   JointDescents.disjoint_failures
+  JointDescents.margins
+  JointDescents.Growth.smaller
+  JointDescents.Growth.legal
+  JointDescents.Growth.commute
+  JointDescents.Growth.Diagram.down
+  JointDescents.Growth.Diagram.vanish
+  JointDescents.Growth.Diagram.reflect
+  JointDescents.Growth.Diagram.hit
+  JointDescents.Growth.Diagram.anti
+  JointDescents.Growth.Diagram.only
+  JointDescents.Growth.adjacent
+  JointDescents.Growth.Diagram.order
+  JointDescents.Growth.inverse
+  JointDescents.depth_le
+  JointDescents.depth_pos
+  JointDescents.sorted_within
+  JointDescents.rerank
+  JointDescents.good_columns
+  JointDescents.height_step
+  JointDescents.edge
+  JointDescents.peel
+  JointDescents.column_walk
+  JointDescents.tableau
+  JointDescents.column_strict
+  JointDescents.no_rise
+  JointDescents.height_bound
+  JointDescents.forced
+  JointDescents.Growth.declines
+  JointDescents.Growth.column_corner
+  JointDescents.Growth.column_remove
+  JointDescents.Growth.transposed
+  JointDescents.Growth.complement
+  JointDescents.desc_reversed
+  JointDescents.row_at
+  JointDescents.eq_at_gaps
+  JointDescents.rise_at
+  JointDescents.realize
+  JointDescents.telescope
+  JointDescents.sum_lines
+  JointDescents.layer_count
+  JointDescents.layer_sum
+  JointDescents.entry
+  JointDescents.twice
+  JointDescents.anti_lines
+  JointDescents.sum_flip
+  JointDescents.dual_bound
+  JointDescents.label_mono
+  JointDescents.fill
+  JointDescents.sufficient
+  JointDescents.criterion
+  JointDescents.tilt_insert
+  JointDescents.moments
+  JointDescents.weighted_starts
+  JointDescents.charge
+  JointDescents.light_le
+  JointDescents.pair_charge
+  JointDescents.advance
+  JointDescents.pair_decay
+  JointDescents.board_card
+  JointDescents.equal_between
+  JointDescents.strip_board
+  JointDescents.strips_of_mass
+  JointDescents.started_disjoint
+  JointDescents.starts_count
+  JointDescents.all_starts
+  JointDescents.start_obstructs
+  JointDescents.holds_lower
+  JointDescents.lower_term
+  JointDescents.lower_count
+  JointDescents.full_mass
+  JointDescents.cut_cross
+  JointDescents.smaller_failure
+  JointDescents.pad
+  JointDescents.cover
+  JointDescents.avoid_count
+  JointDescents.counted_union
+  JointDescents.count_short
+  JointDescents.count_long
+  JointDescents.cover_deficit
+  JointDescents.upper_count
+  JointDescents.valid
+  JointDescents.real_iff
+  JointDescents.swap_first
+  JointDescents.enumeration
+  JointDescents.encoding
+  JointDescents.deficit_bounds
+  JointDescents.jandhyala
 )
 {
-  echo 'import Prefix'
+  echo 'import Deficit'
   printf '#check %s\n' "${names[@]}"
   printf '#print axioms %s\n' "${names[@]}"
 } > Audit.lean
