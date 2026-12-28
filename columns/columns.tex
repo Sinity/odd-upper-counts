@@ -1,0 +1,73 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Why even totals win in two rows},pdfauthor={Sinity}}
+\title{Why even totals win in two rows}
+\author{Sinity}
+\date{Research note \quad 28 December 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+Compare each entry of a column with both entries of the next. We count two-row fillings with even and odd numbers of descents by replacing each column by a random chord. The resulting signed integral operator preserves polynomials with nonnegative coefficients. We also give an efficient injection from odd to even fillings.
+\end{abstract}
+
+\section{The difference}
+Fill two rows of $N$ columns bijectively with $1,\ldots,2N$, distinguishing both positions in each column. A descent is a pair from consecutive columns with the larger entry on the left. All four comparisons count. Write $D_N$ for the number of even totals minus the number of odd totals, with $D_0=1$.
+
+\medskip\noindent\textbf{Theorem.}
+For $k=\sqrt2\,t$ we have
+\[
+ \sum_{N\ge0} D_N\frac{t^{2N}}{(2N)!}
+ =\frac{\cosh k}{\cosh k-(k/2)\sinh k}.
+\]
+In particular, $D_N>0$ for every $N$. The first six positive-index values are
+2, 8, 144, 3200, 152320 and 8672256.
+
+This answers the two-row question and update of WunderNatur on
+\href{https://mathoverflow.net/questions/302273}{MathOverflow 302273}
+(also \href{https://math.stackexchange.com/questions/2810939}{Math Stack Exchange 2810939}). The comment by Per Alexandersson concerns two columns of arbitrary height. Transposing changes which entries are compared.
+
+\paragraph{Chords.}
+Use the ranks of independent uniform points on a circle of circumference one, measured clockwise from a fixed cut. Join each column's two points by a chord. At a boundary, a left entry contributes an odd number of descents precisely when it falls between the two right entries. Thus the boundary sign is negative exactly when the endpoints alternate on the circle. This criterion is independent of the cut. Ties occur with probability zero.
+
+For a chord of shorter arc length $x$, use the coordinate $u=1-2x$. It is uniform on $[0,1]$ because the clockwise spacing before folding is uniform. Given the length, the shorter arc starts at a uniform point by rotation invariance. A fresh chord with shorter length $y$ crosses the old one with probability $2\min(x,y)$. Indeed exactly one new endpoint must be on the old shorter arc. Its symmetric difference with the translate by $y$ has length $2x-2(x-y)_+$ since $x+y\le1$.
+
+\newpage
+\section{An operator with positive iterates}
+Put $v=1-2y$. The conditional mean sign is $1-4\min(x,y)=2\max(u,v)-1$. Given the current chord, the expected product over $m$ further boundaries depends only on $u$ by rotation invariance. Conditional on the next chord, the columns after it remain independent and fresh. Thus the expectations satisfy
+\[
+ f_0=1,\qquad f_{m+1}(u)=(Tf_m)(u)
+ =\int_0^1(2\max(u,v)-1)f_m(v)\,dv .
+\]
+For $N\ge1$, averaging over the first chord gives $D_N/(2N)!=\int_0^1 f_{N-1}(u)\,du$. The boundary signs need not be independent.
+
+Splitting the integral at $u$ gives, for every integer $p\ge0$,
+\[
+ T(v^p)(u)=\frac{p+2u^{p+2}}{(p+1)(p+2)}.
+\]
+Every iterate therefore has nonnegative coefficients and positive leading coefficient. This proves strict positivity.
+
+Work coefficientwise in $t$. Write $F=\sum_{m\ge0}t^{2m} f_m=1+t^2TF$. Since $(Tf)'(u)=2\int_0^u f(v)\,dv$, we get
+\[
+ F''=k^2 F,\qquad F'(0)=0,\qquad
+ F(1)=1+t^2\int_0^1 F(v)\,dv=1+F'(1)/2.
+\]
+The first two conditions give $F(u)=F(0)\cosh(ku)$ and the third determines $F(0)$. Now $F(1)$ is the desired series.
+
+\section{Pairing odd fillings with even ones}
+At step $j$ record the ordered ranks of the new column within the first $j$ columns. Every sequence of ordered pairs of distinct ranks in $[2j]$ gives a unique filling. Decode backwards, choosing and removing each pair from the remaining sorted list.
+
+Keep the last pair and the sign so far. For each new pair, lift the previous ranks into the ordered complement of the new ranks. Flip the sign exactly for alternating endpoints. Start with positive sign and no comparison at the first step. For each target sign, tabulate completion counts backwards, summing over choices, with terminal value one for a matching sign and zero otherwise. There are $O(N^3)$ states and $O(N^5)$ transitions. Each count needs $O(N\log(N+1))$ bits.
+
+Given an odd code, compute its zero-based index among odd codes in lexicographic order by adding completion counts for earlier choices at each step. Descend through the even codes with this index, subtracting counts of skipped subtrees. Strict positivity guarantees success. Distinct indices give distinct even fillings.
+
+\smallskip\noindent{\small AI systems developed and checked the argument under Sinity's direction. No human peer review or priority claim.}
+\end{document}

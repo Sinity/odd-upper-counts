@@ -105,3 +105,13 @@ The whole repository, including the paper, is licensed under
 [Apache-2.0](LICENSE). The paper is also available under CC BY 4.0
 ([NOTICE](NOTICE)). Cited publications and dependencies retain their own
 licences.
+
+## Why even totals win in two rows
+
+[Preprint](columns/columns.pdf) · [LaTeX](columns/columns.tex) · [Checks](columns/check.py)
+
+Compare each entry with both entries of the next column. Even descent totals outnumber odd ones for every number of columns. A calculation with random chords gives the exponential generating function. Ranking and unranking give an injection, answering the update to [MathOverflow 302273](https://mathoverflow.net/questions/302273).
+
+Run `python3 -IB columns/check.py` from the repository root. Direct comparison through four columns and rank counts through twelve agree with the integral recurrence, which matches the generating function through forty columns. To rebuild the PDF, run `pdflatex -halt-on-error columns.tex` three times in its directory with TeX Live 2025.
+
+Written proof, no Lean verification. AI systems developed and checked the argument under Sinity’s direction. No human peer review or priority claim. Code under Apache 2.0 and text under CC BY 4.0.
