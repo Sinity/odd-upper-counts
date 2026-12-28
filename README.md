@@ -34,7 +34,7 @@ its scope.
 
 - [**Counting subsets with odd upper counts**](odd-upper-sets/) ([PDF](odd-upper-sets/odd-upper-sets.pdf)): the constant 3/2 is the same for the powers of every fixed poset with two comparable elements. If an odd count also forces membership, the constant depends on the poset and is determined. Written proof, not formalized beyond the case below. This paper replaces the one described on this page and [the earlier paper on powers](powers/).
 - [**How often is a descent statistic odd?**](descent-parity/) ([PDF](descent-parity/descent-parity.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 very fast as the number of ones in the binary expansion of *n* grows. The same method explains two factors of a descent set polynomial. The paper also treats the Euler characteristics of induced subcomplexes and descents in two rows. Written proofs, with parts in Lean. It replaces the earlier papers [*How many descent sets are odd*](descents/), [*Two cyclotomic factors*](digits/), [*Euler parity*](euler/) and [*Why even totals win in two rows*](#why-even-totals-win-in-two-rows).
-- [**Which pairs of descent sets occur?**](pairs/) ([PDF](pairs/pairs.pdf)): a criterion for the descent sets of a permutation and its inverse.
+- [**Which pairs of descent sets occur?**](pairs/) ([PDF](pairs/pairs.pdf)): a criterion for the descent sets of a permutation and its inverse, and the number of pairs that do not occur, up to a second term. All results are in Lean.
 - [**Fair coins for families with odd upper counts**](families/) ([PDF](families/families.pdf)): limit laws for a random construction of the families above.
 
 The next sections are about the paper on families of sets.

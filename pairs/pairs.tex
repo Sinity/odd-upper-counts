@@ -16,14 +16,14 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-A permutation and its inverse can have prescribed descent sets if and only if a single binary margin test passes, after exchanging the two sets if necessary. We construct a common tableau shape with exactly the dimensions that force both descent sets. For independent uniform subsets of $[n-1]$, the probability of nonoccurrence is $(8n+4)(3/4)^n/9$ up to an exponentially smaller error. These results prove Jandhyala's dominance criterion and give the limiting constant in the deficit problem.
+A permutation and its inverse can have prescribed descent sets if and only if a single binary margin test passes, after exchanging the two sets if necessary. We construct a common tableau shape with exactly the dimensions that force both descent sets. For independent uniform subsets of $[n-1]$, the probability of nonoccurrence is $(8n+4)(3/4)^n/9$ plus a term of exact order $n^3((3+\sqrt5)/8)^n$, whose constant we determine. These results prove Jandhyala's dominance criterion and give the limiting constant in the deficit problem. The results are verified in Lean.
 \end{abstract}
 
 \section{One test for two descent sets}
-Let $D(w)=\{i:w(i)>w(i+1)\}$ for a permutation of $[n]=\{1,\ldots,n\}$. Write $F(n)$ for the number of ordered pairs $(S,T)=(D(w),D(w^{-1}))$ that occur, as in Stanley's question \cite{Sta} and OEIS A380394 \cite{OEIS}. Jandhyala \cite{J} proved that $F(n)\sim4^{n-1}$, identified a necessary dominance condition and asked whether it suffices. We prove that it does. We also evaluate the first two terms of the exponentially small missing fraction. For $\gamma=(3+\sqrt5)/8<3/4$ we prove
+Let $D(w)=\{i:w(i)>w(i+1)\}$ for a permutation of $[n]=\{1,\ldots,n\}$. Write $F(n)$ for the number of ordered pairs $(S,T)=(D(w),D(w^{-1}))$ that occur, as in Stanley's question \cite{Sta} and OEIS A380394 \cite{OEIS}. Jandhyala \cite{J} proved that $F(n)\sim4^{n-1}$, identified a necessary dominance condition and asked whether it suffices. We prove that it does. We also find the size of the missing fraction on two exponential scales. With $\varphi=(1+\sqrt5)/2$ and $\gamma=\varphi^2/4=(3+\sqrt5)/8<3/4$,
 \begin{equation*}
  1-\frac{F(n)}{4^{n-1}}
- =\frac{8n+4}{9}\left(\frac34\right)^n+O(n^4\gamma^n). \tag{1}
+ =\frac{8n+4}{9}\left(\frac34\right)^n+\frac{4}{25\varphi^6}\,n^3\gamma^n+O(n^2\gamma^n). \tag{1}
 \end{equation*}
 The missing fraction vanishes at $n=1$ and is positive for $n\ge2$ since only the identity has empty descent set.
 
@@ -53,7 +53,7 @@ Indeed assign $c_i$ copies of symbol $i$ to different columns of capacities $\mu
 
 Apply this argument to $\mu=\lambda$ and $c=\alpha(T)$ in its original order, obtaining descents $T$. Since conjugation reverses dominance, $\delta\preceq\lambda'$. Apply it again to $\lambda'$ with $c=\delta(S)$ to get the complement of $S$. Transposing this second tableau complements its descent set, giving $S$. For consecutive labels the larger is either strictly lower or strictly farther right, never both, which explains the complement. The two tableaux now have exactly the same shape. Robinson--Schensted with insertion descents $T$ and recording descents $S$ gives the required permutation (same convention as \cite[Section 2]{J}). Inversion undoes the initial exchange.
 
-This proves sufficiency of the cross inequalities (3.2) of \cite{J}, equivalently intersection of the two dominance intervals in Conjecture 5.1 of \cite{J}. It does not assert that every shape in the intersection works. The height and width constraints are what force exactness.
+This proves sufficiency of the cross inequalities (3.2) of \cite{J}. They are equivalent to intersection of the two dominance intervals in Conjecture 5.1 of \cite{J}. An increasing and a decreasing run share at most one position, so $\alpha(S)^\downarrow\preceq(\delta(S)^\downarrow)'$ for every $S$. Under the cross inequalities the meet of $(\delta(S)^\downarrow)'$ and $(\delta(T)^\downarrow)'$ therefore lies in both intervals. The converse is transitivity. We do not assert that every shape in the intersection works. The height and width constraints are what force exactness.
 
 \section{Exact enumeration}
 
@@ -70,38 +70,71 @@ In (3), $T_k(X)\le n-r+k$ and similarly for $Y$, so $r+q<n+k+l-kl\le n+1$. The o
 \end{equation*}
 This justifies the partition computation suggested in \cite{J} before Conjecture 3.8. The non-occurrence test is symmetric in $X,Y$, including when their lengths coincide. The sum is ordered.
 
-\section{The sharp deficit}
+\section{The deficit on two scales}
 
-Work in one orientation. If $k=1$ the failure is $\max X>q$. By symmetry $l=1$ gives $\max Y>r$. We first bound everything with $k,l\ge2$ and then control the overlaps of the two single-part events.
-
-\textbf{Larger witnesses.} Write $B_j(Y)=\sum_i\min(j,Y_i)$. A failure with given $k$ needs $T_k(X)>B_k(Y)$. Conditional on $Y$, for any threshold $t$ the probability of $k$ parts of $X$ summing to more than $t$ is at most $n^{2k}2^{k-t}$. Choose their start and end positions. The disjoint intervals force more than $t-k$ noncuts in total. A weighted composition sum gives
+We prove
 \begin{equation*}
- \mathbb E\,2^{-B_j(Y)}
- =2^{1-n}[z^n]\frac1{1-\sum_{s\ge1}2^{-\min(j,s)}z^s}.
+ 4^{n-1}-F(n)=(2n+1)3^{n-2}+\frac{n^3\varphi^{2n-6}}{25}+O(n^2\varphi^{2n}). \tag{5}
 \end{equation*}
-For $j=2$ the rational function is $(1-z)/(1-3z/2+z^2/4)$. Its poles are simple, so the expectation is $O(\gamma^n)$. This disposes of $k=2$ with cost $O(n^4\gamma^n)$, and also $l=2$ by symmetry.
+Division by $4^{n-1}$ gives (1). The argument also gives explicit constants. With $s=\lfloor\sqrt n\rfloor$, for every $n\ge1$ the left side of (5) differs from $(2n+1)3^{n-2}-1+n^3\varphi^{2n-6}/25$ by at most
+$18n^2\varphi^{2n-2}+5n^5(51/20)^{n-1}+8n^3(2n^2)^s(5/2)^{n-1}$. The first of these three terms dominates, since $5/2<51/20<\varphi^2$ and $(2n^2)^s$ grows more slowly than any exponential. For $n\le8$ this error exceeds all quantities compared, so let $n\ge9$.
 
-For $j=3$ the series in the denominator is strictly smaller at the first positive pole $3-\sqrt5$ of the $j=2$ function. Thus one can evaluate at a slightly larger real $z<1$ while the series is still below one. Nonnegative coefficients give $\mathbb E\,2^{-B_3(Y)}=O(\gamma_0^n)$ for some $\gamma_0<\gamma$. For $3\le k\le 6\log_2 n$ use $B_k\ge B_3$ and sum, at cost $2^{O(\log^2 n)}\gamma_0^n=o(\gamma^n)$. Likewise for $l$.
-
-When both indices exceed $6\log_2 n$, specifying both lists of intervals costs at most $n^{2(k+l)}$ choices and forces more than $n+kl-k-l$ noncuts across the two strings. Since $kl/(k+l)>3\log_2 n$, summing over at most $n^2$ choices of the indices costs $O(n^2 2^{-n})$. This proves the claimed bound for the union with $k,l\ge2$.
-
-\textbf{Single parts.} Let $U$ count parts of $X$ larger than $q$. Given $q<n$, a start at position one needs $q$ noncuts, and each of the $n-q-1$ other potential starts also needs a preceding cut. Hence $\mathbb E(U\mid q)=(n+1-q)2^{-q-1}$, with zero instead for $q=n$. Under $q=1+\mathrm{Bin}(n-1,1/2)$ the tilt by $2^{-q}$ has mass $(3/4)^{n-1}/2$ and changes the binomial parameter to $1/3$. Thus
+Write $B_k(Y)=\sum_i\min(k,Y_i)$. By (3) a failure of $X\preceq Y'$ means $T_k(X)>B_k(Y)$ for some $1\le k\le r$, and the relation is symmetric in $X$ and $Y$. Since $T_k(X)$ and $T_l(Y)$ are at most $n$, also $kl<n$ in (3). The smaller index is at most $s$. So after exchanging $X$ and $Y$ if necessary, every failure satisfies
 \begin{equation*}
- \mathbb E U=\frac{2n+1}{9}(3/4)^n-4^{-n}.
+ T_k(X)>B_k(Y)\quad\text{for some }1\le k\le s. \tag{6}
 \end{equation*}
-Two distinct valid starts require disjoint strings of $q$ noncuts. The difference between $\mathbb E U$ and $\Pr(U>0)$ is bounded by $n^2\mathbb E4^{-q}=O(n^2(5/8)^n)$.
-
-For the simultaneous events $\max X>q,\ \max Y>r$, choose $r,q$ and both starts. There are at most
+Let $N$ be the number of ordered pairs of compositions $X,Y$ of $n$ with $X\not\preceq Y'$. Then $4^{n-1}-F(n)=2N$, as in (4). Let $A$ consist of the pairs that satisfy (6) with $k=1$, let $D$ consist of those that satisfy it with $k=2$ but not with $k=1$, and let $M$ consist of those that satisfy it for some $3\le k\le s$. A star exchanges $X$ and $Y$. The failures are exactly the pairs in $A,D,M$ and $A^*,D^*,M^*$, and $A\cap D=\varnothing$. Hence
 \begin{equation*}
- \binom{n-1-q}{r-1}\binom{n-1-r}{q-1}
+ 2|A|+2|D|-|A\cap A^*|-2|A\cap D^*|-|D\cap D^*|\le N\le2|A|+2|D|+2|M|. \tag{7}
 \end{equation*}
-pairs of cut strings, since each specified long run forbids cuts in its interior. Ignore infeasible parameters. Put $x=(\sqrt5-1)/2$, so $x(1+x)=1$. Bounding $\binom Nj\le(1+x)^N x^{-j}$ gives at most $(1+x)^{2n-4}$ pairs for fixed choices. After dividing by $4^{n-1}$ and allowing $n^4$ choices the bound is $O(n^4\gamma^n)$.
+We show that $4|A|$ gives the first term of (5), that $4|D|$ gives the second, and that the rest is $O(n^2\varphi^{2n})$.
 
-There are two single-part events in each of two disjoint orientations. Combining these estimates proves (1). In particular the normalized missing fraction tends to $8/9$, proving the asymptotic bounds of Conjecture 3.8 of \cite{J}.
+\textbf{One part.} The set $A$ contains the pairs for which $X$ has a part larger than $q$, the number of parts of $Y$. Let $U$ count such parts. For $q<n$ such a part at position one needs $q$ noncuts, and each of the $n-q-1$ other possible starts also needs a preceding cut. Hence $\sum_XU=(n+1-q)2^{n-2-q}$, with zero instead for $q=n$. Summing over $Y$ with binomial weights gives $4\sum_{X,Y}U=(2n+1)3^{n-2}-1$. Two such parts contain disjoint strings of $q$ noncuts. Thus $\sum_X(U-1_{U>0})\le n^22^{n-1}4^{-q}$, and $\sum_Y4^{-q}=(5/4)^{n-1}/4$. Therefore
+\begin{equation*}
+ (2n+1)3^{n-2}-1-n^2(5/2)^{n-1}\le4|A|\le(2n+1)3^{n-2}-1.
+\end{equation*}
 
+\textbf{One part on both sides.} Consider pairs in $A\cap A^*$ with given starts of a part of $X$ larger than $q$ and of a part of $Y$ larger than $r$. If $X$ has $x$ cuts and $Y$ has $y$ cuts, then the cuts of $X$ avoid $y+1$ given gaps and those of $Y$ avoid $x+1$ given gaps. So there are at most $G(n-2,n-2)$ such pairs, where
+\begin{equation*}
+ G(a,b)=\sum_{y=0}^{a}\sum_{x=0}^{b}\binom{a-y}{x}\binom{b-x}{y}.
+\end{equation*}
+This is symmetric with $G(0,b)=1$, and Pascal's rule gives $G(a+1,b+1)=G(a,b+1)+G(a,b)+\binom{b+1}{a+1}$. The last term is at most $1$ for $b\le a$. Induction on $a+b$ yields $G(a,b)+1\le\varphi^{a+b+2}$. There are at most $n^2$ pairs of starts, so $|A\cap A^*|\le n^2\varphi^{2n-2}$.
+
+\textbf{Two weights.} Let $f(Y)=n-B_2(Y)$, the number of positions with at least two predecessors in their own part. Read the gaps from left to right. Give the state the weight $h=1$ if the current position starts a part and $h=\varphi$ otherwise. A cut leads to weight $1$. A noncut leads to weight $\varphi$, with an extra factor $2$ if the current position does not start a part. The new totals are $\varphi+1=\varphi^2$ and $2\varphi+1=\varphi^2\cdot\varphi$, so every gap multiplies the sum of $2^fh$ by exactly $\varphi^2$. Hence $W_2=\sum_Y2^{f(Y)}\le\varphi^{2n-2}$. For $W_3=\sum_Y2^{n-B_3(Y)}$ use the weights $1,3/2,2$ for zero, one, and at least two predecessors. The new totals $5/2,3,5$ are at most $5/2$ times the old weights, so $W_3\le(5/2)^{n-1}$.
+
+\textbf{Three or more parts.} Let $3\le k\le s$ in (6). Then $k$ parts of $X$ contain $k$ disjoint strings of noncuts. List the endpoints of all $k$ strings and add empty strings to get $s$ of them. The strings contain at least $B_k(Y)-k+1>B_3(Y)-s$ noncuts. The $n^{2s}$ choices leave at most $2^s2^{n-B_3(Y)}$ compositions $X$ each. Hence $|M|\le(2n^2)^sW_3\le(2n^2)^s(5/2)^{n-1}$.
+
+\textbf{Two parts.} Fix $Y$ with $q$ parts, of which $u$ are equal to $1$. Put $m=B_2(Y)=2q-u$ and $f=n-m$, and write $D_Y$, $M_Y$ for the sets of all $X$ with $(X,Y)$ in $D$, $M$. Then $X\in D_Y$ means that no part of $X$ exceeds $q$ and that two parts, $a$ and then $b$ in the order of $X$, satisfy $a+b>m$. So $a$ is one of the $u$ numbers $m-q+1,\ldots,q$. Let the first part start at position $i+1$ and the second at position $j+a+1$. Then $0\le i\le j<f$. A triple $(a,i,j)$ prescribes $m-1$ noncuts, $a-1$ in the first part and $m-a$ in the second. For $0<i<j$ it also prescribes three different cuts, before and after the first part and before the second. This leaves exactly $2^{f-3}$ compositions $X$, all with $a+b>m$. For each of the fewer than $2f$ other pairs $(i,j)$ at most $2^f$ remain. So $D_Y$ is empty for $f=0$, and otherwise
+\begin{equation*}
+ |D_Y|\le u\binom{f-1}22^{f-3}+2uf2^f.
+\end{equation*}
+
+For the converse consider only triples with $0<i<j$. If $b>q$, there are at least $a-1+q$ prescribed noncuts. The number of such $X$, summed over $a$, is less than $2^f$ for each pair $(i,j)$. Now let $b\le q$. If $X$ also has a part larger than $q$, or if no part of $X$ exceeds $q$ but $X$ belongs to another triple too, then three parts of $X$ have a sum larger than $2m-q$. Since $B_3(Y)-B_2(Y)\le B_2(Y)-B_1(Y)$, this sum exceeds $B_3(Y)$. So $X\in M_Y$, as $s\ge3$, and $X$ belongs to at most $n^3$ triples. All remaining $X$ are in $D_Y$ and belong to a single triple. Thus for $f\ge1$
+\begin{equation*}
+ |D_Y|\ge u\binom{f-1}22^{f-3}-n^22^f-n^3|M_Y|.
+\end{equation*}
+Both bounds differ from $uf^22^f/16$ by at most $3n^22^f+n^3|M_Y|$. Summation over $Y$ gives
+\begin{equation*}
+ 4|D|=\frac14\sum_Y2^fuf^2+O(n^2\varphi^{2n}).\tag{8}
+\end{equation*}
+
+\textbf{The average over $Y$.} Let $c=q-1$ be the number of cuts of $Y$, so $u=f+2c+2-n$. Put $\rho=1/(\varphi^2+1)=1/(\sqrt5\,\varphi)$. For real $x,y$ consider
+\begin{equation*}
+ Z=xf+yc-\rho(2x+y)k+d
+\end{equation*}
+after $k$ gaps, where $f$ and $c$ count what has been read so far. Take $d=0$ in the state of weight $1$ and $d=2\rho\varphi x+(\rho\varphi-\varphi+1)y$ in the state of weight $\varphi$. The two transitions above show that each gap multiplies $\sum2^fhZ$ by $\varphi^2$, so this sum stays $0$. They also show that $\sum2^fhZ^2\le k\varphi^{2k}$ for $(x,y)=(1,0)$ and for $(x,y)=(1,2)$, since the increments add at most $\varphi^2\cdot\varphi^{2k}$ in each step. The transition matrix has the second eigenvalue $\varphi^{-2}$, so without the factor $h$ the first moments are still $O(\varphi^{2n})$. For the same reason $W_2=\rho\varphi^{2n}+O(1)$, the Fibonacci number with index $2n-1$. Therefore $f-2\rho n$ and $u-(4\rho-1)n$ have first moments $O(\varphi^{2n})$ and second moments $O(n\varphi^{2n})$ under the weights $2^f$. Expand $uf^2$ around these means and use $u,f\le n$ in the cubic term. With $4\rho-1=1/(\sqrt5\,\varphi^3)$ the sum in (8) becomes
+\begin{equation*}
+ \sum_Y2^fuf^2=(4\rho-1)(2\rho)^2n^3W_2+O(n^2\varphi^{2n})=\frac{4}{25\varphi^6}\,n^3\varphi^{2n}+O(n^2\varphi^{2n}).
+\end{equation*}
+
+\textbf{Two parts and a failure on the other side.} Let $(X,Y)\in D\cap(A^*\cup D^*)$. Then $T_k(Y)>B_k(X)\ge r$ for some $k\le2$, so $Y$ has a part larger than $r/2$. With $l=\lceil(r-1)/2\rceil$ this part contains $l$ noncuts. The two parts of $X$ contain two disjoint strings of noncuts, at least $B_2(Y)-1$ in total. Choose both starts and the end of the first string, then shorten the second string as far as this total allows. The $n^3$ choices determine the prescribed noncuts and leave at most $f$ gaps for the $r-1\le2l$ cuts of $X$. The sum of $(9/10)^{|Z|}$ over all subsets $Z$ of $f$ gaps is $(19/10)^f$. So at most $(10/9)^{2l}(19/10)^f$ sets of cuts remain. Now fix $l$ and the start of the long part of $Y$, and sum $(19/10)^f$ over $Y$. With weights $1$ and $31/20$ for the two states, a prescribed noncut multiplies the total by at most $19/10$ and any other gap by at most $51/20$. Since $(100/81)(19/10)<51/20$, each choice of these data contributes at most $(51/20)^{n-1}$. Hence $|A\cap D^*|+|D\cap D^*|\le n^5(51/20)^{n-1}$.
+
+\textbf{Conclusion.} Insert these estimates in (7) and double. This proves (5), hence (1). The missing fraction divided by $n(3/4)^n$ tends to $8/9$. It is positive for every $n\ge2$, so this quotient lies between two positive constants for all these $n$. This is Conjecture 3.8 of \cite{J}. The quotient is $0$ at $n=1$. The difference between the missing fraction and the first term of (1), divided by $n^3\gamma^n$, tends to $4/(25\varphi^6)=(36-16\sqrt5)/25$. The convergence is slow. At $n=24$ this difference is still negative.
 
 \section*{Reproduction and attribution}
 The accompanying \texttt{check.py} compares the criterion with every pair of masks through $n=8$ and checks the partition count at $1$ through $13$, $20$ and $24$. The separate \texttt{witness.py} constructs and verifies a permutation for every passing pair through $n=8$. These finite tests are supplementary. The proofs above are independent of the programs.
+
+The accompanying Lean files prove the results of this paper. The file \texttt{Statement.lean} states them with definitions from Mathlib only: the criterion for actual permutations, the common shape, Conjecture 5.1 of \cite{J}, the formulas (1) and (3)--(5) with the explicit error for every $n\ge1$, both limits, and Conjecture 3.8 of \cite{J} for every $n\ge2$. For existence the formal proof uses inverse growth diagrams in place of Robinson--Schensted insertion.
 
 AI systems developed the arguments, code and text under Sinity's direction. No independent human review is claimed. Text licensed under CC BY 4.0, code under Apache 2.0.
 

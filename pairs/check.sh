@@ -6,28 +6,14 @@ lean --version | grep -F 'version 4.37.1,'
 test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf
 out=$(mktemp -d)
 trap 'rm -rf -- "$out"' EXIT
-cp "$src"/{Shape,Runs,Prefix,Criterion,Deficit}.lean "$out/"
+cp "$src"/{Shape,Runs,Prefix,Criterion,Deficit,Weights,Parts,Moments,Cells,Limit,Partitions,Intervals,Statement}.lean "$out/"
 cd "$out"
 sha256sum *.lean
 export LEAN_PATH="$PWD:$LEAN_PATH"
-for module in Shape Runs Prefix Criterion Deficit; do
+for module in Shape Runs Prefix Criterion Deficit Weights Parts Moments Cells Limit Partitions Intervals Statement; do
   lean -j1 -o "$module.olean" "$module.lean"
 done
 names=(
-  JointDescents.represented
-  JointDescents.label_count
-  JointDescents.label_positive
-  JointDescents.conjugate_mono
-  JointDescents.conjugate_concave
-  JointDescents.conjugate_width
-  JointDescents.largest_cap
-  JointDescents.largest_full
-  JointDescents.largest_hook
-  JointDescents.prefixes
-  JointDescents.common
-  JointDescents.label_card
-  JointDescents.gaps_total
-  JointDescents.oriented
   JointDescents.shape
   JointDescents.witnessLength
   JointDescents.no_cut
@@ -44,6 +30,20 @@ names=(
   JointDescents.mass_bound
   JointDescents.obstruction_length
   JointDescents.disjoint_failures
+  JointDescents.represented
+  JointDescents.label_count
+  JointDescents.label_positive
+  JointDescents.conjugate_mono
+  JointDescents.conjugate_concave
+  JointDescents.conjugate_width
+  JointDescents.largest_cap
+  JointDescents.largest_full
+  JointDescents.largest_hook
+  JointDescents.prefixes
+  JointDescents.common
+  JointDescents.label_card
+  JointDescents.gaps_total
+  JointDescents.oriented
   JointDescents.margins
   JointDescents.Growth.smaller
   JointDescents.Growth.legal
@@ -131,9 +131,209 @@ names=(
   JointDescents.encoding
   JointDescents.deficit_bounds
   JointDescents.jandhyala
+  JointDescents.span_card
+  JointDescents.block
+  JointDescents.label_start
+  JointDescents.far_skip
+  JointDescents.far_cut
+  JointDescents.far_step
+  JointDescents.quiet_skip
+  JointDescents.quiet_cut
+  JointDescents.quiet_zero
+  JointDescents.weight_three
+  JointDescents.board_first
+  JointDescents.total_three
+  JointDescents.capped
+  JointDescents.parts_count
+  JointDescents.single_range
+  JointDescents.fails_pos
+  JointDescents.fill_exists
+  JointDescents.ico_board
+  JointDescents.two_cover
+  JointDescents.half_power
+  JointDescents.many_count
+  JointDescents.many_total
+  JointDescents.first_size
+  JointDescents.initial_starts
+  JointDescents.one_average
+  JointDescents.single_mass
+  JointDescents.singles_heads
+  JointDescents.room_card
+  JointDescents.heads_free
+  JointDescents.heads_apart
+  JointDescents.pair_moment
+  JointDescents.fail_of
+  JointDescents.size_ge
+  JointDescents.heads_size
+  JointDescents.mass_single
+  JointDescents.heads_fail
+  JointDescents.fail_heads
+  JointDescents.long_size
+  JointDescents.long_bounds
+  JointDescents.heads_avoid
+  JointDescents.mesh_swap
+  JointDescents.mesh_zero
+  JointDescents.mesh_step
+  JointDescents.mesh_bound
+  JointDescents.both_fixed
+  JointDescents.both_total
+  JointDescents.walk_masks
+  JointDescents.walk_add
+  JointDescents.walk_mul
+  JointDescents.walk_mono
+  JointDescents.walk_congr
+  JointDescents.walk_weight
+  JointDescents.total_two
+  JointDescents.density_eq
+  JointDescents.golden_bounds
+  JointDescents.density_bounds
+  JointDescents.low_cut
+  JointDescents.high_skip
+  JointDescents.high_far
+  JointDescents.low_high
+  JointDescents.walk_first
+  JointDescents.walk_second
+  JointDescents.walk_other
+  JointDescents.walk_split
+  JointDescents.jump_values
+  JointDescents.jump_bounds
+  JointDescents.spread
+  JointDescents.centre
+  JointDescents.walk_one
+  JointDescents.cubic_point
+  JointDescents.centred
+  JointDescents.cubic
+  JointDescents.size_eq
+  JointDescents.mass_pair
+  JointDescents.two_pair
+  JointDescents.pair_two
+  JointDescents.three_many
+  JointDescents.loose_card
+  JointDescents.cell_card
+  JointDescents.cell_parts
+  JointDescents.apart
+  JointDescents.loose_mem
+  JointDescents.cell_mem
+  JointDescents.steps_card
+  JointDescents.steps_le
+  JointDescents.rest_upper
+  JointDescents.rest_lower
+  JointDescents.rest_count
+  JointDescents.held
+  JointDescents.held_total
+  JointDescents.few
+  JointDescents.skew_total
+  JointDescents.skew_of_long
+  JointDescents.skew_of_two
+  JointDescents.fail_swap
+  JointDescents.small_cases
+  JointDescents.exchange
+  JointDescents.tally
+  JointDescents.deficit_split
+  JointDescents.cubic_small
+  JointDescents.rest_total
+  JointDescents.missing_large
+  JointDescents.missing_bounds
+  JointDescents.rate_golden
+  JointDescents.rate_lower
+  JointDescents.rate_upper
+  JointDescents.encoding_any
+  JointDescents.root_five
+  JointDescents.density_value
+  JointDescents.cubic_value
+  JointDescents.second_golden
+  JointDescents.second_positive
+  JointDescents.missing_fraction
+  JointDescents.missing_eventually
+  JointDescents.expansion
+  JointDescents.expansion_uniform
+  JointDescents.second_limit
+  JointDescents.error_equivalent
+  JointDescents.limit
+  JointDescents.expansion_first
+  JointDescents.expansion_printed
+  JointDescents.equivalent
+  JointDescents.empty_bad
+  JointDescents.deficit_first
+  JointDescents.deficit_linear
+  JointDescents.missing_first
+  JointDescents.ratio_lower
+  JointDescents.missing_positive
+  JointDescents.bounded
+  JointDescents.take_shift
+  JointDescents.sublist_take
+  JointDescents.top_max
+  JointDescents.top_mono
+  JointDescents.conjugate_sizes
+  JointDescents.mass_sizes
+  JointDescents.largest_top
+  JointDescents.dominates_top
+  JointDescents.sort_sorted
+  JointDescents.rows_prefix
+  JointDescents.columns_prefix
+  JointDescents.transpose_prefix
+  JointDescents.top_conjugate
+  JointDescents.index_mono
+  JointDescents.label_index
+  JointDescents.sizes_blocks
+  JointDescents.mem_lift
+  JointDescents.lift_cuts
+  JointDescents.sizes_lift
+  JointDescents.mem_orders
+  JointDescents.orders_step
+  JointDescents.orders_count
+  JointDescents.orders_weight
+  JointDescents.rows_parts
+  JointDescents.rows_count
+  JointDescents.rows_sum
+  JointDescents.dominates_rows
+  JointDescents.lift_injective
+  JointDescents.board_lift
+  JointDescents.grouped
+  JointDescents.dominates_self
+  JointDescents.label_rest
+  JointDescents.dominates_columns
+  JointDescents.take_next
+  JointDescents.getD_anti
+  JointDescents.top_concave
+  JointDescents.top_full
+  JointDescents.filter_take
+  JointDescents.partition_of_concave
+  JointDescents.meet_exists
+  JointDescents.lift_board
+  JointDescents.intervals
+  JointDescents.top_eq
+  JointDescents.labels_lift
+  JointDescents.common_shape
+  JointDescents.top_zero
+  JointDescents.top_all
+  JointDescents.truncated_list
+  JointDescents.truncated_tight
+  JointDescents.truncated
+  JointDescents.failure
+  DescentPairs.places_injective
+  DescentPairs.descents_eq
+  DescentPairs.counted
+  DescentPairs.places_lift
+  DescentPairs.occurs_iff
+  DescentPairs.criterion
+  DescentPairs.shape
+  DescentPairs.exchange
+  DescentPairs.intervals
+  DescentPairs.failure
+  DescentPairs.grouped
+  DescentPairs.bounds
+  DescentPairs.limit
+  DescentPairs.expansion
+  DescentPairs.uniform
+  DescentPairs.second
+  DescentPairs.constant
+  DescentPairs.bounded
+  DescentPairs.first
+  DescentPairs.positive
 )
 {
-  echo 'import Deficit'
+  echo 'import Statement'
   printf '#check %s\n' "${names[@]}"
   printf '#print axioms %s\n' "${names[@]}"
 } > Audit.lean
