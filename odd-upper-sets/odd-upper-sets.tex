@@ -1,0 +1,643 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% merged-paper.sty: sinity-paper with numbered sections, amsthm statements and a standard bibliography. 2026-12-28.
+% inline.py in this directory makes one self-contained .tex file.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+
+\let\openbox\relax\usepackage{amsthm}
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=1pt,leftmargin=2em}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\let\@version\@empty\let\@flinks\@empty
+% --- sections
+\setcounter{secnumdepth}{2}
+\renewcommand{\@seccntformat}[1]{\textcolor{jade}{\csname the#1\endcsname}\hspace{.7em}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-18pt plus -4pt minus -2pt}{4pt}%
+  {\color{ink}\fontsize{17}{21}\selectfont\bfseries}}
+\renewcommand{\paragraph}[1]{\lead{#1}\ignorespaces}
+\numberwithin{equation}{section}
+% --- statements
+\newtheoremstyle{sinityplain}{9pt plus 2pt}{6pt plus 1pt}{\itshape}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\newtheoremstyle{sinityremark}{7pt plus 1pt}{5pt plus 1pt}{}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\theoremstyle{sinityplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{sinityremark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{remark}{Remark}
+\renewcommand{\qedsymbol}{\textcolor{jade}{$\blacksquare$}}
+% --- abstract, status tags
+\renewenvironment{abstract}{\par\small\lead{Abstract.}}{\par\normalsize\vspace{4pt}}
+\newcommand{\status}[1]{\textcolor{clay}{\sffamily\small#1}}
+% --- Lean names may break after an underscore
+\newcommand{\lean@break}[1]{\ifx#1\relax\else#1\ifnum`#1=95 \discretionary{}{}{}\fi\ifnum`#1=46 \discretionary{}{}{}\fi\expandafter\lean@break\fi}
+\renewcommand{\lean}[1]{\leavevmode{\ttfamily\small\expandafter\lean@break\detokenize{#1}\relax}}
+% --- standard citations and bibliography
+\DeclareRobustCommand\cite{\@ifnextchar[{\@tempswatrue\@citex}{\@tempswafalse\@citex[]}}
+\renewenvironment{thebibliography}[1]{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak\small
+  \list{\@biblabel{\@arabic\c@enumiv}}{\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin\labelsep
+  \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\sfcode`\.\@m}{\endlist}
+\makeatother
+\field{COMBINATORICS}\shorttitle{Counting subsets with odd upper counts}\paperdate{28 December 2026}
+\hypersetup{pdftitle={Counting subsets with odd upper counts},pdfsubject={Subsets of powers of a finite poset in which every member has an odd number of members above it},pdfkeywords={Boolean lattice, poset, parity, set families, sharp thresholds, Lean}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\Ccal}{\mathcal C}
+\newcommand{\Xcal}{\mathcal X}
+\newcommand{\Rcal}{\mathcal R}
+\newcommand{\Zcal}{\mathcal Z}
+\begin{document}
+\papertitle[27]{Counting subsets\\with odd upper counts}{AI systems developed the proofs, the Lean formalization and the text under Sinity's direction.}
+\begin{abstract}
+Call a subset of a finite poset odd if every member has an odd number of members above it, itself included. Tikhomirov asked how many families of subsets of an $n$-element set are odd in this sense. We show that the number is $(3/2+o(1))^{2^n}$, and more generally $(3/2+o(1))^{|Q|^n}$ for the $n$-th power of any fixed poset $Q$ with two comparable elements. The base does not depend on~$Q$. If membership is also forced by an odd count, the base does depend on~$Q$, and we determine it. The proof compares the number of odd subsets with the number of solutions of random linear systems over the field with two elements. It uses sharp thresholds to show that these systems are close to independent, both for the upper and for the lower bound. The case of set families has a complete proof in Lean.
+\end{abstract}
+
+\section{Results}
+Let $P$ be a finite poset. For a subset $\mathcal S\subseteq P$ and $p\in P$ the \emph{upper count} of $p$ is the number of $q\in\mathcal S$ with $q\ge p$. We call $\mathcal S$ \emph{odd} if every member of $\mathcal S$ has an odd upper count. The member itself is counted. For example $\{\varnothing,\{1\},\{2\}\}$ is odd in the lattice of all subsets of $\{1,2,3\}$, with the upper counts $3,1,1$. The empty subset is odd.
+
+Tikhomirov \cite{MO} asked for the number $F_n$ of odd families of subsets of $[n]=\{1,\dots,n\}$, and whether $2^{-n}\log_2F_n$ has a limit.
+
+\begin{theorem}\label{t:main}
+Let $Q$ be a fixed finite poset in which some two elements are comparable, and let $Q^n$ have the product order. Then the number of odd subsets of $Q^n$ is
+\[
+ \bigl(\tfrac32+o(1)\bigr)^{|Q|^n}\qquad(n\to\infty).
+\]
+\end{theorem}
+The lattice of subsets of $[n]$ is the case $Q=\{0,1\}$. This answers the question.
+\begin{corollary}\label{c:boolean}
+The numbers $F_n$ of odd families of subsets of $[n]$ satisfy
+\[
+ \lim_{n\to\infty}\frac{\log_2F_n}{2^n}=\log_2\frac32=0.58496\ldots
+\]
+\end{corollary}
+Corollary~\ref{c:boolean} is proved in Lean. Theorem~\ref{t:main} also covers products of chains $\{1,\dots,q\}^n$ and the poset of the nonempty subcubes of a cube, where $Q$ has three elements. If no two elements of $Q$ are comparable, all subsets are odd and the base is~$2$. The theorem needs powers. In a disjoint union of $m$ chains with two elements there are $3^m$ odd subsets, which gives the base $\sqrt3$. In $m$ disjoint chains with $m$ elements each, an odd subset has at most one element in each chain, because the second one from above would have upper count~$2$. So there are $(m+1)^m$ odd subsets of a poset with $m^2$ elements, and the base is~$1$.
+
+A related count does depend on~$Q$. Call $\mathcal S\subseteq P$ \emph{exactly odd} if every $p\in P$ belongs to $\mathcal S$ if and only if its upper count is odd. Let $T$ be the matrix over $\F$ with $T_{pq}=1$ for $p<q$ in $Q$ and $T_{pq}=0$ otherwise, and let $r$ be the least power of two with $T^r=0$.
+
+\begin{theorem}\label{t:exact}
+If some two elements of $Q$ are comparable, the number of exactly odd subsets of $Q^n$ is $2^{(1/r+o(1))|Q|^n}$. If $|Q|=2\rk T^{r/2}$, it equals $2^{|Q|^n/r}$ for every $n\ge1$.
+\end{theorem}
+For set families $r=2$, and there are exactly $2^{2^{n-1}}$ such families. This is due to Pieprzyk, Wang and Zhang \cite{PWZ}. In \cite{MO} it was the best lower bound for~$F_n$. So on the logarithmic scale the exactly odd families have the part $0.5$ of $0.585$. For chains with $3$ or $4$ elements $r=4$, and exactly odd subsets are a smaller part. If the number of elements of a chain is a power of two, it equals $r$ and the second statement applies.
+
+\paragraph{Matrices.} Both theorems hold in the following more general form. Let $Z\ne I$ be any upper triangular $q\times q$ matrix over $\F$ with ones on the diagonal, and
+\[
+ N=q^n,\qquad D=Z^{\otimes n}+I,\qquad T=Z+I .
+\]
+We count the vectors $x\in\F^N$ with $x_i(Dx)_i=0$ for all $i$, and those with $Dx=0$. If $Z$ is the matrix of the order $\le$ on $Q$, written in an order of the elements that extends~$\le$, then $(Dx)_i$ is the parity of the number of members strictly above~$i$, so these vectors are the odd and the exactly odd subsets. The $N$ index words are called \emph{sites}, and their $q$ possible entries \emph{letters}.
+
+\begin{center}
+\begin{minipage}[c]{.40\linewidth}\centering
+\begin{tikzpicture}[x=1mm,y=1mm,line cap=round]
+  \coordinate (O) at (0,24); \coordinate (A) at (-17.5,0); \coordinate (B) at (17.5,0);
+  \draw[jade,line width=1pt] (A)--(O)--(B)--cycle;
+  \foreach \z in {O,A,B} \fill[jade] (\z) circle (.85);
+  \node[above=2pt] at (O) {$(0,0)$}; \node[below left=0pt] at (A) {$(0,1)$}; \node[below right=0pt] at (B) {$(1,0)$};
+  \node[left=3pt,text=jade] at (-8.75,12) {$x=0$}; \node[right=3pt,text=jade] at (8.75,12) {$y=0$};
+  \node[below=2pt,text=jade] at (0,0) {$x+y=1$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.56\linewidth}
+\paragraph{Why three halves?} Let $x_i$ record membership and let $y=Dx$. The only forbidden pair $(x_i,y_i)$ is $(1,1)$. The three allowed pairs form a triangle, and each side is an equation over $\F$ that holds at its two ends. Choose one of the three equations at each site, independently and uniformly. An odd subset satisfies all of them with probability $(2/3)^N$. So the expected number of solutions is the number of odd subsets times $(2/3)^N$. We show that its logarithm is $o(N)$.
+\end{minipage}
+\end{center}
+
+\paragraph{Outline.} There are two obstacles. The random system can have too many solutions, and it can be inconsistent. Every power contains many Boolean lattices of large dimension (Section~\ref{s:cubes}). For these we bound the number of solutions by a study of the sets of sites that can support one (Section~\ref{s:homogeneous}). This gives the upper bound. For the lower bound we go down through the poset and construct odd subsets that violate only a small part of the equations. A bound for ranks between consecutive layers of a Boolean lattice (Section~\ref{s:rank}) controls the loss at each step, a covering lemma (Section~\ref{s:cover}) keeps the errors from adding up, and a sparse upper set provides the necessary free variables (Section~\ref{s:lower}). The bound on the number of solutions and the bound for ranks both use a threshold inequality for monotone events, which is proved in Appendix~\ref{a:threshold}.
+
+\section{Three equations, and cubes inside a power}\label{s:cubes}
+\subsection{Random equations}
+For a vector $c$ and a square matrix $D$ over $\F$ with index set of size $N$, let $G(D,c)$ be the number of $x$ with $x_iy_i=0$ for all $i$, where $y=Dx+c$. Call such $x$ \emph{valid}. A \emph{label} at a site is one of the equations
+\[
+ \mathsf A:\ x_i=0,\qquad \mathsf B:\ y_i=0,\qquad \mathsf C:\ x_i+y_i=1 .
+\]
+A valid $x$ satisfies exactly two labels at each site.
+
+\begin{lemma}\label{l:labels}
+\begin{enumerate}
+\item $G(D,c)\le(\frac32)^N\sum_x3^{-|\supp(x,Dx)|}$, where $\supp(x,Dx)=\{i:(x_i,(Dx)_i)\ne(0,0)\}$.
+\item Choose a label at each site, independently and uniformly, and let $\mu$ be the least number of labels violated by a valid~$x$. Then for $0<\lambda<1$
+\[
+ G(D,c)\ \ge\ \Bigl(\frac3{2+\lambda}\Bigr)^N\lambda^{\E\mu}.
+\]
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) A vector that is not valid violates every label at some site. So the expected number of solutions of the random system is $G(D,c)(2/3)^N$. A consistent system has as many solutions as its homogeneous version, with the equations $x_i=0$, $(Dx)_i=0$ or $x_i+(Dx)_i=0$. In this version the pair $(0,0)$ satisfies all three equations and every other pair exactly one. So the expected number of its solutions is the sum in~(a).
+
+(b) By Jensen's inequality $\lambda^{\E\mu}\le\E\lambda^\mu\le\sum_x\E\lambda^{v(x)}$, where $x$ runs over the valid vectors and $v(x)$ is the number of labels that $x$ violates. The last sum is $G(D,c)\bigl(\frac{2+\lambda}3\bigr)^N$.
+\end{proof}
+
+\subsection{Heights and cubes}
+We may reorder the letters, keeping $Z$ upper triangular, so that $T_{ab}=1$ for two consecutive letters $a,b$. Indeed write $a\to b$ if $T_{ab}=1$, and take a pair $a\to b$ such that no longer path leads from $a$ to~$b$. Place first, in the old order, all letters other than $a$ from which a path leads to $b$. None of them can be reached from~$a$. Then place $a$, $b$ and the rest in the old order.
+
+Give the letters increasing integer heights such that the gaps between neighbours are different powers of two and the gap between $a$ and $b$ is~$1$. Then the differences of heights are different for different pairs of letters, because the binary expansion of a difference shows which gaps it contains. The \emph{grade} of a site is the sum of the heights of its letters. If $D_{ij}\ne0$, then $j$ arises from $i$ by changing one or more letters to later ones, and has greater grade. If the grade is greater by exactly~$1$, then a single $a$ has been changed to~$b$.
+
+Fix the places at which a site has a letter other than $a,b$, and fix these letters. The sites that agree in this form a \emph{cube}. Its dimension $d$ is the number of places with $a$ or~$b$. The part of $D$ with rows and columns in the cube is the matrix $D_d$ of the strict order on the subsets of a $d$-element set,
+\[
+ (D_dx)_i=\sum_{j\supsetneq i}x_j .
+\]
+If the cubes are ordered lexicographically, with $a$ and $b$ regarded as one letter, then $D$ is block upper triangular with these diagonal blocks. For a random site $d$ has a binomial distribution with mean $2n/q$. So all but $o(N)$ sites lie in cubes with $d\ge n/q$.
+
+\section{Homogeneous systems on a cube}\label{s:homogeneous}
+Let $I=2^{[d]}$ and $V=2^d$, and write $D=D_d$ in this section. Counting intermediate sets gives $D^2=0$. This is special to the Boolean lattice.
+\begin{proposition}\label{p:homogeneous}
+For the matrix $D$ of the strict order on the subsets of $[d]$
+\[
+ \sum_{x\in\F^I}3^{-|\supp(x,Dx)|}=e^{o(V)}\qquad(d\to\infty).
+\]
+\end{proposition}
+
+\subsection{The threshold inequality}
+Let $\mu$ be a strictly positive probability law on the subsets of a finite set with
+\begin{equation}\label{e:lattice}
+ \mu(S)\mu(S')\le\mu(S\cap S')\mu(S\cup S').
+\end{equation}
+Write $X_j=\one_{\{j\in S\}}$. The conditional influences of an increasing event $E$ are $\beta_j=\Pr(E\mid X_j=1)-\Pr(E\mid X_j=0)$. For every $\epsilon>0$ there is $\delta>0$ that does not depend on the size of the set, such that
+\begin{equation}\label{e:threshold}
+ \max_j\beta_j\le\delta\quad\Longrightarrow\quad\Var(\one_E)\le\epsilon\sum_j\beta_j .
+\end{equation}
+If the event ignores a coordinate, this coordinate may be omitted from the maximum and the sum, although it can be correlated with the event. Inequality (\ref{e:threshold}) is a qualitative form of the sharp threshold principle for monotonic measures. Graham and Grimmett \cite[Theorem~5.1, (5.3) and (5.4)]{GG} have a quantitative inequality. We prove (\ref{e:threshold}) in Appendix~\ref{a:threshold}. We also use the four functions theorem \cite{AD} and its consequence, the FKG inequality \cite{FKG}: under (\ref{e:lattice}) increasing functions have nonnegative covariance.
+
+\subsection{A law on supports}
+Let $\Ccal=\{(x,Dx):x\in\F^I\}$, let $\Ccal[S]$ be the subspace of the pairs supported on $S\subseteq I$, and $\rho(S)=\dim\Ccal[S]$. Put
+\[
+ \Zcal(h)=\sum_{S\subseteq I}e^{h|S|}2^{\rho(S)},\qquad \mu_h(S)=\frac{e^{h|S|}2^{\rho(S)}}{\Zcal(h)},\qquad h_0=-\log2 .
+\]
+Summation over the words first gives $\Zcal(h)=(1+e^h)^V\sum_x\bigl(\frac{e^h}{1+e^h}\bigr)^{|\supp(x,Dx)|}$. For $h=h_0$ this is $(3/2)^V$ times the sum in Proposition~\ref{p:homogeneous}. So we have to prove
+\begin{equation}\label{e:goal}
+ \log\Zcal(h_0)\le V\log\tfrac32+o(V).
+\end{equation}
+
+Write $S+i$ and $S-i$ for $S\cup\{i\}$ and $S\setminus\{i\}$. The possible pairs at $i$ of the elements of $\Ccal[S+i]$ form a space of dimension
+\[
+ \ell_i(S)=\rho(S+i)-\rho(S-i),
+\]
+since the kernel of the projection is $\Ccal[S-i]$. As $D^2=0$, this space contains with $(\xi,\eta)$ also $(\eta,0)$. So it is one of the three nested spaces $0$, $\langle(1,0)\rangle$ and $\F^2$. The function $\ell_i$ is increasing and ignores the bit~$i$. By the dimension formula for $\Ccal[S]$ and $\Ccal[S']$ the function $\rho$ is supermodular, so $\mu_h$ satisfies (\ref{e:lattice}).
+
+Given all other bits, $i$ belongs to $S$ with probability $Q_i=q_{\ell_i}(h)$, where
+\[
+ q_\ell(h)=\frac{2^\ell e^h}{1+2^\ell e^h}\qquad(\ell=0,1,2).
+\]
+On $[-2\log2,-\log2]$ these numbers lie in $[\frac15,\frac23]$ and their successive gaps are at least $\frac1{64}$. Each increases with~$h$. All $h$ below are in this interval. Write
+\[
+ m_i=\E_hX_i=\E_hQ_i,\qquad K_{ik}=\Cov_h(X_i,X_k)\ge0,\qquad \Theta=\sum_im_i,\qquad \chi=\sum_{i,k}K_{ik}.
+\]
+Then, for any fixed function $f$ on the subsets of $I$,
+\begin{equation}\label{e:derivative}
+ (\log\Zcal)'=\Theta\in[0,V],\qquad \Theta'=\chi,\qquad \frac{d}{dh}\E_hf=\sum_i\Cov_h(f,X_i).
+\end{equation}
+So the expectation of an increasing function increases with~$h$.
+
+\subsection{Two faces of the cube}
+Fix one of the $d$ ground elements. Let $H$ be the set of the sites that contain it, $L$ the set of the others, and $\sigma$ the involution that toggles it. We claim that for $i\in H$
+\begin{equation}\label{e:faces}
+ \E_h[X_if]\,\E_hg\ \le\ \E_hf\,\E_h[X_{\sigma i}g]
+\end{equation}
+whenever $f$ and $g$ are nonnegative functions of the bits in $L$ and of the bits in $H$ respectively.
+
+For $S,S'\subseteq I$ write $S_H=S\cap H$ and $S_L=S\cap L$, and put
+\[
+ U=S_L\cup(S_H\cap\sigma S'_L),\qquad U'=S'_H\cup(S'_L\cup\sigma S_H).
+\]
+Then $|S|+|S'|=|U|+|U'|$. We also have $\rho(S)+\rho(S')\le\rho(U)+\rho(U')$. To see this, let $\pi$ copy the values on $H$ to $L$ and put zero on~$H$. This commutes with $D$, since $\sigma$ is an isomorphism of the orders on $H$ and $L$ and no site of $L$ contains a site of~$H$. The map $\Ccal[S]\times\Ccal[S']\to\Ccal[U']$, $(u,v)\mapsto\pi u+v$, has a kernel on which $(u,v)\mapsto u$ is injective with values in $\Ccal[U]$. Hence $\mu_h(S)\mu_h(S')\le\mu_h(U)\mu_h(U')$.
+
+Now embed $S$ as $(S,\varnothing)$ and $S'$ as $(L\cup\sigma S'_L,S'_H)$ in the product of two copies of the lattice of subsets of~$I$. The meet and the join of these pairs are the images of $U$ under the first embedding and of $U'$ under the second. Moreover $f(U)=f(S)$, $g(U')=g(S')$ and $X_i(S)\le X_{\sigma i}(U')$. So the four functions theorem applies to the four integrands in (\ref{e:faces}), each multiplied by $\mu_h$ and extended by zero, and gives (\ref{e:faces}).
+
+With $f=g=1$ we get $m_i\le m_{\sigma i}$. With $f=X_k,g=1$ for $k\in L$, and with $f=1,g=1-X_k$ for $k\in H$, we get
+\[
+ K_{ik}\le(m_{\sigma i}-m_i)m_k\quad(k\in L),\qquad K_{\sigma i,k}\le(m_{\sigma i}-m_i)(1-m_k)\quad(k\in H).
+\]
+By symmetry $m_i$ depends only on $|i|$. Write $m_i=m^*_{|i|}$. This sequence is decreasing, and we put $m^*_{-1}=1$ and $m^*_{d+1}=0$. Let $g_i=m^*_{|i|-1}-m^*_{|i|+1}$. For $k\ne i$ choose a ground element in which the two sites differ and use one of the two estimates. This gives
+\begin{equation}\label{e:gi}
+ K_{ik}\le g_i\ (k\ne i),\qquad |m_i-m_{\sigma i}|\le g_i,\qquad \sum_ig_i\le2\max_s\binom ds=o(V),
+\end{equation}
+uniformly in $h$. The last bound follows by telescoping.
+
+\subsection{Local dimensions concentrate}
+Fix $C_0$. We claim that, uniformly for the $h$ with $\chi\le C_0V$, there are $\kappa_i\in\{0,1,2\}$ such that
+\begin{equation}\label{e:kappa}
+ \E_h\sum_i|\ell_i-\kappa_i|=o(V),\qquad e(\kappa):=\#\{i:\kappa_i\ne\kappa_{\sigma i}\}=o(V),
+\end{equation}
+where $\sigma$ toggles a fixed ground element. For $\alpha=1,2$ consider the increasing event $E=\{\ell_i\ge\alpha\}$. The function $64Q_i-\one_E$ is increasing. So for $k\ne i$
+\[
+ K_{ik}=\Cov_h(Q_i,X_k)\ge\tfrac1{64}\Cov_h(\one_E,X_k)=\tfrac1{64}\beta_k\Var_hX_k\ge\tfrac1{1024}\beta_k .
+\]
+We use (\ref{e:threshold}) with the bit $i$ omitted. If $1024g_i\le\delta$, the variance of $\one_E$ is at most $1024\epsilon\sum_kK_{ik}$. Otherwise $1024g_i/\delta>1$. So in both cases
+\[
+ \Var_h(\one_E)\le1024\,\epsilon\sum_kK_{ik}+\frac{1024}\delta g_i .
+\]
+Sum over $i$ and let first $V\to\infty$ and then $\epsilon\to0$. The sum of all these variances is $o(V)$. Round the probabilities of the two events to the nearest integers, and let $\kappa_i$ be the sum. The mean distance of an indicator from the rounded value is at most twice its variance. This proves the first part of (\ref{e:kappa}). Also $|m_i-q_{\kappa_i}(h)|\le\E_h|\ell_i-\kappa_i|$. Since different $q_\ell$ differ by at least $\frac1{64}$, the second part follows from (\ref{e:gi}).
+
+\subsection{A bound for dimensions}
+Let $\Ccal_\kappa$ consist of the pairs in $\Ccal$ whose value at every site $i$ lies in the space of dimension $\kappa_i$ in the list $0$, $\langle(1,0)\rangle$, $\F^2$. We claim
+\begin{equation}\label{e:dim}
+ 2\dim\Ccal_\kappa\le\sum_i\kappa_i+e(\kappa).
+\end{equation}
+Let $w_1$ and $w_2$ be the numbers of sites with $\kappa_i=1$ and $\kappa_i=2$. The vector $x$ is zero at all other sites. There are at least $(w_1-e(\kappa))/2$ sites $i\in L$ with $\kappa_i=\kappa_{\sigma i}=1$. For these, $(Dx)_i=0$ is an equation that contains $x_{\sigma i}$. The matrix of these equations in the variables $x_{\sigma i}$ is triangular with ones on the diagonal, if the sites are ordered by size. So $\dim\Ccal_\kappa\le w_2+w_1-\frac12(w_1-e(\kappa))$.
+
+Now fix $S$ and consider the span of the spaces $\Ccal[S+i]$. An element of $\Ccal[S+i]$ can be nonzero outside $S$ only at $i$. So the contributions modulo $\Ccal[S]$ are independent, and the span has dimension $\rho(S)+\sum_{i\notin S}\ell_i(S)$. Let $f(S)=\#\{i:\ell_i(S)>\kappa_i\}$ and $\Delta_kf=f(S+k)-f(S-k)$. If we raise $\kappa_i$ to $2$ at every site $i$ with $\ell_i(S+k)>\kappa_i$ for some~$k$, the span is contained in the new $\Ccal_\kappa$. There are at most $f(S)+\sum_k\Delta_kf$ such sites, since $\ell_i$ is increasing. Each change increases $\sum\kappa_i$ and $e(\kappa)$ by at most two. Therefore
+\begin{equation}\label{e:span}
+ 2\Bigl(\rho(S)+\sum_{i\notin S}\ell_i(S)\Bigr)\le\sum_i\kappa_i+e(\kappa)+4\Bigl(f(S)+\sum_k\Delta_kf\Bigr).
+\end{equation}
+
+\subsection{Two nearby parameters}
+Fix $a>0$ with $2a\le\log2$. On $[h_0-a,h_0]$ the function
+\[
+ \psi(h)=\Theta(h)+\frac{\log\Zcal(h)-\log\Zcal(h-a^2)}{a^2}
+\]
+has values in $[0,2V]$ by (\ref{e:derivative}), and both terms are increasing. So there is a point $v$ in the interval with $\psi'(v)\le2V/a$, that is
+\[
+ \chi(v)\le\frac{2V}a,\qquad \Theta(v)-\Theta(v-a^2)\le2aV .
+\]
+Choose $\kappa$ at $v$ by (\ref{e:kappa}) and keep it. Put $\Lambda(h)=\E_h\sum_i|\ell_i-\kappa_i|$ and $\Phi(h)=\E_hf$. Then $0\le\Phi(v)\le\Lambda(v)=o(V)$. By the mean value theorem there is $u\in(v-a^2,v)$ with $\Phi'(u)\le\Phi(v)/a^2=o(V)$.
+
+Two estimates carry this over to~(\ref{e:span}). First, conditioning on all bits but $k$ gives
+\[
+ \Cov_u(f,X_k)=\Cov_u(f,Q_k)+\E_u[Q_k(1-Q_k)\Delta_kf]\ge\tfrac1{16}\E_u\Delta_kf ,
+\]
+since $f$ is increasing. So $\E_u\sum_k\Delta_kf\le16\Phi'(u)=o(V)$. Second, $|\ell_i-\kappa_i|+64q_{\ell_i}(v)$ is an increasing function of $S$. Its expectation is not smaller at $v$ than at~$u$. With $q_\ell(u)\le q_\ell(v)$ this gives
+\[
+ \Lambda(u)\le\Lambda(v)+64\bigl(\Theta(v)-\Theta(u)\bigr)\le o(V)+128aV .
+\]
+Also $\Phi(u)\le\Phi(v)$. Now take expectations in (\ref{e:span}) and replace $\ell_i$ by $\kappa_i$:
+\begin{equation}\label{e:final}
+ \E_u\Bigl[\rho(S)+\sum_{i\notin S}\kappa_i\Bigr]-\frac12\sum_i\kappa_i\le o(V)+128aV .
+\end{equation}
+
+\subsection{The partition function}
+Let $W(S)=2^{-|S|+\sum_{i\in S}\kappa_i-\frac12\sum_i\kappa_i}$. The sum of $W$ over all $S$ is $\prod_i2^{-\kappa_i/2}(1+2^{\kappa_i-1})$. The factors are $\frac32$ for $\kappa_i=0,2$ and $\sqrt2$ for $\kappa_i=1$, so the sum is at most $(3/2)^V$. Jensen's inequality for $\log(W/\mu_u)$ and $u\le-\log2$ give
+\[
+ \log\Zcal(u)\le V\log\tfrac32+(\log2)\Bigl(\E_u\Bigl[\rho(S)+\sum_{i\notin S}\kappa_i\Bigr]-\tfrac12\sum_i\kappa_i\Bigr).
+\]
+By (\ref{e:derivative}) $\log\Zcal(h_0)\le\log\Zcal(u)+2aV$. Use (\ref{e:final}), let $d\to\infty$ and then $a\to0$. This proves (\ref{e:goal}) and Proposition~\ref{p:homogeneous}.\qed
+
+\section{The upper bound}
+Consider one cube of Section~\ref{s:cubes}, with $V=2^d$ sites. Go through the cubes from the last one to the first. When $x$ is given on all later cubes, the condition on the current cube is $x_iy_i=0$ with $y=D_dx+c$ for some fixed vector~$c$. By Lemma~\ref{l:labels}(a) and Proposition~\ref{p:homogeneous} there are at most $(3/2)^Ve^{o(V)}$ possible continuations, uniformly in $c$. For the cubes with $d<n/q$ we use the bound $2^V$. These contain only $o(N)$ sites. The product over all cubes is $(\frac32+o(1))^N$, which is the upper bound in Theorem~\ref{t:main}.
+
+\section{Ranks between consecutive layers}\label{s:rank}
+Let $M_j$ be the part of $D_d$ with rows in the sets of size $j$ and columns in the sets of size $j+1$. Choose a random set $B$ of sites, each with probability $\frac13$ independently, and let $B_j$ be the set of its members of size~$j$.
+\begin{proposition}\label{p:rank}
+The differences between the numbers of rows and the ranks satisfy
+\[
+ \sum_{j=0}^d\E\bigl(|B_j|-\rk M_j[B_j,B_{j+1}]\bigr)=o(V)\qquad(d\to\infty).
+\]
+\end{proposition}
+\begin{proof}
+\emph{Thresholds.} We first note a consequence of (\ref{e:threshold}) for product measures. Let an increasing event have symmetries that preserve the probabilities of the bits, such that each relevant bit has an orbit of size at least $M$. Suppose that its probability is at least $\eta>0$. If all probabilities of the bits are increased by $\eta$ and stay in a fixed closed subinterval of $(0,1)$, then the probability of the event becomes at least $1-\eta$, provided that $M$ is large in terms of~$\eta$. Indeed, along the segment the derivative is the sum of the influences. At some point the sum is at most $1/\eta$, and then each influence is at most $1/(\eta M)$. So by (\ref{e:threshold}) the variance is less than $\eta^2$ there. The event has probability at least $\eta$, and hence at least $1-\eta$, at this point and at the end.
+
+\emph{Random submatrices.} Let $M$ be a matrix with a group of symmetries that acts transitively on its rows. Choose rows with probability $p$ and columns with probability $p'$, all independently. We also allow that all columns are always present. Suppose that the expected rank of the submatrix with all rows and the random columns is at least $(p+\eta)$ times the number of rows. Suppose also that the stabilizer of each row has large orbits on all other rows and on the columns. Then at the densities $p-\eta$ and $p'+\eta$ the expected rank is at least $(p-2\eta)$ times the number of rows.
+
+To prove this, call a row \emph{pivotal} if its restriction to the chosen columns is not in the span of the other chosen rows. This event does not depend on the choice of the row itself. It is increasing in the omission of other rows and in the presence of columns. At the densities $(p,p')$ the expected rank is at most $p$ times the number of rows. If the omitted rows are restored, the rank grows by at most the number of pivotal rows. So the expected number of pivotal rows is at least $\eta$ times the number of rows, and by transitivity each row is pivotal with probability at least~$\eta$. After the change of the densities this probability is at least $1-\eta$. The chosen pivotal rows are independent. So the expected rank is at least the expected number of chosen rows minus the expected number of rows that are not pivotal.
+
+\emph{Application.} Let $\mu_j=\binom dj$, and fix $0<\eta\le\frac1{100}$. Leave out a bounded number of layers at both ends and the $j$ with $d\in\{2j,2j+1,2j+2\}$. The stabilizer of a site permutes its elements and the elements of its complement independently. Every other site in the layers $j$ and $j+1$ splits one of these two blocks, because the complement of the site is not in these layers. So its orbit is at least as large as the smaller block. This gives large orbits for $M_j$ and for its transpose.
+
+Suppose first that $|\mu_j-\mu_{j+1}|<\eta\mu_j$. The rows of $M_j$ that avoid a fixed element and the columns that contain it form an identity matrix of size $\frac{d-j}d\mu_j=\frac{j+1}d\mu_{j+1}$. So the full rank is at least $\frac12\min(\mu_j,\mu_{j+1})\ge(\frac13+\eta)\mu_{j+1}$. Apply the preceding paragraph to the transpose of $M_j$ with all its columns present and $p=\frac13$. For columns of $M_j$ at density $\frac13-\eta$ and all rows present the expected rank is at least $(\frac13-2\eta)\mu_{j+1}\ge(\frac13-3\eta)\mu_j$. Now apply it to $M_j$ with $p=\frac13-4\eta$ and $p'=\frac13-\eta$. At the densities $\frac13-5\eta$ for rows and $\frac13$ for columns the expected rank is at least $(\frac13-6\eta)\mu_j$. A row density of $\frac13$ can only increase it. So the term of index $j$ in the proposition is at most $6\eta\mu_j$.
+
+If $|\mu_j-\mu_{j+1}|\ge\eta\mu_j$, then the term is at most $\mu_j\le|\mu_j-\mu_{j+1}|/\eta$. By unimodality $\sum_j|\mu_j-\mu_{j+1}|\le2\max_j\mu_j$. Counting the omitted layers in full, the sum is at most $6\eta V+O_\eta(\max_j\mu_j)$. Let $d\to\infty$ and then $\eta\to0$.
+\end{proof}
+
+\section{A covering lemma}\label{s:cover}
+\begin{lemma}\label{l:cover}
+Let $\Xcal\subseteq\F^s$ be a nonempty affine subspace of codimension $c$, and suppose that every nonzero vector that is orthogonal to all differences of elements of $\Xcal$ has weight at least~$k$. Then $\Xcal$ has an element of weight at most $\frac45c+\frac s{5k}$.
+\end{lemma}
+\begin{proof}
+Let $H$ be a parity check matrix, that is, a matrix of rank $c$ with $c$ rows whose kernel is the space of differences. Let $t$ be the least weight of an element of $\Xcal$. The columns of $H$ in the support of an element of weight $t$ are independent, since a dependence would give an element of smaller weight. Extend them to a basis of the column space by further columns, and express all columns in this basis, with these $t$ columns first. Put $u=c-t$.
+
+For any set $P$ of columns the first $t$ coordinates of the sum of $P$ have weight at most $|P|+u$. Otherwise one could replace that many of the $t$ columns by $P$ and at most $u$ of the additional basis columns, and get an element of smaller weight. The same is true for every subset of~$P$. Take a uniformly random subset. Each of the first $t$ coordinates in which some column of $P$ is nonzero is $1$ in the sum with probability~$\frac12$. So $P$ hits at most $|P|+2u$ of the first $t$ coordinates.
+
+Start with $P=\varnothing$ and add columns as long as each new one hits at least two new coordinates among the first~$t$. At the end $2|P|\le|P|+2u$, so at most $4u$ coordinates are hit. Consider the rows of the other coordinates, of which there are at least $t-4u$. Every column has at most one $1$ in them. So these rows have disjoint supports. They are nonzero and lie in the row space of~$H$, so each has weight at least~$k$. Hence $t-4u\le s/k$, which is $5t\le4c+s/k$.
+\end{proof}
+
+\section{The lower bound}\label{s:lower}
+\subsection{Free variables on an upper set}
+We need free variables that change $y$ at many sites of a given grade without any effect at sites of greater grade. In the Boolean lattice one can use $D^2=0$. In general $D^2\ne0$, and we use the last power of $D$ that is not zero.
+
+Let $r=2^s$ be the least power of two with $T^r=0$. Since $T\ne0$, $s\ge1$. For $0\le e<s$ we have $T^{2^e}\ne0$. Let $(a_e,b_e)$ be the pair of letters with $(T^{2^e})_{a_eb_e}=1$ and the smallest difference of heights, and let $\delta_e$ be this difference. The pair is unique, because all differences are different. So $(a_0,b_0)=(a,b)$ and $\delta_0=1$. As $T^{2^{e+1}}=T^{2^e}T^{2^e}$, we have $\delta_{e+1}\ge2\delta_e$. Over $\F$
+\begin{equation}\label{e:frob}
+ D^{2^e}=(Z^{2^e})^{\otimes n}+I=(I+T^{2^e})^{\otimes n}+I .
+\end{equation}
+In particular $D^r=0$. By (\ref{e:frob}) a nonzero entry of $D^{2^e}$ raises the grade by at least $\delta_e$, and by exactly $\delta_e$ only if a single letter $a_e$ is changed to~$b_e$. Let $\mathcal L=\delta_0+\dots+\delta_{s-1}$. Since
+\begin{equation}\label{e:factor}
+ D^{r-1}=D^1D^2D^4\cdots D^{2^{s-1}},
+\end{equation}
+a nonzero entry of $D^{r-1}$ raises the grade by at least~$\mathcal L$.
+
+Let $G$ be an \emph{upper set}: with a site it contains all sites that arise by changing letters to later ones. For any $z\in\F^G$ put
+\[
+ x_G=D[G,G]^{r-1}z .
+\]
+Paths that start in $G$ stay in $G$, so $D[G,G]^i=D^i[G,G]$. For sites in $G$ only $x_G$ contributes to~$y$, so $y_G=D[G,G]^rz=0$, whatever $x$ is outside~$G$. The influence of $z$ on $y$ outside $G$ is given by the matrix
+\[
+ H=D[G^c,G]\,D^{r-1}[G,G].
+\]
+A variable $z_v$ with $v$ of grade $j+\mathcal L+1$ has influence only on $x$ at grades at most $j+1$ and on $y$ at grades at most~$j$.
+
+We also require that membership in $G$ depends only on the first $\floor{n/2}$ places. Call a site $u\notin G$ \emph{$k$-good} if
+\begin{itemize}
+\item among the first $\floor{n/2}$ places there are $k$ places with the letter $a$ such that changing any one of them to $b$ leads into $G$, and
+\item among the other places there are $s$ disjoint groups of $k$ places, with the letter $a_e$ at all places of the group with number $e$, $0\le e<s$.
+\end{itemize}
+
+\begin{lemma}\label{l:column}
+Let $u\notin G$ be a $k$-good site of grade $j$, and let $\Rcal\ni u$ be a set of at most $k$ sites of grade $j$ outside~$G$. Then there is a site $v\in G$ of grade $j+\mathcal L+1$ such that the column $v$ of $H$ has a $1$ in the row $u$ and a $0$ in all other rows of~$\Rcal$.
+\end{lemma}
+\begin{proof}
+Form $k$ disjoint sets of places, each with one of the $k$ places in the first half and one place from each group. For each of them let $v$ arise from $u$ by changing the letter $a$ at the first of these places to $b$, and the letter $a_e$ at the place from group $e$ to~$b_e$. Then $v\in G$, and its grade is $j+1+\mathcal L$.
+
+\emph{We have $H_{uv}=1$.} By (\ref{e:factor}) $H_{uv}$ is the number modulo $2$ of the sequences $u,g_0,g_1,\dots,g_s=v$ with $g_0\in G$ in which $u\to g_0$ is a nonzero entry of $D$ and $g_e\to g_{e+1}$ is a nonzero entry of $D^{2^e}$. The grade grows by $1+\mathcal L$ in all, so every step has the least possible growth and changes a single letter. The first step changes an $a$ to a $b$ and leads into~$G$. The step with number $e$ changes an $a_e$ to a~$b_e$. There are $s+1$ steps, and $u$ and $v$ differ in $s+1$ places. So each step changes one of these places to its final value. Since $\delta_0<\delta_1<\cdots$, the step with number $e\ge1$ is determined. The first step and the step with number $0$ both change an $a$ to a $b$, one in the first half of the places and one in the second. A change in the second half does not lead from $u$ into~$G$. So the first step is the change in the first half, and there is exactly one sequence. Its sites $g_0,\dots,g_s$ are in $G$, because $g_0$ is.
+
+\emph{The other rows.} Let $w\in\Rcal$ and $w\ne u$. If $H_{wv}=1$, then no letter of $w$ is later than the letter of $v$ at the same place. As $w$ and $u$ have the same grade and are different, there is a place at which the letter of $w$ is later than that of~$u$. So $v$ differs from $u$ at this place. The $k$ sets of places are disjoint, so this happens for at most one of the $k$ sites~$v$. There are at most $k-1$ rows $w$. So one of the $k$ columns has a $0$ in all of them.
+\end{proof}
+
+\begin{lemma}\label{l:upper}
+For every $k$ and $\eta>0$ and all large $n$ there is an upper set $G$ that depends only on the first $\floor{n/2}$ places, such that at most $\eta N$ sites are not $k$-good. Sites in $G$ are counted as not $k$-good.
+\end{lemma}
+\begin{proof}
+Let $p$ be the proportion of the letters that are not before $b$, so $0<p<1$. Call a place of a site \emph{marked} if its letter is one of these. Changing an $a$ to $b$ marks the place, and changing a letter to a later one never removes a mark. Let $m=\floor{n/2}$, $t=\floor{n^{1/4}}$ and $\theta=n^{-1/8}/\binom{\floor{pm}}t$. Choose a random collection of $t$-element subsets of the first $m$ places, each with probability $\theta$ independently. Let $G$ consist of the sites for which all places of one of the chosen sets are marked.
+
+For all but $o(N)$ sites the number $l$ of marks in the first $m$ places satisfies $|l-pm|\le n^{2/3}$, and every letter occurs at least $n/(4q)$ times in each half. Consider such a site~$u$. We have $\binom lt/\binom{\floor{pm}}t=1+o(1)$, since this is a product of $t$ quotients $1+O(n^{-1/3})$. So $u\in G$ has probability $O(n^{-1/8})$. Suppose that $u\notin G$. For a place with the letter $a$ the change to $b$ leads into $G$ if and only if one of the $\binom l{t-1}$ sets that consist of this place and $t-1$ marked places has been chosen. For different places these are different sets, and they do not matter for $u\notin G$. So these events are independent, each with probability
+\[
+ 1-(1-\theta)^{\binom l{t-1}}\ge c\,\theta\binom l{t-1}=c\,\theta\binom lt\frac t{l-t+1}\ge c'n^{-1/8}n^{-3/4}
+\]
+with constants $c,c'>0$. There are at least $n/(4q)$ such places. So the expected number of successes is at least of the order $n^{1/8}$, and with probability $1-o(1)$ there are at least~$k$. In the second half there are enough letters for the groups. So the expected number of sites that are not $k$-good is $o(N)$, and some choice of the collection is as good as the average.
+\end{proof}
+
+\subsection{Going down}
+Give each site a random label $\mathsf A$, $\mathsf B$, $\mathsf C$ as in Section~\ref{s:cubes}, with $y=Dx$. For given labels we construct a valid $x$ that violates few of them. Fix $k$ and $\eta$ and take $G$ from Lemma~\ref{l:upper}.
+
+Go down through the grades. When we come to grade $j$, all $y_i$ of greater grade are fixed. We first fix $y$ at grade $j$ in a way described below. Then we put at the sites $i\notin G$ of grade $j$
+\[
+ x_i=0\text{ for the label }\mathsf A,\qquad x_i=1+y_i\text{ for }\mathsf C,\qquad x_i=0\text{ for }\mathsf B\text{ if }y_i=1 .
+\]
+For the label $\mathsf B$ and $y_i=0$ we leave $x_i$ free for the moment. In all cases $x_iy_i=0$. A label is violated only for $\mathsf B$ and $y_i=1$. On $G$ we have $y=0$, and we ignore the labels there.
+
+It remains to fix $y$ at grade $j$. We can still choose the free $x_i$ of grade $j+1$ and the variables $z_v$ with $v\in G$ of grade $j+\mathcal L+1$. They do not change $y$ at greater grades. The $z_v$ change some $x_i$ with $i\in G$, but $y_i=0$ remains true there. After this choice $y$ is final at grade $j$, because all variables that are still free have no influence on it.
+
+Let $B_j$ be the set of all sites of grade $j$ with the label $\mathsf B$, let $e_j$ be the number of violated labels of grade $j$ outside~$G$, let $g_j$ be the number of sites of $G$ of grade $j$, and let $h_j$ be the number of sites outside $G$ of grade $j$ that are not $k$-good. Let $M_j$ be the part of $D$ with rows of grade $j$ and columns of grade $j+1$, and
+\[
+ b_j=|B_j|-\rk M_j[B_j,B_{j+1}].
+\]
+Let $R$ be the set of the $k$-good sites in~$B_j$. When the free variables take all values, the vector $y$ on $R$ runs through an affine space. Its codimension is at most $b_j+g_{j+1}+e_{j+1}$. Indeed the deletion of rows does not increase the difference between the number of rows and the rank, and compared with $B_{j+1}$ only the columns in $G$ and those with violated labels are missing. If a nonzero vector is orthogonal to all differences in this space, then the rows of $H$ in its support, restricted to the columns of grade $j+\mathcal L+1$, have sum zero. By Lemma~\ref{l:column} the weight of the vector is greater than~$k$. So by Lemma~\ref{l:cover} we can choose the variables such that
+\[
+ e_j\le\tfrac45(b_j+g_{j+1}+e_{j+1})+\frac{|B_j|}{5k}+h_j .
+\]
+Summation over all $j$ gives
+\begin{equation}\label{e:errors}
+ \sum_je_j\le4\sum_jb_j+4|G|+\frac Nk+5\sum_jh_j .
+\end{equation}
+
+\emph{The numbers $b_j$.} The matrix $M_j$ has entries only between sites that differ by one change of an $a$ to a~$b$. So it is a direct sum over the cubes of Section~\ref{s:cubes}, and in each cube it is the matrix between two consecutive layers of Section~\ref{s:rank}. Hence $\sum_jb_j$ is the sum over all cubes of the sums in Proposition~\ref{p:rank}. For the cubes with $d\ge n/q$ its expectation is $o(N)$ in total, and the other cubes contain only $o(N)$ sites. So $\E\sum_jb_j=o(N)$.
+
+\emph{Conclusion.} By (\ref{e:errors}) and Lemma~\ref{l:upper} the expected number of violated labels, including those in $G$, is at most $(1/k+5\eta)N+o(N)$. Since $k$ and $\eta$ are arbitrary, the number $\mu$ in Lemma~\ref{l:labels}(b) has $\E\mu=o(N)$. So the number of valid $x$ is at least $\bigl(\frac3{2+\lambda}\bigr)^N\lambda^{o(N)}$ for every fixed $\lambda\in(0,1)$. Let $n\to\infty$ and then $\lambda\to0$. This proves the lower bound in Theorem~\ref{t:main}.\qed
+
+\section{Exactly odd subsets}
+\begin{proof}[Proof of Theorem~\ref{t:exact}]
+The number is $2^{\dim\ker D}$. Let $h=\rk T^{r/2}>0$. We show
+\begin{equation}\label{e:kernel}
+ 0\le\dim\ker D-\frac Nr\le(q-2h)^n .
+\end{equation}
+Since $(T^{r/2})^2=0$, we have $2h\le q$. As $h\ge1$, the right side is $o(N)$, and it is zero if $q=2h$.
+
+By (\ref{e:frob}) $D^r=0$. Let $l_1,l_2,\dots$ be the sizes of the Jordan blocks of~$D$. There are $\dim\ker D$ of them, their sum is $N$, and $l_i\le r$. This gives the first inequality. The rank of $D^{r/2}$ is $\sum_i\max(l_i-\frac r2,0)$, so
+\[
+ N-2\rk D^{r/2}=\sum_i\min(l_i,r-l_i)\ge\sum_i\Bigl(1-\frac{l_i}r\Bigr)=\dim\ker D-\frac Nr .
+\]
+It remains to show that the left side is $(q-2h)^n$. By (\ref{e:frob}) $D^{r/2}=Y^{\otimes n}+I$ with $Y=I+T^{r/2}$. There is a basis of $\F^q$ in which $Y$ exchanges $h$ pairs of basis vectors and fixes the other $q-2h$. For this take vectors $v$ whose images under $T^{r/2}$ form a basis of its image, the pairs $v,Yv$, and complete by vectors from the kernel. In the corresponding basis of the tensor power, $Y^{\otimes n}$ is a permutation of order two with exactly $(q-2h)^n$ fixed vectors. The rank of such a permutation plus $I$ is the number of its transpositions, which is $\frac12(N-(q-2h)^n)$.
+\end{proof}
+
+\section{Small cases and open questions}
+The question \cite{MO} contains the following values. The last row is rounded.
+\begin{center}\small\setlength{\tabcolsep}{5.5pt}\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+$n$&0&1&2&3&4&5&6\\\midrule
+$F_n$&2&3&7&43&1\,687&2\,204\,623&2\,809\,835\,768\,527\\
+$2^{-n}\log_2F_n$&1.0000&0.7925&0.7018&0.6783&0.6700&0.6585&0.6462\\\bottomrule
+\end{tabular}\end{center}
+\begin{question}
+What is the next term in $\log F_n=2^n\log\frac32+o(2^n)$? Even its sign is not known.
+\end{question}
+All estimates in the proof can be made explicit, with a quantitative form of (\ref{e:threshold}). We have not done this.
+
+\section{Verification and provenance}\label{s:verification}
+\paragraph{Lean.} Corollary~\ref{c:boolean} is proved in Lean~4.37.1 with Mathlib, as \lean{OMA.solution} in the public repository \href{https://github.com/Sinity/odd-upper-counts}{Sinity/odd-upper-counts}. The file \lean{Challenge.lean} contains the statement alone. There \lean{OMA.S_mo_420184.F} is the finite set of all odd families for a given~$n$, defined by a condition on members only, and the theorem is the limit above without hypotheses. The proof uses the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} only. The comparison of \lean{Challenge.lean} with \lean{Solution.lean} by Comparator passed, also with two external kernels. The formal proof follows the first edition of this paper. It contains the inequality (\ref{e:threshold}) as \lean{Parity.MonotoneLaw.kkl} and \lean{kkl_skip}, Proposition~\ref{p:rank} as \lean{Parity.Incidence.rank_estimate}, and Lemma~\ref{l:cover} as \lean{Parity.covering}. For the lower bound it uses a different upper set, made of disjoint blocks (\lean{Parity.Blocks.exists_guard}). That construction needs $D^2=0$, and Lemma~\ref{l:upper} replaces it here.
+\begin{center}\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{88mm}@{}}\toprule
+{\sffamily\bfseries Statement}&{\sffamily\bfseries Proof}\\\midrule
+Corollary \ref{c:boolean}&complete in Lean, \lean{OMA.solution}, and written\\
+Theorem \ref{t:main} for general $Q$&written, not in Lean\\
+Theorem \ref{t:exact}&written, not in Lean. The case of set families is in \cite{PWZ}\\\bottomrule
+\end{tabular}\end{center}
+
+\paragraph{Programs.} \lean{small.py} recomputes $F_n$ for $n\le5$, counts odd subsets of small powers of other posets, and checks (\ref{e:kernel}), Lemma~\ref{l:labels}(a) and, for $k=2$, Lemma~\ref{l:column} on small cases. No proof depends on it.
+
+\paragraph{Editions.} This text replaces \emph{Counting set families with odd upper counts} \cite{S1}, 20 December 2026, and \emph{Odd upper counts in powers of a poset} \cite{S2}, 28 December 2026. The Lean proof belongs to the first of them. A catalogue of open problems had stated the first question through its four smallest values, with the definition of the families by \lean{zarnab222-dev}, which the Lean statement retains.
+
+\provenance{Sinity directed the work. OpenAI Codex agents found the arguments and developed the formal proof. Claude reviewed an earlier argument for set families, and wrote and checked the text on powers. There has been no human mathematical review. Searches for earlier results on 20, 26 and 28 December 2026 were not exhaustive, and there is no claim of priority. Text licensed CC BY 4.0, code Apache 2.0.}
+
+\appendix
+\section{The threshold inequality}\label{a:threshold}
+We prove (\ref{e:threshold}) first for independent fair bits, then for dyadic grids, and finally for laws with (\ref{e:lattice}).
+
+\paragraph{Fair bits.} On a cube with the uniform law let $J_i$ be the probability that a flip of the bit $i$ changes the Boolean function~$f$. Write $\partial_ig$ for half the difference across the flip, and $\mathcal E(g)=\sum_i\|\partial_ig\|_2^2$. Let $\mathcal T$ multiply each Walsh character of degree $\nu$ by $2^{-\nu}$. For integers $m\ge1$
+\[
+ m\|g\|_2^2\le\mathcal E(g)+2^m\langle g,\mathcal Tg\rangle,\qquad \|\mathcal Tg\|_4\le\|g\|_2 .
+\]
+The first inequality follows by orthogonality from $m\le\nu+2^{m-\nu}$. For the second write $g=g_0+x_ig_1$ with a uniform sign $x_i$ and use induction on the dimension. Averaging $(\mathcal Tg_0+\frac12x_i\mathcal Tg_1)^4$ over $x_i$ gives the coefficients $1,\frac32,\frac1{16}$. By the Cauchy--Schwarz inequality and induction the expectation is at most $(\|g_0\|_2^2+\|g_1\|_2^2)^2$.
+
+If $|g|\le1$ and $2^{4m}\E|g|\le1$, then $2^m\langle g,\mathcal Tg\rangle\le2\E|g|$. Indeed $2^mg\,\mathcal Tg\le|g|+2^{4m}(\mathcal Tg)^4$ pointwise, and $\|g\|_2^2\le\E|g|$. Average $f$ over one bit after the other and let $g_i$ be the part that is odd in the bit $i$ at its step. These parts have disjoint Walsh supports and the sum $f-\E f$, and $\E|g_i|\le J_i/2$. If $J_i\le2^{-4m}$ for all $i$, summation gives
+\[
+ m\Var f\le\mathcal E(f)+\sum_iJ_i=\frac54\sum_iJ_i .
+\]
+For an increasing event $J_i=\beta_i$. For large $m$ this is~(\ref{e:threshold}).
+
+\paragraph{Dyadic grids.} For an increasing event on a product of uniform grids of size $2^\nu$ let the \emph{swing} of a coordinate be the probability that its two end values give different outcomes, with all other coordinates fixed. Encode each coordinate by $\nu$ fair bits in binary order. The influence of each bit is at most the swing of its coordinate, and the sum of these influences over the bits of a coordinate is at most twice the swing. Indeed, on each line on which the event is not constant it is a threshold. The $j$-th bit matters only if the first $j-1$ bits give the one dyadic interval that contains the threshold, and this has probability $2^{1-j}$. Apply the result for fair bits with $\epsilon/2$.
+
+\paragraph{Laws with (\ref{e:lattice}).} Generate the bits one after the other from independent uniform variables on $[0,1]$. A bit is one if its uniform variable exceeds one minus the conditional probability of a one given the earlier bits. By the four functions theorem the conditional expectation of an increasing function given some of the bits is an increasing function of them. So the simulation is increasing. The probability of its event and the swings at the end values are limits of dyadic versions, since the finitely many thresholds lie in $(0,1)$.
+
+If the uniform variable $i$ is set to its upper end, then $X_i=1$ and the law of the earlier bits is unchanged. The probability of the event given the earlier bits and $X_i=1$ increases with the earlier bits. Conditioning them on $X_i=1$ can only raise its average, by the FKG inequality. At the lower end the comparison is reversed. So the swing in the limit is at most $\beta_i$. Apply the result for grids with half its bound for the maximum, and pass to the limit. If the event ignores $i$, use the law of the other bits. The four functions theorem shows that it satisfies (\ref{e:lattice}), and the other influences do not change.\qed
+
+\begin{thebibliography}{9}
+\bibitem{AD} R.~Ahlswede and D.~E. Daykin, \href{https://doi.org/10.1007/BF00536201}{\emph{An inequality for the weights of two families of sets, their unions and intersections}}, Z. Wahrsch. Verw. Gebiete \textbf{43} (1978), 183--185.
+\bibitem{FKG} C.~M. Fortuin, P.~W. Kasteleyn and J.~Ginibre, \href{https://doi.org/10.1007/BF01651330}{\emph{Correlation inequalities on some partially ordered sets}}, Comm. Math. Phys. \textbf{22} (1971), 89--103.
+\bibitem{GG} B.~Graham and G.~Grimmett, \href{https://doi.org/10.1214/10-AAP693}{\emph{Sharp thresholds for the random-cluster and Ising models}}, Ann. Appl. Probab. \textbf{21} (2011), 240--265, \href{https://arxiv.org/abs/0903.1501}{arXiv:0903.1501}.
+\bibitem{PWZ} J.~Pieprzyk, H.~Wang and X.-M. Zhang, \href{https://doi.org/10.1080/00207160.2010.509428}{\emph{M\"obius transforms, coincident Boolean functions and non-coincidence property of Boolean functions}}, Int. J. Comput. Math. \textbf{88} (2011), 1398--1416, Theorem~18 in the authors' manuscript.
+\bibitem{S1} Sinity, \href{https://hexagonmath.org/2612.05298}{\emph{Counting set families with odd upper counts}}, Hexagon 2612.05298 (2026).
+\bibitem{S2} Sinity, \href{https://github.com/Sinity/odd-upper-counts/tree/9fd70452/powers}{\emph{Odd upper counts in powers of a poset}}, preprint, 28 December 2026.
+\bibitem{MO} M.~Tikhomirov, \href{https://mathoverflow.net/questions/420184}{\emph{Families of sets with parity conditions}}, MathOverflow 420184 (2022), with an update that asks for the asymptotic constant.
+\end{thebibliography}
+\end{document}

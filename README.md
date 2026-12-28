@@ -4,6 +4,8 @@
 
 [Hexagon preprint](https://hexagonmath.org/2612.05298) · [Palomar registration](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-21-000034&version=1) · [Diderot](https://projectdiderot.com/papers/8061d675-23d6-4e65-86e7-f39c41a8aac2)
 
+> There is a newer paper: [*Counting subsets with odd upper counts*](odd-upper-sets/) ([PDF](odd-upper-sets/odd-upper-sets.pdf)). It contains the theorem below as Corollary 1.2 and extends it to powers of posets. This page, the paper and the Lean proof stay as they were.
+
 Choose a family of subsets of an $n$-element set. For every member, count
 how many members contain it, **including itself**. How many families give
 an odd answer every time?
@@ -28,12 +30,12 @@ leading term of the logarithm. Smaller terms in that logarithm, an exact
 enumeration algorithm and the motivating descent-set question remain outside
 its scope.
 
-## Two more papers
+## More papers
 
-- [**Odd upper counts in powers of a poset**](powers/) ([PDF](powers/odd-upper-counts-in-powers.pdf)): the constant 3/2 is the same for the powers of every fixed poset with two comparable elements. Written proof, not formalized.
+- [**Counting subsets with odd upper counts**](odd-upper-sets/) ([PDF](odd-upper-sets/odd-upper-sets.pdf)): the constant 3/2 is the same for the powers of every fixed poset with two comparable elements. If an odd count also forces membership, the constant depends on the poset and is determined. Written proof, not formalized beyond the case below. This paper replaces the one described on this page and [the earlier paper on powers](powers/).
 - [**How many descent sets are odd**](descents/) ([PDF](descents/odd-descent-sets.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 as the number of ones in the binary expansion of *n* grows. The limit has a written proof. A [Lean supplement](descents/lean/) proves the exact recurrence and the finite reduction by binary weight.
 
-The rest of this page is about the first paper.
+The next sections are about the paper on families of sets.
 
 ## Why three halves?
 
