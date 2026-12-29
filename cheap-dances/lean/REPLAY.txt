@@ -1,0 +1,8 @@
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+'Dance.fewest_exchanges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Dance.least_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Dance.any_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Dance.question' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Dance.thirty_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DanceAudit.strict_optimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DanceAudit.unrestricted' depends on axioms: [propext, Classical.choice, Quot.sound]

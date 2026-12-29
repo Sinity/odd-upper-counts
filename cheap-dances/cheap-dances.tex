@@ -1,0 +1,244 @@
+% Copyright 2026 Sinity. CC BY 4.0
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\documentclass[11pt,a4paper]{article}
+\usepackage[hmargin=27mm,vmargin=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,booktabs}
+\definecolor{ink}{HTML}{135675}
+\usepackage[colorlinks,allcolors=ink,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Cheap dances in which everyone meets},pdfauthor={Sinity}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\tL}{\mathsf L}
+\newcommand{\tR}{\mathsf R}
+\title{Cheap dances in which everyone meets}
+\author{Sinity}
+\date{Research note \quad 29 December 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+A row of $n$ dancers is rearranged step by step, and a step costs the sum of the distances moved. How cheaply can every two dancers stand next to each other at some time? Fumiyo Eda asked about a radius restriction on MathOverflow and suspected that when all pairs must meet, eight dancers need at least $42$. We prove that the least cost is exactly $(n-1)(n-2)$ if dancers only change places with their neighbours, and more generally if no step reverses the order of three dancers. For $n=8$ this is $42$. Allowing arbitrary permutations and any number of steps, eight dancers need exactly $34$, and in general the least cost is at least $\frac23(n-1)(n-2)$. If only dancers at starting distance at most $2$ have to meet, we determine the least cost exactly, and for every larger radius up to a constant factor.
+\end{abstract}
+
+\section{Results}
+A \emph{row} is an order of $n$ dancers on the places $1,\dots,n$. A \emph{dance} is a nonempty finite sequence of rows. We allow any number of steps, possibly using different permutations, with no prescribed final order. A step from one row to the next costs the sum of the absolute changes in the dancers' positions between these rows. Two dancers \emph{meet} if they stand on neighbouring places in some row, first and last row included. Eda~\cite{mo} describes a dance of three steps for eight dancers in which all pairs meet, with cost $42$, and expects this to be least possible.
+
+A step \emph{reverses three dancers} if some $x,y,z$ stand in this order from left to right before the step and in the order $z,y,x$ after it. An exchange of two neighbours does not do this. Nor do several disjoint exchanges of neighbours at once, nor the steps of Eda's dance.
+
+\begin{theorem}\label{main}
+Let $n\ge2$. If every two of $n$ dancers meet and no step reverses three dancers, then the cost is at least $(n-1)(n-2)$. This cost is attained by a dance in which each step exchanges two neighbours. In other words, exactly $(n-1)(n-2)/2$ exchanges of neighbours are needed until every two dancers have met.
+\end{theorem}
+
+So $42$ is least possible for $n=8$ among such dances. It is not least possible among all dances.
+
+\begin{theorem}\label{any}
+Let $C(n)$ be the least cost of a dance in which every two of $n$ dancers meet. For $n\ge2$ we have
+\[
+ \tfrac23(n-1)(n-2)\le C(n)\le(n-1)(n-2),
+\]
+and $C(n)=2,6,10,16,24,34,46$ for $n=3,\dots,9$.
+\end{theorem}
+
+The values for $n\le9$ come from an exhaustive search by computer (Section~\ref{anysec}). A dance of cost $34$ for eight dancers is
+\begin{gather*}
+ 01234567,\quad 01234657,\quad 01243657,\quad 06241357,\quad 06241537,\\
+ 60241753,\quad 61240753,\quad 61427053,\quad 61472503.
+\end{gather*}
+
+Eda then asks for cheap dances if only dancers at starting distance at most $r$ have to meet. Take $r$ to be a positive integer and let $C(n,r)$ be the least cost, with arbitrary steps. For $r\ge n-1$ this is $C(n)$, and $C(n,1)=0$.
+
+\begin{theorem}\label{radius}
+\begin{enumerate}
+\item[\textup{(a)}] For $n\ge3$ and $p=\lfloor(n-1)/2\rfloor$ we have $C(n,2)=2\bigl(p+\lfloor p/2\rfloor\bigr)$.
+\item[\textup{(b)}] For $2\le r\le n-1$ let $B=\sum_{d=2}^{r}(n-d)$ be the number of pairs that have to meet and are not neighbours at the start. Then $B\le C(n,r)\le3B+4n$.
+\end{enumerate}
+In both parts there is a dance within the upper bound that only exchanges neighbours.
+\end{theorem}
+
+\paragraph{Earlier work.} Exchanges of neighbours on a line are the SWAP gates of a quantum computer whose qubits form a line, and dancers meet when a gate can act on both qubits. Weggemans et al.\ \cite[Proposition~E.1]{weg} give a schedule with $(n-1)(n-2)/2$ exchanges in $n-2$ layers. Their lower bound counts new neighbours and is half as large~\cite[Proposition~E.2]{weg}, as is the bound of Stargalla and Wagner~\cite[Lemma~3.7]{sw} for the line. The number $n-2$ of layers is known to be least possible \cite{hag,wei}. Theorem~\ref{main} shows that the number of exchanges is least possible as well. The least number of rounds of disjoint exchanges on a general graph is the acquaintance time~\cite{bst}. The meetings and the cost of Eda's dance are checked in Lean on Left to Solve~\cite{lts}, without a statement on the least cost. We found no earlier proof of the exact number of exchanges, and no earlier treatment of steps that are not exchanges of neighbours.
+
+\section{Exchanges of neighbours}
+\begin{lemma}\label{split}
+Consider a step of cost $D$.
+\begin{enumerate}
+\item[\textup{(a)}] It can be replaced by successive exchanges of two dancers, whose distances add up to $D/2$.
+\item[\textup{(b)}] If it does not reverse three dancers, then it can be replaced by $D/2$ exchanges of neighbours.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Both facts are due to Petersen and Tenner~\cite[Theorems~1.1 and~1.4]{pt}. We give short proofs.
+
+(a) If the step moves anybody, let $x$ be the rightmost dancer who has to move to the right, say from place $i$ to place $t$. Nobody on the places $i+1,\dots,t$ has to move to the right. One of these places is the target of $x$, so somebody there, say $y$ on place $j$, has a target outside, hence at most $i$. Exchange $x$ and $y$. Both move towards their targets and not beyond, and the remaining cost drops by $2(j-i)$. Repeat this.
+
+(b) A dancer $x$ moves to the right by the number of dancers who change from its right side to its left side, minus the number of those who change in the other direction. If both numbers are positive, then $x$ and two others are reversed. So the distance moved by $x$ is the number of dancers with whom $x$ changes order, and $D/2$ is the number of pairs that change order. Exchanging neighbours who still have to change order, we perform the step with one exchange for each such pair.
+\end{proof}
+
+The rows inserted by Lemma~\ref{split} can only create additional meetings. For Theorem~\ref{main} we may therefore assume that every step exchanges two neighbours. Its cost is $2$. We call such a dance a \emph{schedule}, and \emph{complete} if every two dancers meet.
+
+\paragraph{A schedule with $(n-1)(n-2)/2$ exchanges.} The first dancer stays on place $1$. The dancers $3,4,\dots,n$ walk one after the other to place $2$. On this way dancer $i$ passes the dancers $2,\dots,i-1$ with $i-2$ exchanges and meets them, and arrives next to the first dancer. In total there are $1+2+\dots+(n-2)$ exchanges.
+
+\paragraph{The lower bound.} Suppose that it is false, and let $n$ be the least number of dancers for which it fails. For $n\le2$ there is nothing to prove, so $n\ge3$. We call a complete schedule of $n$ dancers \emph{short} if it has fewer than $(n-1)(n-2)/2$ exchanges.
+
+\smallskip
+(1) \emph{Every short schedule has exactly $n(n-3)/2$ exchanges, and every dancer takes part in exactly $n-3$ of them.} Let the schedule have $S$ exchanges, $s_z$ of them with dancer $z$. If we delete $z$ from all rows, then neighbours remain neighbours, the exchanges with $z$ disappear and the others are still exchanges of neighbours. This is a complete schedule of $n-1$ dancers, so
+\[
+ S-s_z\ge\frac{(n-2)(n-3)}2 .
+\]
+We add this over all $z$ and use $\sum s_z=2S$. This gives $(n-2)S\ge n(n-2)(n-3)/2$, so $S\ge n(n-3)/2=(n-1)(n-2)/2-1$. Since the schedule is short, equality holds here and for every $z$, and $s_z=n-3$.
+
+\smallskip
+(2) \emph{Types.} Fix a short schedule. Two dancers who never change places keep their order. Suppose that $a$ stands on the left of $x$ and $x$ on the left of $b$ all the time. Then $a$ and $b$ never meet, a contradiction. So the dancers with whom $x$ never changes places are all on the right of $x$ or all on the left of $x$. In the first case we give $x$ the type $\tL$, in the second case the type $\tR$. If there are no such dancers we choose one of the two types. Hence, if $s$ stands on the left of $t$ at some time and $s$, $t$ never change places, then $s$ has type $\tL$ and $t$ has type $\tR$.
+
+\smallskip
+(3) \emph{Let the first exchange of a short schedule be $b\,c\to c\,b$. Then $b$ has type $\tR$, $c$ has type $\tL$, and $b$ has a left neighbour $a$ in the first row. This $a$ has type $\tL$ and does not meet $b$ after the first exchange.} Let the first row be $\dots a\,b\,c\,d\dots$, where $a$ or $d$ may be missing. The first exchange separates $a$ from $b$ and $c$ from $d$ and no other neighbours. Suppose that $a$ is missing or meets $b$ again. Remove the first row, and also $d$ if it exists. If $d$ is missing, we have a complete schedule of $n$ dancers with one exchange less, which contradicts (1). If $d$ exists, we have a complete schedule of $n-1$ dancers. By (1) its number of exchanges is
+\[
+ \frac{n(n-3)}2-1-(n-3)=\frac{(n-2)(n-3)}2-1,
+\]
+which contradicts the choice of $n$. So $a$ exists and does not meet $b$ after the first exchange. In particular $a$ and $b$ never change places, and by (2) $a$ has type $\tL$ and $b$ has type $\tR$. By reflection $c$ has type $\tL$.
+
+\smallskip
+(4) \emph{Good exchanges.} We call an exchange $b\,c\to c\,b$ good if $b$ has type $\tR$ and $c$ has type $\tL$. It turns $p\,b\,c\,q$ into $p\,c\,b\,q$, and the only possible new neighbours are $p,c$ and $b,q$ (when present). By (2) each such pair changes places at some time, since $c$ is of type $\tL$ and stands on the right of $p$, and $b$ is of type $\tR$ and stands on the left of $q$. So two dancers who never change places and are neighbours after some good exchanges were neighbours before them.
+
+\smallskip
+(5) \emph{The first exchange that is not good.} Since $n\ge3$, two dancers have the same type. By (2) they change places at some time, and this exchange is not good. Let $m$ be the first exchange that is not good, $P$ the first row of the schedule and $E$ the row after $m$. Before $m$, dancers of type $\tL$ move only to the left and dancers of type $\tR$ only to the right.
+
+\smallskip
+(6) \emph{Up to $E$ no pair changes places twice.} Otherwise the second of these exchanges is $m=(x\,y\to y\,x)$, after a good exchange $y\,x\to x\,y$, with $x$ of type $\tL$ and $y$ of type $\tR$. In between $x$ can only move to the left and $y$ only to the right, and they are neighbours when $m$ takes place, so neither of them moves. Now omit both exchanges. In the rows between them $p\,x\,y\,q$ becomes $p\,y\,x\,q$, and all other exchanges remain possible. At most the meetings of $x$ with dancers $p$ on its left and of $y$ with dancers $q$ on its right are lost in these rows. By (2) such pairs change places at some time, and they still do. So we have a complete schedule with two exchanges less, which contradicts (1).
+
+\smallskip
+(7) \emph{Other ways from $P$ to $E$.} By (6) the pairs that change places up to $E$ are exactly the pairs whose order in $P$ and $E$ differs, and each does so once. As long as a row differs from $E$, some neighbours in it stand in the other order in $E$. Exchanging them lowers the number of pairs in different order by one. So we can get from $P$ to $E$ by exchanging the same pairs, once each, and at every moment we may choose any neighbours whose order differs in $E$. If we continue after $E$ as before, we obtain another schedule with the same number of exchanges. The same pairs change places. If two dancers never change places and meet before $E$, then they are neighbours in $P$ by (4). Therefore the new schedule is complete, hence short, and the types in (2) remain valid. We apply (3) to it:
+
+\begin{quote}
+($*$) Let $a\,z$ be neighbours in $P$, in this order, and let $z$ stand on the left of $a$ in $E$. Then $a$ has type $\tR$, $z$ has type $\tL$, and $a$ has a left neighbour $l$ in $P$, of type $\tL$. Exchange $a$ and $z$ first, reach $E$ by removing one disagreement with $E$ per exchange, then keep the original suffix. In any such schedule $l$ and $a$ never meet after the first exchange.
+\end{quote}
+
+(8) \emph{The contradiction.} Let $m$ be the exchange $x\,z\to z\,x$. By (6), $x$ stands on the left of $z$ in $P$. Since $m$ is not good, $x$ has type $\tL$ or $z$ has type $\tR$. By reflection we may assume that $x$ has type $\tL$. Let $a$ be the left neighbour of $z$ in $P$.
+
+If $a=x$, then ($*$) says that $x$ has type $\tR$, a contradiction. So $x$ stands on the left of $a$ in $P$. Suppose that $a$ stands on the left of $z$ in $E$. Then it also stands on the left of $x$, since $z\,x$ are neighbours in $E$. So $x\,a$ change places before $m$ in a good exchange, and $x$ has type $\tR$, a contradiction. Hence $a$ stands on the right of $z$ in $E$, and ($*$) applies to $a\,z$. We get that $a$ has type $\tR$, that $z$ has type $\tL$, and the left neighbour $l$ of type $\tL$.
+
+If $l=x$, then $P$ contains $x\,a\,z$. We exchange $a$ and $z$ first and $x$ and $z$ next, which is allowed because $x$ and $z$ are neighbours then and stand in the other order in $E$. We get $x\,a\,z\to x\,z\,a\to z\,x\,a$. So $l=x$ meets $a$ again, which contradicts ($*$).
+
+If $l\ne x$, then $P$ contains $x,l,z$ in this order, all of type $\tL$. Two dancers of type $\tL$ do not change places before $m$, and $m$ exchanges $x$ and $z$. So in $E$ still $x$ stands on the left of $l$ and $l$ on the left of $z$. But $z$ stands on the left of $x$ in $E$, a contradiction. This proves Theorem~\ref{main}.\qed
+
+\section{Arbitrary steps}\label{anysec}
+\begin{proof}[Proof of the bounds in Theorem~\ref{any}]
+The upper bound is Theorem~\ref{main}. For the lower bound put $N=(n-1)(n-2)/2$. By Lemma~\ref{split}(a) we may assume that every step exchanges two dancers. Let $k_d$ be the number of exchanges at distance $d$. The cost is $2\sum d\,k_d$.
+
+An exchange at distance $d$ creates at most $c_d$ new pairs of neighbours, where $c_1=c_2=2$ and $c_d=4$ for $d\ge3$. Only edges incident to the two dancers can be new. At distance $1$ they remain neighbours, and at distance $2$ the middle dancer keeps both neighbours. Since $N$ pairs are not neighbours at the start, $\sum c_dk_d\ge N$. On the other hand an exchange at distance $d$ can be replaced by $2d-1$ exchanges of neighbours by walking one dancer $d$ places across and the other $d-1$ places back. The additional rows do no harm, so $\sum(2d-1)k_d\ge N$ by Theorem~\ref{main}. We have $c_d+2d-1\le3d$ for all $d\ge1$. Adding both inequalities gives $3\sum d\,k_d\ge2N$.
+\end{proof}
+
+To test a positive integer budget $K$ in half-cost units, use Lemma~\ref{split}(a) and put $H=\lfloor K/2\rfloor$. Any successful dance of weight at most $K$ can be extended to weight $K$ by exchanges of neighbours. Cut at the first exchange taking the sum above $H$. If its distance is $d$, the parts strictly before and after it have weights $u\le H$ and $v\le K-H-1$.
+
+Read the first part backwards. Number the dancers by their places just before the cut. For each weight up to $H$ we list all walks from the identity row, keeping only the final row and the set of pairs met. From the single row at weight zero we build each higher list by appending one exchange. We try all cut exchanges up to reflection of the line. For the second part we relabel its meeting sets by the cut transposition. We test whether two sets together cover all pairs with $u+d+v\le K$, by marking every subset of each relabelled set and looking up the complement of the first set. Pairs already adjacent in either cut row can be ignored. Conversely, joining any such walks across the cut and renaming by the starting row gives a successful dance. All costs are even.
+
+The search finds no dance of cost at most $n^2-5n+8$ for $n=5,\dots,9$, and dances of cost $n^2-5n+10$ exist. This is not the general formula, since there is a dance of cost $92<94$ for twelve dancers. The best dances that we know are in the following table.
+\begin{center}\small
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+$n$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 & 13\\
+\midrule
+cost, arbitrary steps & 2 & 6 & 10 & 16 & 24 & 34 & 46 & $\le60$ & $\le76$ & $\le92$ & $\le114$\\
+cost, exchanges of neighbours & 2 & 6 & 12 & 20 & 30 & 42 & 56 & 72 & 90 & 110 & 132\\
+\bottomrule
+\end{tabular}
+\end{center}
+We do not know whether $C(n)/n^2$ stays below a constant smaller than $1$.
+
+\section{Meetings within a radius}
+\begin{proof}[Proof of Theorem~\ref{radius}(a)]
+Number the dancers by their starting places. The dancers from $2$ to $2p+1$ form the $p$ blocks $\{2,3\},\{4,5\},\dots,\{2p,2p+1\}$. First exchange the two members of every second block $\{4,5\},\{8,9\},\dots$, then exchange them back. After that exchange the members of the remaining blocks. These are $p+\lfloor p/2\rfloor$ exchanges of neighbours. With the neighbouring blocks in their starting order, exchanging block $j$ brings $2j+1$ next to $2j-1$, and $2j$ next to $2j+2$ if $2j+2\le n$. Each block is exchanged at a time when the blocks next to it are in the starting order, so all pairs at distance $2$ meet.
+
+For the lower bound assume by Lemma~\ref{split}(a) that every step exchanges two dancers. The \emph{cut} $i$ lies between the places $i$ and $i+1$, for $1\le i\le n-1$. Let $c_i$ be the number of exchanges between dancers on different sides of the cut $i$. The cost is $2S$ with $S=\sum c_i$. We call the cut $i$ \emph{closed} if $c_i=0$ and \emph{open} otherwise.
+
+Two consecutive cuts $i$, $i+1$ are not both closed, since otherwise dancer $i+1$ never moves and always separates $i$ from $i+2$. Now let the cut $i$ be closed with $2\le i\le n-2$. We claim that $c_{i-1}\ge2$ or $c_{i+1}\ge2$. The dancer on place $i$ changes only with exchanges across the cut $i-1$, and the dancer on place $i+1$ only with exchanges across the cut $i+1$. If both numbers were at most $1$, each of the two places would change its dancer at most once. But $i-1$ and $i+1$ can only meet if place $i$ changes its dancer while $i+1$ is still on place $i+1$, and $i$ and $i+2$ can only meet if place $i+1$ changes its dancer while $i$ is still on place $i$. This is impossible.
+
+Let $z$ be the number of closed cuts, and let $e=\sum(c_i-1)$ over the open cuts, so $S=n-1-z+e$. At least $z-2$ closed cuts are not at the ends, each of them has a neighbouring open cut with $c\ge2$, and an open cut has at most two neighbouring closed cuts. So $e\ge(z-2)/2$ and
+\begin{equation}\label{count}
+ S\ge n-1-z+\max\Bigl(0,\Bigl\lceil\frac{z-2}2\Bigr\rceil\Bigr).
+\end{equation}
+The right side does not increase with $z$, and $z\le\lceil(n-1)/2\rceil$. If $n=2p+2$, then $z\le p+1$ and \eqref{count} gives $S\ge p+\lfloor p/2\rfloor$. If $n=2p+1$, then $z\le p$, and \eqref{count} gives $S\ge p+\lfloor p/2\rfloor$ except when $p$ is even and $z=p$. In this case it gives $S\ge p+p/2-1$.
+
+Suppose that equality holds here. Then $e=p/2-1$. All the estimates above are sharp. So both end cuts are closed, and every open cut with $c\ge2$ has two closed neighbours. The $p$ closed cuts include the first and the last of $2p$ cuts and are not consecutive. So one gap between successive closed cuts is $3$ and the others are $2$. Let $i$ and $i+3$ be the closed cuts with the large gap. The open cuts $i+1$ and $i+2$ do not have two closed neighbours, so $c_{i+1}=c_{i+2}=1$. The dancers $i+1,i+2,i+3$ cannot leave their three places. Dancer $i+2$ has to meet $i$ on the left and $i+4$ on the right, so it must visit both place $i+1$ and place $i+3$. It starts between them, and therefore it crosses one of the cuts $i+1$, $i+2$ twice, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{radius}(b)]
+By Lemma~\ref{split}(a) we may again use exchanges. An exchange at distance $d$ costs $2d$ and creates at most $2d$ new pairs of neighbours, as we have seen above. This gives $C(n,r)\ge B$.
+
+For the upper bound divide the starting row into blocks of $r$ dancers, the last one possibly shorter. Let $A_1,\dots,A_r$ be a block and $B_1,\dots,B_h$ the next one. For $j=1,\dots,h$ let $B_j$ walk to the left past $A_r,A_{r-1},\dots,A_j$. This is possible, since after $j-1$ of these walks the two blocks read $B_1A_1\dots B_{j-1}A_{j-1}A_j\dots A_rB_j\dots B_h$. The pairs $A_i,B_j$ with $i\ge j$ have distance $r+j-i\le r$, so these walks exchange exactly the required cross pairs, once each. Other pairs may also meet. Undo these exchanges, and do the same for all other pairs of successive blocks. Finally reverse every block, with one exchange for each of its pairs. Then every pair at distance at most $r$ has met.
+
+Let $M$ be the number of pairs within the blocks, and let $M'$ be the number of the other pairs at distance at most $r$. We have $M+M'=B+n-1$, and the dance consists of $M+2M'$ exchanges. A pair $A_i,B_j$ with $i>j$ corresponds to the pair $A_j,A_i$, and there are at most $n$ pairs with $i=j$ in total. So $M'\le M+n$, and the cost is $2M+4M'\le3(M+M')+n\le3B+4n$.
+\end{proof}
+
+For $3\le r\le n-1$ we have $B=(r-1)(n-(r+2)/2)\ge2n-5\ge3n/4$. Thus (b) gives a constant factor, tending to $3$ as $r$ grows.
+
+If both $r$ and $n/r$ tend to infinity, then $B\sim rn$. Take blocks of length $m=\lceil\sqrt{2}\,r\rceil$, allowing a shorter last block. Use the same walks and their reversals on the last $r$ dancers before each boundary and the first $r$ after it (or all those left if fewer), then reverse each whole block. Cross pairs at starting distance at most $r$ still lie in these windows. Each full boundary contributes $r(r+1)/2$ required cross pairs. There are $n/m+O(1)$ boundaries and at most one incomplete one. Including the internal reversals, the cost is
+\[
+ n(m-1)+2(n/m)r(r+1)+O(r^2)=(2\sqrt{2}+o(1))rn .
+\]
+For small $n$ the least numbers of exchanges of neighbours that let all dancers at starting distance at most $r$ meet are as follows.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+ & $r=2$ & 3 & 4 & 5 & 6\\
+\midrule
+$n=4$ & 1 & 3\\
+$n=5$ & 3 & 4 & 6\\
+$n=6$ & 3 & 6 & 8 & 10\\
+$n=7$ & 4 & 9 & 11 & 13 & 15\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Forbidden patterns.} Eda also asks whether the restriction to a radius can be expressed by forbidden patterns. For dances with a fixed number $T$ of steps it can. Two dancers at starting distance $2\le d\le r$ fail to meet if and only if in each of the $T+1$ rows somebody stands between them. This is seen on the $d+1$ consecutive dancers from one to the other in the first row and on one dancer between them in each of the $T$ later rows. The witnesses may repeat or belong to the initial block. So the dances in which all required pairs meet are those that avoid finitely many patterns of $T+1$ simultaneous orders of at most $r+1+T$ dancers. As for vincular patterns, some of the dancers in the pattern are required to be consecutive in the first row.
+
+\newpage
+% Copyright 2026 Sinity. CC BY 4.0
+\section{Verification}
+The formal proofs use only the core library of Lean~4.37.1.
+In \texttt{Dance.lean} we label the dancers $0,\ldots,n-1$ in starting order.
+This loses no generality, since renaming the dancers preserves all positions
+and hence the cost, the meetings and the order comparisons.
+The list of subsequent rows may have any finite length, including zero.
+Each row must be a permutation of the starting row, and every distinct pair
+must occur side by side, in either order, in some row. Both the
+starting and final rows count.
+
+Write $P=(n-1)(n-2)$. In Theorem~\ref{main},
+\texttt{Dance.least\_cost} proves the minimum $P$ under the exclusion of
+reversed triples at each step. The three dancers need not be consecutive.
+The minimum number of individual neighbour exchanges is $P/2$
+by \texttt{Dance.fewest\_exchanges}. Its list of instructions permits
+out-of-range indices, which leave the row unchanged. Such an instruction
+could be deleted without losing any meeting, so a shortest list contains
+none. The accompanying \texttt{Audit.lean} proves directly in
+\texttt{DanceAudit.strict\_optimum} that there is a dance of cost $P$
+with exactly $P/2$ steps, each exchanging two distinct neighbours.
+
+For arbitrary steps the same dance gives the upper bound in
+Theorem~\ref{any}. The lower bound, \texttt{Dance.any\_lower},
+says that every complete dance of cost $c$ satisfies $2P\le 3c$.
+For eight dancers, \texttt{Dance.question} checks Eda's three steps~\cite{mo},
+including the absence of reversed triples and the total cost $42$.
+The displayed dance of cost $34$ is checked by \texttt{Dance.thirty\_four}.
+This proves $C(8)\le34$. Optimality at $34$ and the table of exact
+values for $3\le n\le9$ rely on the separate computations.
+Theorem~\ref{radius} and the discussion of forbidden patterns are written arguments.
+
+The program \texttt{programs/check.py} checks the supplied dances, recomputes $C(n)$ for $3\le n\le8$ (in two ways through $n=6$), finds the second table by exhaustive search, and tests Lemma~\ref{split} on all steps for up to seven dancers. The separate program \texttt{programs/nine.cpp} shows that there is no dance of cost at most $44$ for nine dancers.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{1pt}
+\bibitem{bst} I. Benjamini, I. Shinkar and G. Tsur, \href{https://arxiv.org/abs/1302.2787v4}{Acquaintance time of a graph}, \emph{SIAM J. Discrete Math.} \textbf{28} (2014), 767--785.
+\bibitem{mo} F. Eda, \href{https://mathoverflow.net/questions/61905}{Restricting ``dances of minimal cost'' (optimization on braids/permutations?)}, MathOverflow 61905 (2011).
+\bibitem{hag} T. Hagge, \href{https://arxiv.org/abs/2001.08324v4}{Optimal fermionic swap networks for Hubbard models}, arXiv:2001.08324v4 (2022).
+\bibitem{lts} Left to Solve, \href{https://lefttosolve.com/p/mo-61905}{MO 61905}. Lean statement by \texttt{Genbox}, \href{https://github.com/lefttosolve2/open-math-agents/pull/88814}{proof} by \texttt{caa1982} (2026).
+\bibitem{pt} T. K. Petersen and B. E. Tenner, \href{https://arxiv.org/abs/1202.4765v3}{The depth of a permutation}, \emph{J. Comb.} \textbf{6} (2015), 145--178.
+\bibitem{sw} M. Stargalla and F. Wagner, \href{https://arxiv.org/abs/2507.12199v1}{Optimized qubit routing for commuting gates via integer programming}, arXiv:2507.12199v1 (2025).
+\bibitem{weg} J. R. Weggemans, A. Urech, A. Rausch, R. Spreeuw, R. Boucherie, F. Schreck, K. Schoutens, J. Min\'a\v{r} and F. Speelman, \href{https://doi.org/10.22331/q-2022-04-13-687}{Solving correlation clustering with QAOA and a Rydberg qudit system: a full-stack approach}, \emph{Quantum} \textbf{6} (2022), 687.
+\bibitem{wei} J. Weidenfeller, L. C. Valor, J. Gacon, C. Tornow, L. Bello, S. Woerner and D. J. Egger, \href{https://arxiv.org/abs/2202.03459}{Scaling of the quantum approximate optimization algorithm on superconducting qubit based hardware}, \emph{Quantum} \textbf{6} (2022), 870.
+\end{thebibliography}
+
+\smallskip\noindent{\small AI systems developed and checked the proofs, programs and text under Sinity's direction. No human peer review or priority claim.}
+\end{document}
