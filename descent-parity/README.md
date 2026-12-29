@@ -6,10 +6,10 @@
 
 Write the numbers 1 to *n* in any order and mark the places where the next number is smaller. For each set of marks, count the orders that produce it. Is this count odd for half of the sets?
 
-- **Almost** (Theorem 1.1). The proportion depends only on the number *k* of ones in the binary expansion of *n*, as [Chebikin, Ehrenborg, Pylyavskyy and Readdy](https://arxiv.org/abs/0705.2451) showed. For *k* ≥ 4 it differs from ½ by at most 2^(−*c*·√(*N*/*k*³)) with *N* = binom(*k*, ⌊*k*/2⌋) and a constant *c* > 0.
+- **Almost** (Theorem 1.1). The proportion depends only on the number *k* of ones in the binary expansion of *n*, as [Chebikin, Ehrenborg, Pylyavskyy and Readdy](https://arxiv.org/abs/0705.2451) showed. For *k* ≥ 4 it differs from ½ by at most 2^(−*c*·√(*N*/*k*³)) with *N* = binom(*k*, ⌊*k*/2⌋) and a constant *c* > 0. For the exact proportion [PythonProgrammer77](https://github.com/lefttosolve2/open-math-agents/issues/126584#issuecomment-8103287043) had published a procedure similar to those of Theorem 3.1.
 - **Two cyclotomic factors** (Theorem 1.2). The reduction to digits extends to all prime powers. It explains two factors of the descent set polynomial for *n* = 14 that [Ehrenborg and Fox](https://arxiv.org/abs/1408.6858) had left open. They return at every length 14·2^*h*.
 - **Simplicial complexes** (Theorem 1.3). When do exactly half of the induced subcomplexes have odd Euler characteristic? Tests decide this in several classes.
-- **Several rows** (Theorem 1.4). Among the fillings of an even number of rows, those with an even number of descents always win, and a simple rule pairs off the others. For an odd number of rows the difference is zero or changes its sign with the number of columns. The paper also treats columns of different heights. For two rows it finds the exact difference and its growth.
+- **Several rows** (Theorem 1.4). Among the fillings of an even number of rows, those with an even number of descents always win, and a simple rule pairs off the others. For an odd number of rows the difference is zero or changes its sign with the number of columns. The paper also treats columns of different heights. For two rows it finds the growth of the difference. The exact difference for two rows was found first by [FelixGraeber](https://github.com/lefttosolve2/open-math-agents/pull/88537#issuecomment-7320156021) on 1 December 2026, with a [pairing in Lean](https://github.com/lefttosolve2/open-math-agents/issues/126496#issuecomment-7323188590).
 
 A classification of all balanced complexes is open.
 

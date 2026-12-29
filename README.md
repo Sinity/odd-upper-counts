@@ -120,7 +120,7 @@ licences.
 
 [Preprint](columns/columns.pdf) · [LaTeX](columns/columns.tex) · [Checks](columns/check.py)
 
-Compare each entry with both entries of the next column. Even descent totals outnumber odd ones for every number of columns. A calculation with random chords gives the exponential generating function. Ranking and unranking give an injection, answering the update to [MathOverflow 302273](https://mathoverflow.net/questions/302273).
+Compare each entry with both entries of the next column. Even descent totals outnumber odd ones for every number of columns. A calculation with random chords gives the exponential generating function. Ranking and unranking give an injection, which answers the update to [MathOverflow 302273](https://mathoverflow.net/questions/302273). [FelixGraeber](https://github.com/lefttosolve2/open-math-agents/pull/88537#issuecomment-7320156021) had published both results before, on 1 December 2026, with the same kind of proof for the generating function.
 
 Run `python3 -IB columns/check.py` from the repository root. Direct comparison through four columns and rank counts through twelve agree with the integral recurrence, which matches the generating function through forty columns. To rebuild the PDF, run `pdflatex -halt-on-error columns.tex` three times in its directory with TeX Live 2025.
 
