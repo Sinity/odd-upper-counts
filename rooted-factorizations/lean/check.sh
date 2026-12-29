@@ -3,5 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 lean --version | grep -F 'version 4.37.1'
-if grep -nE '\b(sorry|admit|native_decide|unsafe|axiom)\b' Rooted.lean | grep -v '#print axioms'; then exit 1; fi
-lean -j1 -DwarningAsError=true Rooted.lean
+if grep -nE '\b(sorry|admit|native_decide|unsafe|axiom)\b' Rooted.lean Count.lean | grep -v '#print axioms'; then exit 1; fi
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+lean -j1 -DwarningAsError=true -o "$out/Rooted.olean" Rooted.lean
+LEAN_PATH="$out" lean -j1 -DwarningAsError=true Count.lean

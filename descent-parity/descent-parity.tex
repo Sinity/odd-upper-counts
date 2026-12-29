@@ -208,7 +208,7 @@
   \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
   \sloppy\sfcode`\.\@m}{\endlist}
 \makeatother
-\field{DESCENT SETS}\shorttitle{How often is a descent statistic odd?}\version{Version 2}\paperdate{29 December 2026}
+\field{DESCENT SETS}\shorttitle{How often is a descent statistic odd?}\version{Version 3}\paperdate{29 December 2026}
 \hypersetup{pdftitle={How often is a descent statistic odd?},pdfsubject={Parity and residues of descent set statistics and Euler characteristics of induced subcomplexes},pdfkeywords={descent set, parity, multinomial coefficient, cyclotomic factor, Euler characteristic, induced subcomplex, entropy, Lean}}
 \newcommand{\E}{\mathbb E}
 \renewcommand{\P}{\mathbb P}
@@ -718,33 +718,45 @@ Longer products are evaluated by Pfaffians of these numbers, by Wick's theorem. 
 \end{proof}
 
 \subsection{Two rows: chords}
-We prove Theorem~\ref{t:rows}(b). Take the ranks of $2N$ independent uniform points on a circle of circumference one, measured clockwise from a fixed cut, and join the two points of each column by a chord. Consider the boundary between two columns. A left entry is the larger one in an odd number of comparisons exactly if it lies between the two right entries. So the number of descents at this boundary is odd exactly if the four endpoints alternate on the circle, that is, if the chords cross. This does not depend on the cut.
+We prove Theorem~\ref{t:rows}(b). Mark $2N$ points on a line for the entries $1,\dots,2N$ of a filling, and join the two entries of each column by a chord. A left entry is the larger one in an odd number of comparisons exactly if it lies between the two right entries. So the number of descents between two neighbouring columns is odd exactly if one of the two left entries lies between the right ones and the other does not, that is, if the chords cross. The order within the columns does not matter. Hence $D_N=2^NW_N$, where $W_N$ is the sum of $(-1)^r$ over all ways to match the $2N$ points by chords $c_1,\dots,c_N$, and $r$ is the number of the $i<N$ for which $c_i$ and $c_{i+1}$ cross.
 
-For a chord whose shorter arc has length $\ell$ use the coordinate $u=1-2\ell$. It is uniform on $[0,1]$, because the clockwise distance is uniform. Given the length, the shorter arc starts at a uniform point. A new chord with shorter arc of length $\ell'$ crosses the old one with probability $2\min(\ell,\ell')$. Indeed exactly one new endpoint must lie on the old shorter arc, and the symmetric difference of this arc with its translate by $\ell'$ has the length $2\ell-2\max(\ell-\ell',0)$, as $\ell+\ell'\le1$. With $v=1-2\ell'$ the mean sign is
+An \emph{interval} is a possibly empty set of consecutive points. For an interval $I$ among $n$ points put
 \[
- 1-4\min(\ell,\ell')=2\max(u,v)-1 .
+ P_r(I)=\sum_{|A|=r}(-1)^{|A\cap I|},
 \]
-Given the current chord, the expected product of the signs of $m$ further boundaries depends only on $u$, and given the next chord, the later columns are again independent of the past. So these expectations satisfy
+where $A$ runs over the sets of $r$ of the $n$ points. For a chord $c$ let $I_c$ be the set of the points between its ends. This is an interval among the $n-2$ points that are not ends of $c$.
+\begin{lemma}\label{l:chord}
+Let $I$ be an interval among $n$ points and $k\ge0$. Then the sum over all chords $c$ between two of the points is
 \[
- f_0=1,\qquad f_{m+1}(u)=(\mathcal Kf_m)(u)=\int_0^1(2\max(u,v)-1)f_m(v)\,dv ,
+ \sum_c(-1)^{|c\cap I|}P_{2k}(I_c)=P_{2k+2}(I)+k\binom n{2k+2}.
 \]
-and $D_N/(2N)!=\int_0^1f_{N-1}(u)\,du$ for $N\ge1$. The signs at different boundaries need not be independent.
-
-\subsection{The operator}
-Splitting the integral at $u$ gives for every integer $q\ge0$
+\end{lemma}
+\begin{proof}
+A chord $c$ and a set $A$ of $2k$ other points form a set $B$ of $2k+2$ points. Number the points of $B$ from left to right, and let $\sigma_i=-1$ if the $i$th of them is in $I$, and $\sigma_i=1$ otherwise. If $c$ joins the points number $p<q$, then $q-p-1$ points of $A$ lie between them. So the pairs $(c,A)$ with the same $B$ contribute
 \[
- \mathcal K(v^q)(u)=\frac{q+2u^{q+2}}{(q+1)(q+2)} .
+ \sum_{p<q}(-1)^{q-p-1}\sigma_p\sigma_q=\tfrac12\Bigl(2k+2-\Bigl(\sum_i(-1)^i\sigma_i\Bigr)^2\Bigr).
 \]
-So every $f_m$ is a polynomial with nonnegative coefficients and a positive leading coefficient. This shows again that $D_N>0$.
-
-We calculate with formal power series in $t$. Let $f=\sum_{m\ge0}t^{2m}f_m=1+t^2\mathcal Kf$. Since $(\mathcal Kf)'(u)=2\int_0^uf(v)\,dv$, we get
+The points of $B$ in $I$ have consecutive numbers. So the sum on the right is $0$ if $|B\cap I|$ is even, and $\pm2$ if it is odd. In both cases the contribution is $k+(-1)^{|B\cap I|}$.
+\end{proof}
+For an interval $I$ among $2m$ points let $E_m(I)$ be the sum of $(-1)^{|c_1\cap I|+r}$ over the ways to match the points by $c_1,\dots,c_m$, with $r$ as above, and $E_0=1$. The chords $c_1$ and $c_2$ cross exactly if $|c_2\cap I_{c_1}|$ is odd. So for $m\ge1$
 \[
- f''=x^2f,\qquad f'(0)=0,\qquad f(1)=1+t^2\int_0^1f(v)\,dv=1+f'(1)/2 .
+ E_m(I)=\sum_c(-1)^{|c\cap I|}E_{m-1}(I_c).
 \]
-The first two conditions give $f(u)=f(0)\cosh(xu)$, and the third determines $f(0)$. The desired series is $f(1)=1+t^2\int_0^1f$. This proves the formula.
+Let $a_0=1$ and $a_m=\sum_{k=1}^m(k-1)\binom{2m}{2k}a_{m-k}$ for $m\ge1$. By induction the lemma gives
+\[
+ E_m(I)=\sum_{k=0}^ma_{m-k}P_{2k}(I),\qquad\text{and with }I=\varnothing\qquad W_N=\sum_{k=0}^N\binom{2N}{2k}a_{N-k}.
+\]
+All $a_m$ are nonnegative, and the term with $k=N$ is 1. So $D_N\ge2^N$. Put
+\[
+ a(x)=\sum_{m\ge0}a_m\frac{x^{2m}}{(2m)!},\qquad g(x)=\sum_{k\ge0}(1-k)\frac{x^{2k}}{(2k)!}=\cosh x-\frac x2\sinh x .
+\]
+The recursion for $a_m$ says that $a(x)g(x)=1$, and the formula for $W_N$ says that $\sum_NW_Nx^{2N}/(2N)!=a(x)\cosh x$. For $x=\sqrt2\,t$ we have $W_Nx^{2N}=D_Nt^{2N}$. This proves the formula. Without series it reads
+\begin{equation}\label{e:binom}
+ \sum_{k=0}^N\binom{2N}{2k}2^k(1-k)\,D_{N-k}=2^N\qquad(N\ge0).
+\end{equation}
 
 \subsection{The size of the difference}
-Let $g(x)=\cosh x-(x/2)\sinh x$. The quotient $\cosh x/g(x)$ is a meromorphic function of $x^2$. If $g(x)=0$, then integration as above shows $\mathcal K(\cosh(xv))=2x^{-2}\cosh(xu)$. The kernel of $\mathcal K$ is real and symmetric, so $x^2$ is real. For $x>0$ the equation is $x\tanh x=2$. The left side increases, so $x=\kappa$ is the only solution, and $\kappa<2.07$. For $x=\mathrm iy$, $y>0$, it is $y\tan y=-2$. There is no solution with $y\le\pi/2$, and on $(\pi/2,\pi)$ the left side increases and is less than $-3$ at $y=2.07$. So all these solutions satisfy $y>\kappa$. Hence the pole at $x^2=\kappa^2$ is the only one of smallest modulus. We have $g'(\kappa)=\cosh\kappa\cdot(2-\kappa^2)/(2\kappa)\ne0$, so near this pole
+We have $g(x)=1-\varphi(x^2)$ with $\varphi(z)=\sum_{k\ge2}(k-1)z^k/(2k)!$. No coefficient of $\varphi$ is negative, and those of $z^2$ and $z^3$ are positive. So $\varphi(\kappa^2)=1$ for exactly one $\kappa>0$, the positive solution of $\kappa\tanh\kappa=2$. If $|z|\le\kappa^2$ and $z\ne\kappa^2$, then $|\varphi(z)|<1$. This is clear for $|z|<\kappa^2$. If $|z|=\kappa^2$ and $z$ is not positive, then $z^2$ and $z^3$ have different arguments, so $|\varphi(z)|<\varphi(|z|)$. Since $\varphi'(\kappa^2)>0$, the pole of $\cosh x/g(x)$ at $x^2=\kappa^2$ is simple, and it is the only one of smallest modulus. We have $g'(\kappa)=\cosh\kappa\cdot(2-\kappa^2)/(2\kappa)$, so near this pole
 \[
  \frac{\cosh x}{g(x)}=\frac4{\kappa^2-2}\cdot\frac1{1-x^2/\kappa^2}+O(1).
 \]
@@ -783,12 +795,14 @@ Omitting cuts with $4\mid\binom nj$, and the row of $14$&Lean, \lean{ActiveCuts.
 Theorem~\ref{t:four}&written, with the table computed\\
 Theorem~\ref{t:complex}(c)&Lean, \texttt{Triangles.classification}, for the sums defined by (\ref{e:local}). The link to the Euler characteristic is written\\
 Theorem~\ref{t:rows}(a), and the rule of Theorem~\ref{t:pair} for fillings&Lean, for all $h$ and $N$, \texttt{Columns.pairing}, \texttt{Columns.even\_rows}, \texttt{Columns.odd\_rows\_even\_columns}, \texttt{Columns.odd\_rows\_one}, \texttt{Columns.odd\_rows\_three}\\
-The rest of Theorem~\ref{t:complex}, Theorem~\ref{t:rows}(b), Theorems~\ref{t:vanish} and~\ref{t:gf}&written, small cases compared directly\\\bottomrule
+Theorem~\ref{t:vanish} and the sign (\ref{e:sign})&Lean, for all heights including zero, \texttt{Heights.vanish}, \texttt{Heights.sign}\\
+The first formula of Theorem~\ref{t:rows}(b)&Lean, in the form (\ref{e:binom}) for all $N$, \texttt{TwoRows.series}\\
+The rest of Theorem~\ref{t:complex}, the asymptotic formula of Theorem~\ref{t:rows}(b), Theorem~\ref{t:gf}&written, small cases compared directly\\\bottomrule
 \end{tabular}
 \end{center}
-\texttt{residues.py} also compares (\ref{e:G}) with a direct calculation for $n\le12$ and six prime powers, and checks the joint distribution modulo 28 for $n=14,28,56,112$. \texttt{chains.py} counts all descent sets for $n\le15$, carries out Theorem~\ref{t:exact} for $k\le5$ and tests Lemma~\ref{l:split}. \texttt{complexes.py} compares the formulas of Section~\ref{s:complex} with direct counts of faces. \texttt{rows.py} counts fillings of two rows directly for $N\le4$ and by ranks for $N\le12$, and checks the series for $N\le40$. \texttt{columns.py} applies the rule of Theorem~\ref{t:pair} to every filling of 15 shapes. It also tests Theorem~\ref{t:vanish} on 4105 vectors of heights and Theorem~\ref{t:gf} on 4108 coefficients.
+\texttt{residues.py} also compares (\ref{e:G}) with a direct calculation for $n\le12$ and six prime powers, and checks the joint distribution modulo 28 for $n=14,28,56,112$. \texttt{chains.py} counts all descent sets for $n\le15$, carries out Theorem~\ref{t:exact} for $k\le5$ and tests Lemma~\ref{l:split}. \texttt{complexes.py} compares the formulas of Section~\ref{s:complex} with direct counts of faces. \texttt{rows.py} counts fillings of two rows directly for $N\le4$ and by ranks for $N\le12$, tests Lemma~\ref{l:chord} for $n\le8$, and checks (\ref{e:binom}) for $N\le40$. \texttt{columns.py} applies the rule of Theorem~\ref{t:pair} to every filling of 15 shapes. It also tests Theorem~\ref{t:vanish} on 4105 vectors of heights and Theorem~\ref{t:gf} on 4108 coefficients.
 
-\provenance{AI systems developed the arguments, the programs, the formal proofs and the text under Sinity's direction. The proofs were checked by AI systems and have had no independent human review. This text merges four papers of 27 and 28 December 2026: \emph{How many descent sets are odd}, \emph{Two cyclotomic factors of the fourteenth descent set polynomial}, \emph{Euler parity of induced subcomplexes} and \emph{Why even totals win in two rows}. For the first, OpenAI Codex agents found the arguments, and Claude wrote the paper and the program and checked the proofs. New here are the lengths with one or two ones in Theorem~\ref{t:four}(a) and the asymptotic formula in Theorem~\ref{t:rows}(b). The second edition adds Theorem~\ref{t:rows}(a) for all numbers of rows with its Lean proof, the rule of Theorem~\ref{t:pair}, which replaces a pairing by counting, and Theorems~\ref{t:vanish} and~\ref{t:gf}. Literature searches on 26 to 28 December 2026 were not exhaustive, and we make no claim of priority. Text CC BY 4.0, programs Apache 2.0.}
+\provenance{AI systems developed the arguments, the programs, the formal proofs and the text under Sinity's direction. The proofs were checked by AI systems and have had no independent human review. This text merges four papers of 27 and 28 December 2026: \emph{How many descent sets are odd}, \emph{Two cyclotomic factors of the fourteenth descent set polynomial}, \emph{Euler parity of induced subcomplexes} and \emph{Why even totals win in two rows}. For the first, OpenAI Codex agents found the arguments, and Claude wrote the paper and the program and checked the proofs. New here are the lengths with one or two ones in Theorem~\ref{t:four}(a) and the asymptotic formula in Theorem~\ref{t:rows}(b). The second edition adds Theorem~\ref{t:rows}(a) for all numbers of rows with its Lean proof, the rule of Theorem~\ref{t:pair}, which replaces a pairing by counting, and Theorems~\ref{t:vanish} and~\ref{t:gf}. The third edition adds Lean proofs of Theorem~\ref{t:vanish} and of the first formula in Theorem~\ref{t:rows}(b), and it replaces an integral operator in the proof of the latter by Lemma~\ref{l:chord}. Literature searches on 26 to 28 December 2026 were not exhaustive, and we make no claim of priority. Text CC BY 4.0, programs Apache 2.0.}
 
 \small
 \begin{thebibliography}{99}\setlength{\itemsep}{1pt}

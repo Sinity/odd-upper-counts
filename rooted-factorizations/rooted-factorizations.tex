@@ -21,7 +21,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Some elements of a finite set are called roots, and a permutation is called rooted if each of its cycles contains exactly one root. Let $\pi$ be a permutation that maps roots to roots. Marcel asked on MathOverflow for the ways to write $\pi$ as a product of two rooted permutations. We determine when this is possible. The answer depends on a partition problem for the lengths of the cycles, and it is NP-complete to decide. If the roots form a single cycle of $\pi$, we give a formula for the number of these factorizations. It generalises Boccara's formula for products of two long cycles. The criterion for existence is checked in Lean.
+Some elements of a finite set are called roots, and a permutation is called rooted if each of its cycles contains exactly one root. Let $\pi$ be a permutation that maps roots to roots. Marcel asked on MathOverflow for the ways to write $\pi$ as a product of two rooted permutations. We determine when this is possible. The answer depends on a partition problem for the lengths of the cycles, and it is NP-complete to decide. If the roots form a single cycle of $\pi$, we give a formula for the number of these factorizations. It generalises Boccara's formula for products of two long cycles. Both results are checked in Lean.
 \end{abstract}
 
 \section{Results}
@@ -89,6 +89,25 @@ With $t=2x-1$ we have $x^k-(x-1)^k=2^{1-k}\sum_j\binom kjt^j$, where $j$ runs ov
 \]
 for $j\ge k$, and this is positive if $j-k$ is even and $0$ if $j-k$ is odd. So with $k=n-1$ the integral in the theorem is positive if and only if $d\ge n-1$ and $d-(n-1)$ is even. If $d=n-1$, only the power $t^d$ contributes. Then the last assertion follows from $\int_{-1}^1P_k(t)\,t^k\,dt=2^{k+1}k!^2/(2k+1)!$. This completes the proof of Theorem~\ref{count}.
 
+\subsection*{A proof without characters}
+There is also a proof by induction on $m$. If $(n,m)=(1,0)$, the number is~$1$, as in the theorem. Otherwise let $S$ be the set of the elements that are not roots, and let $N(\pi)$ be the number of rooted factorizations of $\pi$. Then
+\begin{equation}\label{recursion}
+(m-n)\,N(\pi)=\sum_{u,b}N(\pi_{u,b}),\qquad \pi_{u,b}=(u\;\pi(b))\,\pi\,(u\;b),
+\end{equation}
+where $u$ and $b$ run over the elements of $S$ with $b\ne u$ and $\pi(b)\ne u$. The permutation $\pi_{u,b}$ fixes $u$, and we regard it as a permutation of $X\setminus\{u\}$.
+
+To see this, let $(\tau_1,\tau_2)$ be a rooted factorization of $\pi$. The permutation $\tau_2$ maps every root $r$ into $S$. Otherwise $\tau_2(r)=r$, and $\tau_1(r)=\pi(r)$ is a root, so that $\pi(r)=r$ and $n=1$. But then $r$ is the only element of its cycle in $\tau_2$, and $m=0$. Hence exactly $m-n$ elements $u$ of $S$ have the form $u=\tau_2(b)$ with $b\in S$. For these, $b\ne u$ and $\pi(b)=\tau_1(u)\ne u$, because a rooted permutation fixes no element of~$S$. If we take $u$ out of its cycles in both permutations, we get the rooted factorization $\bigl((u\;\pi(b))\,\tau_1,\,\tau_2\,(u\;b)\bigr)$ of $\pi_{u,b}$. Conversely, $u$ can be inserted again before $\pi(b)$ and after $b$. So every rooted factorization of $\pi_{u,b}$ arises from exactly one rooted factorization of $\pi$ with $\tau_2(b)=u$.
+
+Let $y=x-1$ and $M=\prod_j(x^{\mu_j}-y^{\mu_j})$, and let $M_{u,b}$ be the product that belongs to $\pi_{u,b}$. If $u$ and $b$ lie in the same cycle of $\pi$, then $\pi_{u,b}$ splits this cycle, and otherwise it joins the two cycles. In both cases one element less is left. Let $M_u$ be the product $M$ with the factor $x^k-y^k$ of the cycle of $u$ replaced by $x^{k-1}-y^{k-1}$. A short calculation gives
+\[
+\sum_bM_{u,b}=(m-1)M-(xy\,M_u)',\qquad\sum_uM_u=M' .
+\]
+Let $P(x)=P_{n-1}(2x-1)$. Legendre's differential equation is $(xy\,P')'=n(n-1)P$, because $(2x-1)^2=1+4xy$. Since $xy=0$ for $x=0$ and $x=1$, we get $\int_0^1P\,(xy\,M')'\,dx=n(n-1)\int_0^1P\,M\,dx$ by two partial integrations. So the integrals of $P\,M_{u,b}$ have the sum
+\[
+\bigl(m(m-1)-n(n-1)\bigr)\int_0^1P\,M\,dx=(m-n)(m+n-1)\int_0^1P\,M\,dx .
+\]
+If $m\ne n$, the formula for $\pi$ follows from~\eqref{recursion} and the formula for the permutations $\pi_{u,b}$. If $m=n$, then $\tau_2$ and $\tau_1$ exchange roots and elements of $S$ in pairs, and hence $\pi(\tau_2(\pi(r)))=\tau_2(r)$ for all roots $r$. So $S$ is one cycle of $\pi$, and $\tau_2$ is determined by the image of one root, which can be any element of~$S$. The number is $n$ if $S$ is one cycle, and otherwise it is~$0$. This agrees with the theorem, since then $d=n-1$ or $d<n-1$, respectively.
+
 \section{One more root}
 The next lemma compares permutations with $n$ and with $n+1$ roots. We extend permutations of $X$ to $X\cup\{u\}$ by $u\mapsto u$.
 
@@ -153,7 +172,9 @@ Let $\tau_1$ be rooted. In $\gamma_1\tau_1$ the cycles of $\tau_1$ are joined to
 By Boccara's formula every even permutation of the roots has the form $\gamma_1^{-1}\gamma_2^{-1}$. A different refinement of products of two cycles, in which given elements lie in different cycles of the product, was studied by Bernardi, Du, Morales and Stanley~\cite{bdms}. We have not found an earlier source for the results of this note, except for the case $n=1$ of Theorem~\ref{count}.
 
 \section{Verification}
-Theorem~\ref{exist} is proved formally in the file \texttt{lean/Rooted.lean}, as \texttt{factorization\_iff}. In the formal statement the cycles of $\pi$ are given as lists. The file also contains the special case of one cycle of roots (\texttt{fits\_one}) and the equivalence with the partition problem from the proof of Corollary~\ref{hard} (\texttt{fits\_partition}). It uses only the core library. The formal proof avoids characters and the Riemann--Hurwitz formula. To show that the condition is necessary, it removes the elements that are not roots one after the other. For the other direction, it builds the factorizations by a few operations that insert or delete elements. The formula in Theorem~\ref{count}, Lemma~\ref{more}, the notion of NP-completeness and Section~5 are not formalised.
+Theorem~\ref{exist} is proved formally in the file \texttt{lean/Rooted.lean}, as \texttt{factorization\_iff}, and Theorem~\ref{count} in \texttt{lean/Count.lean}, as \texttt{number}. In the formal statements the cycles of $\pi$ are given as lists. The Legendre polynomials are defined by the recursion of Bonnet. The polynomial in the integral is given by a list of rational coefficients $c_0,c_1,\dots$, and the integral is $\sum_ic_i/(i+1)$. It does not depend on the choice of the list (\texttt{integral\_unique}). The first file also contains the equivalence with the partition problem from the proof of Corollary~\ref{hard} (\texttt{fits\_partition}). Only the core library is used.
+
+The formal proofs avoid characters and the Riemann--Hurwitz formula. For Theorem~\ref{exist}, the elements that are not roots are removed one after the other to show that the condition is necessary, and the factorizations are built by a few operations that insert or delete elements. For the formula in Theorem~\ref{count} the proof is the one at the end of Section~2. The condition for a positive number is then a special case of Theorem~\ref{exist}. The formula~\eqref{characters}, Lemma~\ref{more}, the notion of NP-completeness and Section~5 are not formalised.
 
 The program \texttt{programs/check.py} counts the rooted factorizations directly for all cycle types with $n+m\le8$. It confirms Theorems~\ref{exist} and~\ref{count} and Proposition~\ref{few} in these cases, \eqref{characters} for $n+m\le7$, and Lemma~\ref{more} and Proposition~\ref{long} for $n+m\le6$.
 

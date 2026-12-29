@@ -3,3 +3,5 @@ Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda
 'Factor.fits_one' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Factor.fits_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Factor.no_factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Factor.number' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Factor.integral_unique' depends on axioms: [propext, Classical.choice, Quot.sound]

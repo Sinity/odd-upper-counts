@@ -2,7 +2,7 @@
 
 **Sinity · 29 December 2026 · Research note**
 
-[Paper (PDF)](rooted-factorizations.pdf) · [LaTeX](rooted-factorizations.tex) · [Lean](lean/Rooted.lean) · [Program](programs/check.py)
+[Paper (PDF)](rooted-factorizations.pdf) · [LaTeX](rooted-factorizations.tex) · Lean: [Theorem 1](lean/Rooted.lean), [Theorem 3](lean/Count.lean) · [Program](programs/check.py)
 
 Some elements of a finite set are called roots. A permutation is *rooted* if each of its cycles contains exactly one root. Let π be a permutation that maps roots to roots. [Marcel](https://mathoverflow.net/questions/228710) asks on MathOverflow for all pairs of rooted permutations with the product π, whether this problem is known, and how to name these factorizations.
 
@@ -19,19 +19,19 @@ Some elements of a finite set are called roots. A permutation is *rooted* if eac
 
 | Statement | Support |
 |---|---|
-| Theorem 1, existence | written proof and Lean, `Factor.factorization_iff` |
+| Theorem 1, existence | written proof and Lean, `Factor.factorization_iff` in `Rooted.lean` |
 | Corollary 2, NP-completeness | written proof. The equivalence with the partition problem also in Lean, `Factor.fits_partition` |
-| Theorem 3, number for one cycle of roots | written proof. The criterion for a positive number also in Lean, `Factor.fits_one` with `Factor.factorization_iff` |
-| Lemma 4, Propositions 5 and 6 | written proofs |
+| Theorem 3, number for one cycle of roots | two written proofs and Lean, `Factor.number` in `Count.lean` |
+| Formula (2), Lemma 4, Propositions 5 and 6 | written proofs |
 
-The program compares the statements with direct counts for small sets, except for Corollary 2. The Lean file uses only the core library. The replay record lists `propext`, `Classical.choice` and `Quot.sound`. A separate AI session reviewed the text and replayed the Lean file. There has been no human review and we make no priority claim.
+The program compares the statements with direct counts for small sets, except for Corollary 2. The Lean files use only the core library. The replay record lists `propext`, `Classical.choice` and `Quot.sound`. In the formal statement of Theorem 3 the polynomial under the integral is given by a list of rational coefficients, and `integral_unique` shows that the integral does not depend on this list. A separate AI session reviewed the [first edition](https://github.com/Sinity/odd-upper-counts/blob/4e40e7b138bc74b6ca31793527e8c3cef60fcf08/rooted-factorizations/rooted-factorizations.pdf), in which only Theorem 1 was formal. Another one compared the formal statement of Theorem 3 with the text. There has been no human review and we make no priority claim.
 
 On [Left to Solve](https://lefttosolve.com/p/mo-228710) the factorization in the question was checked in Lean before (statement and first proof by Genbox, pull requests [83842](https://github.com/lefttosolve2/open-math-agents/pull/83842) and [81858](https://github.com/lefttosolve2/open-math-agents/pull/81858)), without a statement on other permutations.
 
 ## Reproduce
 
 ```sh
-bash lean/check.sh              # Lean 4.37.1, about five seconds
+bash lean/check.sh              # Lean 4.37.1, about 15 seconds
 python3 -I programs/check.py    # Python 3.10, a few seconds
 ```
 

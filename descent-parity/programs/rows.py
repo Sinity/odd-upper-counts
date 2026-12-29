@@ -1,22 +1,33 @@
-"""Section 7: the difference D_N by direct comparison, by ranks, by integrals and from the series."""
+"""Section 7: the difference D_N by direct comparison, by ranks and from chords, Lemma 7.4, and the series."""
 from collections import defaultdict
 from fractions import Fraction
-from itertools import permutations
+from itertools import combinations, permutations
 from math import comb, factorial, tanh
 
 
-def integrals(limit):
-    poly = {0: Fraction(1)}
+def chords(limit):
+    """D_N = 2^N * sum_k binom(2N, 2k) * a_(N-k)."""
+    a = [1]
     for n in range(1, limit + 1):
-        value = factorial(2*n)*sum(c/(j+1) for j, c in poly.items())
-        assert value.denominator == 1
-        yield int(value)
-        nxt = defaultdict(Fraction)
-        for j, c in poly.items():
-            scale = c/((j+1)*(j+2))
-            nxt[0] += j*scale
-            nxt[j+2] += 2*scale
-        poly = nxt
+        a.append(sum((k-1)*comb(2*n, 2*k)*a[n-k] for k in range(1, n+1)))
+        yield 2**n*sum(comb(2*n, 2*k)*a[n-k] for k in range(n+1))
+
+
+def signed(points, r, interval):
+    """P_r(I), the sum of (-1)^|A & I| over all sets A of r points."""
+    return sum((-1)**sum(x in interval for x in s) for s in combinations(points, r))
+
+
+def lemma(n):
+    """Lemma 7.4 for all intervals among n points and all k."""
+    points = range(n)
+    for i, j in combinations(range(n+1), 2):
+        interval = range(i, j)
+        for k in range(n//2):
+            left = sum((-1)**((p in interval) + (q in interval))
+                       * signed([x for x in points if x not in (p, q)], 2*k, range(p+1, q))
+                       for p, q in combinations(points, 2))
+            assert left == signed(points, 2*k+2, interval) + k*comb(n, 2*k+2)
 
 
 def ranks(limit):
@@ -40,14 +51,16 @@ def direct(n):
 
 
 if __name__ == "__main__":
-    d = [1] + list(integrals(40))
+    d = [1] + list(chords(40))
     assert d[1:7] == [2,8,144,3200,152320,8672256]
     assert d[1:13] == list(ranks(12))
     assert d[:5] == [direct(n) for n in range(5)]
+    for n in range(2, 9):
+        lemma(n)
     for n in range(41):
-        # Multiply the claimed EGF by its denominator.
+        # Equation (7.3): the claimed series times its denominator.
         assert sum(comb(2*n, 2*j)*2**j*(1-j)*d[n-j] for j in range(n+1)) == 2**n
-    print("direct 0..4, ranks 1..12, integral vs EGF 0..40", d[:10])
+    print("direct 0..4, ranks 1..12, Lemma 7.4 for n = 2..8, series 0..40", d[:10])
     lo, hi = 1.0, 3.0
     for _ in range(80):
         mid = (lo+hi)/2
