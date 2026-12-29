@@ -33,8 +33,9 @@ its scope.
 ## More papers
 
 - [**Counting subsets with odd upper counts**](odd-upper-sets/) ([PDF](odd-upper-sets/odd-upper-sets.pdf)): the constant 3/2 is the same for the powers of every fixed poset with two comparable elements. If an odd count also forces membership, the constant depends on the poset and is determined. Written proof, not formalized beyond the case below. This paper replaces the one described on this page and [the earlier paper on powers](powers/).
-- [**How often is a descent statistic odd?**](descent-parity/) ([PDF](descent-parity/descent-parity.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 very fast as the number of ones in the binary expansion of *n* grows. The same method explains two factors of a descent set polynomial. The paper also treats the Euler characteristics of induced subcomplexes and descents in two rows. Written proofs, with parts in Lean. It replaces the earlier papers [*How many descent sets are odd*](descents/), [*Two cyclotomic factors*](digits/), [*Euler parity*](euler/) and [*Why even totals win in two rows*](#why-even-totals-win-in-two-rows).
+- [**How often is a descent statistic odd?**](descent-parity/) ([PDF](descent-parity/descent-parity.pdf)): the question about permutations that led to the counting problem above. The proportion of odd descent sets tends to 1/2 very fast as the number of ones in the binary expansion of *n* grows. The same method explains two factors of a descent set polynomial. The paper also treats the Euler characteristics of induced subcomplexes and descents in several rows. Written proofs, with parts in Lean. It replaces the earlier papers [*How many descent sets are odd*](descents/), [*Two cyclotomic factors*](digits/), [*Euler parity*](euler/) and [*Why even totals win in two rows*](#why-even-totals-win-in-two-rows).
 - [**Which pairs of descent sets occur?**](pairs/) ([PDF](pairs/pairs.pdf)): a criterion for the descent sets of a permutation and its inverse, and the number of pairs that do not occur, up to a second term. All results are in Lean.
+- [**Orders from ballots, polynomials and a shuffle**](making-orders/) ([PDF](making-orders/making-orders.pdf)): three questions about orders of a finite set, unrelated to the families above. Four voters who rank nine candidates can give a majority graph that no two rankings realise, and the paper finds how many rankings are needed in general. Polynomials with coefficients 0 and 1 can put their values into any order. For some lengths the paper finds how often a recursive shuffle must be repeated until a word returns. Lean proves most of the results.
 - [**Fair coins for families with odd upper counts**](families/) ([PDF](families/families.pdf)): limit laws for a random construction of the families above.
 
 The next sections are about the paper on families of sets.
@@ -112,7 +113,7 @@ licences.
 
 ## Why even totals win in two rows
 
-> This paper is now part of [*How often is a descent statistic odd?*](descent-parity/), Theorem 1.4 and Section 7.
+> This paper is now part of [*How often is a descent statistic odd?*](descent-parity/), Theorem 1.4 and Section 7. There a direct rule replaces the pairing by counting, and [Lean](columns/lean/) proves the sign of the difference for every number of rows. The rest of this section describes the earlier paper.
 
 [Preprint](columns/columns.pdf) · [LaTeX](columns/columns.tex) · [Checks](columns/check.py)
 

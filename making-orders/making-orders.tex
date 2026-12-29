@@ -1,0 +1,517 @@
+\documentclass[11pt,a4paper]{article}
+\makeatletter
+% merged-paper.sty: sinity-paper with numbered sections, amsthm statements and a standard bibliography. 2026-12-28.
+% inline.py in this directory makes one self-contained .tex file.
+% sinity-paper.sty: shared style of the Sinity mathematics papers. 2026-12-22.
+% Plain pdfLaTeX, two runs. Fonts: newpx (Pagella), Source Sans Pro, both in TeX Live.
+% Usage: \documentclass[11pt,a4paper]{article} \usepackage{sinity-paper}
+% See README.md beside this file for the commands. `inline.py` makes one self-contained .tex file.
+% --- reproducible PDF
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+% --- page and fonts
+\usepackage[T1]{fontenc}
+\usepackage[top=25.5mm,bottom=25mm,left=30mm,right=27mm,headheight=24pt,headsep=20pt,footskip=32pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{newpxtext,newpxmath}
+\newcommand*{\SourceSansPro@scale}{0.94}% select T1 directly, no LY1 encoding needed
+\renewcommand*{\sfdefault}{SourceSansPro-TLF}
+\usepackage{microtype}
+\usepackage{tikz,fancyhdr,needspace,booktabs,array}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{colorlinks=true,urlcolor=jade,linkcolor=jade,citecolor=jade,
+  hypertexnames=false,pdfauthor={Sinity},pdfdisplaydoctitle=true}
+\urlstyle{same}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{27E8}{\ensuremath{\langle}}
+\DeclareUnicodeCharacter{27E9}{\ensuremath{\rangle}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+% --- colours. jade: links, labels, marked objects. clay: second kind, or "not in Lean".
+\definecolor{ink}{HTML}{152B38}
+\definecolor{bodyink}{HTML}{17232B}
+\definecolor{jade}{HTML}{006F68}
+\definecolor{clay}{HTML}{994925}
+\definecolor{plum}{HTML}{6A4C93}
+\definecolor{muted}{HTML}{4B626B}
+\definecolor{thinrule}{HTML}{B9CDCC}
+\definecolor{sea}{HTML}{D9EFEB}
+\definecolor{paper}{HTML}{F0F5F5}
+\definecolor{warm}{HTML}{F9E5D8}
+\definecolor{amber}{HTML}{FFF4DC}
+\colorlet{lacquer}{clay}\colorlet{wash}{paper}
+% --- paragraphs and displays
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{3em}
+\setlength{\jot}{4pt}
+\renewcommand{\baselinestretch}{1.04}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\belowdisplayskip}{7pt plus 1.5pt minus 1.5pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{7pt plus 1.5pt minus 1.5pt}%
+  \color{bodyink}}
+\clubpenalty=10000 \@clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000 \brokenpenalty=7500
+\raggedbottom
+% --- small building blocks
+\newcommand{\smallcapline}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[120]{#1}}}
+\newcommand{\orient}[1]{\textcolor{jade}{\smallcapline{#1}}}
+\newcommand{\hairline}{\par\nointerlineskip{\color{thinrule}\hrule height .45pt}\nointerlineskip}
+\newcommand{\masthead}[1]{{\color{muted}\sffamily\fontsize{9.2}{11}\selectfont #1}}
+\newcommand{\slashsep}{\hspace{1.2em}\textcolor{thinrule}{/}\hspace{1.2em}}
+\newcommand{\bd}[1]{\textbf{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\noindent\bd{#1}\enspace}
+\newcommand{\word}[1]{\textnormal{\texttt{#1}}}
+\newcommand{\lean}[1]{\leavevmode{\ttfamily\small\detokenize{#1}}}% Lean names, _ allowed
+% material at the end of the last line, or on a line of its own if it does not fit
+\newcommand{\flushend}[1]{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil\hbox{#1}%
+  {\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\pmark}{\flushend{\textcolor{jade}{$\blacksquare$}}}
+\let\sq\pmark
+% --- opening block. \papertitle[size]{title, \\ allowed}{credit line}
+\newcommand{\@field}{}\newcommand{\field}[1]{\renewcommand{\@field}{#1}}
+\newcommand{\@short}{}\newcommand{\shorttitle}[1]{\renewcommand{\@short}{#1}}
+\newcommand{\@version}{}\newcommand{\version}[1]{\renewcommand{\@version}{#1}}
+\newcommand{\@pdate}{}\newcommand{\paperdate}[1]{\renewcommand{\@pdate}{#1}}
+\newcommand{\@flinks}{}\newcommand{\footlinks}[1]{\renewcommand{\@flinks}{#1}}
+\newcommand{\papertitle}[3][30]{\thispagestyle{opening}\pdfbookmark[0]{\@short}{title}%
+  {\fontsize{#1}{\fpeval{1.14*#1}}\selectfont\bfseries\color{ink}#2\par}\vspace{8pt}%
+  {\sffamily\color{ink}\large\bfseries Sinity\par}%
+  {\sffamily\small\color{muted}#3\par}\vspace{9pt}}
+\AtEndDocument{\label{lastpage}}
+% --- running heads
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{jade}\smallcapline{SINITY}}
+\fancyhead[R]{\masthead{\@short}}
+\fancyfoot[L]{\masthead{\ifx\@flinks\@empty\else\@flinks\slashsep\fi\@pdate}}
+\fancyfoot[R]{\masthead{\textbf{\textcolor{ink}{\thepage}}\hspace{.6em}/\hspace{.6em}\pageref*{lastpage}}}
+\renewcommand{\headrulewidth}{.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{thinrule}\leaders\hrule height .4pt\hfill}}
+\fancypagestyle{opening}{%
+  \fancyhead[L]{\color{jade}\smallcapline{\@field}}%
+  \fancyhead[R]{\masthead{\ifx\@version\@empty\else\@version\slashsep\fi\@pdate}}%
+  \fancyfoot[L]{\masthead{\@flinks}}}
+% --- headings. \parttitle{number}{title} sets the label sec:number
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-10pt plus -3pt minus -2pt}{2.6pt}%
+  {\color{jade}\sffamily\bfseries\fontsize{12.6}{15.5}\selectfont}}
+\newcommand{\parttitle}[2]{\Needspace{7\baselineskip}\par\addvspace{16pt}%
+  \phantomsection\def\@currentlabel{#1}\label{sec:#1}\pdfbookmark[1]{#1\space\space#2}{sec:#1}%
+  {\color{ink}\fontsize{18}{22}\selectfont\bfseries
+  \noindent\llap{\textcolor{jade}{\fontsize{15}{18}\selectfont #1}\hspace{11pt}}#2\par}%
+  \nobreak\vspace{1.5pt}\@afterheading}
+\let\stitle\parttitle
+% --- statements. Headline results in a box; the others run in, with Lean names at the end
+\newcommand{\thmbox}[2]{\par\vspace{10pt}\hairline\vspace{7pt}\orient{#1}\par\nobreak{#2\par}\vspace{7pt}\hairline\vspace{7pt}}
+\newcommand{\@leansmall}[1]{{\ttfamily\detokenize{#1}}}
+\newcommand{\@endtag}{}
+\newcommand{\stmt}[2][jade]{\par\if@nobreak\vspace{2pt}\nobreak\else\Needspace{3\baselineskip}\addvspace{7pt}\fi\gdef\@endtag{}%
+  \noindent\textcolor{#1}{\smallcapline{#2}}\quad\ignorespaces}
+\newcommand{\thm}[2]{\stmt{THEOREM #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\lem}[2]{\stmt{LEMMA #1}\gdef\@endtag{\@leansmall{#2}}}
+\newcommand{\cathm}[1]{\stmt[clay]{COMPUTER-ASSISTED THEOREM #1}}
+\newcommand{\wthm}[1]{\stmt[clay]{THEOREM #1}\gdef\@endtag{\textcolor{clay}{\sffamily written proof, not formalized}}}
+\newsavebox{\@tagbox}
+\newcommand{\upr}{\ifx\@endtag\@empty\par\else
+  \sbox{\@tagbox}{\footnotesize\color{muted}[\@endtag]}%
+  \ifdim\wd\@tagbox>\linewidth\par{\raggedleft\footnotesize\color{muted}[\@endtag]\par}%
+  \else\flushend{\usebox{\@tagbox}}\fi\fi\gdef\@endtag{}\addvspace{3pt}}
+\newcommand{\leanend}[1]{\flushend{\footnotesize\color{muted}[\@leansmall{#1}]}}% inside \thmbox
+\newcommand{\pf}{\par\noindent\textit{Proof.}\ \ignorespaces}
+\newcommand{\pfs}{\par\noindent\textit{Proof sketch.}\ \ignorespaces}
+\renewcommand{\tagform@}[1]{\maketag@@@{\color{jade}\sffamily\small(\ignorespaces#1\unskip\@@italiccorr)}}
+% --- captions, notes, lists
+\newcommand{\figcaption}[2]{\par\vspace{2pt}{\small\bd{Figure #1.}\enspace #2\par}\vspace{5pt}}
+% \fig{number}{picture}{caption}: picture and caption never part. Prefer it to \figcaption.
+\newcommand{\fig}[3]{\par\addvspace{9pt}\noindent\begin{minipage}{\linewidth}{\centering #2\par}\vspace{7pt}%
+  {\small\bd{Figure #1.}\enspace #3\par}\end{minipage}\par\addvspace{9pt}}
+\newcommand{\tabcap}[2]{\par\nobreak\vspace{2pt}{\small\bd{Table #1.}\enspace #2\par}\vspace{5pt}}
+% what Lean checked: rows  \lean{names} & Theorem 1.1 \\   The option replaces the first heading.
+\newenvironment{leantable}[1][Lean name]{\par\addvspace{6pt}\noindent\begin{minipage}{\linewidth}\centering\small
+  \renewcommand{\arraystretch}{1.12}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.77\linewidth}@{\hspace{4mm}}l@{}}\toprule
+  {\sffamily\bfseries #1}&{\sffamily\bfseries In this paper}\\\midrule}{\bottomrule\end{tabular}\end{minipage}\par\addvspace{8pt}}
+\newcommand{\notebox}[2]{\par\addvspace{4pt}\begingroup\setlength{\fboxsep}{6pt}\noindent
+  \colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small #2}}\endgroup\par\addvspace{4pt}}
+\newcommand{\entry}[2]{\par\noindent\hangindent=1.7em\hangafter=1%
+  \makebox[1.7em][l]{\textcolor{jade}{\sffamily\bfseries #1}}#2\par}
+% --- references. \bibentry{key}{text}; \cite{key}, \cite{a,b} (no spaces), \cite[Section 3]{key} link to it
+\newlength{\bibwidth}\setlength{\bibwidth}{1.7em}
+\newcommand{\references}{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak}
+\newcommand{\bibentry}[2]{{\small\emergencystretch=3em\par\noindent\hangindent=\bibwidth\hangafter=1%
+  \hypertarget{bib:#1}{\makebox[\bibwidth][l]{\textcolor{jade}{\sffamily\bfseries #1}}}#2\par}}
+\renewcommand{\cite}[2][]{\textcolor{jade}{[\def\@sep{}\@for\@k:=#2\do{\@sep\def\@sep{,\,}%
+  \hyperlink{bib:\@k}{\@k}}%
+  \if\relax\detokenize{#1}\relax\else, #1\fi]}}
+\newcommand{\provenance}[1]{\par\addvspace{12pt}\Needspace{4\baselineskip}\hairline\vspace{7pt}{\sffamily\small\color{muted}\bd{Provenance.} #1\par}}
+% --- tiles. \pinwheel{x}{y}{cell side}{centre side}
+\newcommand{\pinwheel}[4]{%
+  \pgfmathsetmacro{\ga}{(#3-#4)/2}\pgfmathsetmacro{\gb}{\ga+#4}
+  \draw[white,line width=.9pt] (#1+\gb,#2)--++(0,\ga) (#1+#3,#2+\gb)--++(-\ga,0) (#1+\ga,#2+#3)--++(0,-\ga) (#1,#2+\ga)--++(\ga,0);
+  \fill[ink] (#1+\ga,#2+\ga) rectangle ++(#4,#4);}
+% --- words. \offer{history}{0/x,1/x,2/o}: letters offered after a word; o continues, x completes a forbidden power
+\newcommand{\offer}[2]{\begin{tikzpicture}[x=9mm,y=1mm,baseline=0]
+  \foreach \l/\k [count=\i] in {#2} {\global\let\offern\i}
+  \coordinate (r) at ({(\offern+1)/2},15);
+  \foreach \l/\k [count=\i] in {#2} {\if x\k
+      \draw[clay,line width=.7pt,densely dashed] (r)--(\i,3.2);\draw[clay,line width=.7pt,fill=white] (\i,0) circle[radius=2.5mm];
+      \node[inner sep=0pt,text=clay] at (\i,0) {\small\word{\l}};
+    \else\draw[jade,line width=.8pt] (r)--(\i,3.2);\fill[jade] (\i,0) circle[radius=2.6mm];
+      \node[inner sep=0pt,text=white] at (\i,0) {\small\word{\l}};\fi}
+  \fill[ink] (r) circle[radius=.8mm];\node[anchor=south,inner sep=5pt] at (r) {\word{#1}};
+\end{tikzpicture}}
+
+\let\openbox\relax\usepackage{amsthm}
+\usepackage{enumitem}
+\setlist{topsep=2pt,itemsep=1.5pt,parsep=1pt,leftmargin=2em}
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+\let\@version\@empty\let\@flinks\@empty
+% --- sections
+\setcounter{secnumdepth}{2}
+\renewcommand{\@seccntformat}[1]{\textcolor{jade}{\csname the#1\endcsname}\hspace{.7em}}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-18pt plus -4pt minus -2pt}{4pt}%
+  {\color{ink}\fontsize{17}{21}\selectfont\bfseries}}
+\renewcommand{\paragraph}[1]{\lead{#1}\ignorespaces}
+\numberwithin{equation}{section}
+% --- statements
+\newtheoremstyle{sinityplain}{9pt plus 2pt}{6pt plus 1pt}{\itshape}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\newtheoremstyle{sinityremark}{7pt plus 1pt}{5pt plus 1pt}{}{0pt}{\color{jade}\sffamily\bfseries\small}{.}{.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ {\normalfont\sffamily\small(#3)}}}
+\theoremstyle{sinityplain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{sinityremark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem*{remark}{Remark}
+\renewcommand{\qedsymbol}{\textcolor{jade}{$\blacksquare$}}
+% --- abstract, status tags
+\renewenvironment{abstract}{\par\small\lead{Abstract.}}{\par\normalsize\vspace{4pt}}
+\newcommand{\status}[1]{\textcolor{clay}{\sffamily\small#1}}
+% --- Lean names may break after an underscore
+\newcommand{\lean@break}[1]{\ifx#1\relax\else#1\ifnum`#1=95 \discretionary{}{}{}\fi\ifnum`#1=46 \discretionary{}{}{}\fi\expandafter\lean@break\fi}
+\renewcommand{\lean}[1]{\leavevmode{\ttfamily\small\expandafter\lean@break\detokenize{#1}\relax}}
+% --- standard citations and bibliography
+\DeclareRobustCommand\cite{\@ifnextchar[{\@tempswatrue\@citex}{\@tempswafalse\@citex[]}}
+\renewenvironment{thebibliography}[1]{\par\addvspace{14pt}\Needspace{6\baselineskip}\hairline\vspace{7pt}%
+  \phantomsection\pdfbookmark[1]{References}{refs}\orient{REFERENCES}\par\nobreak\small
+  \list{\@biblabel{\@arabic\c@enumiv}}{\settowidth\labelwidth{\@biblabel{#1}}\leftmargin\labelwidth\advance\leftmargin\labelsep
+  \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
+  \sloppy\sfcode`\.\@m}{\endlist}
+\makeatother
+\field{ORDERS}\shorttitle{Orders from ballots, polynomials and a shuffle}\paperdate{29 December 2026}
+\hypersetup{pdftitle={Orders from ballots, polynomials and a shuffle},pdfsubject={Majority comparisons covered by few orders, orders of the values of polynomials with coefficients 0 and 1, and the order of the recursive odd-even shuffle},pdfkeywords={majority relation, linear extension, polynomials with coefficients 0 and 1, permutation, bit reversal, shuffle, Lean}}
+\setlist[enumerate,1]{label=\textup{(\arabic*)}}
+\DeclareMathOperator{\lcm}{lcm}
+\begin{document}
+\papertitle[24]{Orders from ballots, polynomials and a shuffle}{AI systems developed the proofs, programs and text under Sinity's direction.}
+\begin{abstract}
+This paper treats three questions from MathOverflow about orders of a finite set. The first one starts with ballots that rank the same candidates. Are there always two orders that keep all unanimous comparisons and together contain every comparison that is made by at least half of the ballots? It is known that the answer is no. We give a counterexample with four ballots of nine candidates and one with $K$ ballots for every $K\ge4$, and we find the exact number of orders that are needed. Nine is the smallest possible number of candidates. The second question is whether polynomials with coefficients $0$ and $1$ and constant term $0$ can take values in all $N!$ orders at suitable real numbers $s_1,\dots,s_N$. We give explicit numbers, and bounds for the degree that is needed. The third question is how often a recursive odd-even shuffle must be repeated to restore a word of length $n$. We find all cycle lengths for $n=2^b+1$ and $n=2^b-2$. For $n=2^b+1$ and $n=2^b+2$ with odd $b\ge3$ the answer is $n-1$. We prove in Lean the results on the first question (except for the minimality of nine), the explicit numbers in the second one and the answers $n-1$ in the third one.
+\end{abstract}
+
+\section{Overview}
+Sections~\ref{b} to~\ref{s} can be read independently of each other. Each of them treats one question.
+
+\paragraph{Ballots.} Draw an edge from $x$ to $y$ if at least half of some given orders place $x$ before $y$, and a second edge if all of them do. Karo \cite{MOb} asked whether two orders can always realise all these edges, possibly together with others. The first counterexample has six orders of $14$ candidates \cite{Lb}. Theorem~\ref{b:nine} gives one with four orders of nine candidates. There is none with at most eight candidates, by a computer search. Theorem~\ref{b:general} determines how many orders are needed if they must keep all unanimous comparisons and together contain every comparison that is made by at least $h$ of $K$ orders. For every $K\ge4$ it gives a counterexample with $K$ orders. For every even $K$ it gives $K$ orders that can only be replaced by a multiple of $K$ orders.
+
+\paragraph{Polynomials.} ABB \cite{MOo} asked whether for every $N$ there are $N$ real numbers at which the values of polynomials with coefficients $0$ and $1$ and constant term $0$ occur in all $N!$ orders. The first proof that there are such numbers is in \cite{Lo}. Theorem~\ref{o:explicit} gives explicit numbers with a short proof. Theorem~\ref{o:degree} bounds the degree that is needed if the numbers are chosen well. The two bounds are far apart, and we do not know which of them is closer to the truth.
+
+\paragraph{A shuffle.} Write first the letters in odd positions of a word and then those in even positions, and rearrange both parts by the same rule. After how many repetitions does the word return? The question is from user9987 \cite{MOs}. The permutation is a truncated bit reversal (Lemma~\ref{s:reversal}). Theorems~\ref{s:plus} and~\ref{s:minus} give all cycle lengths for $n=2^b+1$ and $n=2^b-2$, and Theorem~\ref{s:two} treats $n=2^b+2$ for odd $b$. We know no formula for all $n$.
+
+\section{Covering majority comparisons by few orders}\label{b}
+\subsection{Four orders of nine candidates}
+The question is due to Karo~\cite{MOb}. The first counterexample has six orders of $14$ candidates and was given by max-otc with a proof in Lean~\cite{Lb}. Let $\pi_1,\ldots,\pi_K$ be orders of a finite set of candidates. Their \emph{multigraph} has one edge from $x$ to $y$ if $x$ precedes $y$ in at least half of the orders and two edges if this holds in all of them. A pair of orders $\pi,\rho$ has a multigraph that contains the given one if and only if
+\begin{itemize}
+\item $\pi$ and $\rho$ both contain every unanimous comparison of the given orders, and
+\item every comparison made by at least half of the given orders holds in $\pi$ or in $\rho$.
+\end{itemize}
+
+\begin{theorem}\label{b:nine}
+The multigraph of the four orders
+\[
+\begin{array}{c}
+ u_1\;u_2\;u_3\;t\;o\;v_1\;v_2\;v_3\;c\\
+ u_1\;o\;v_1\;c\;u_2\;v_2\;u_3\;t\;v_3\\
+ u_2\;o\;v_2\;c\;u_3\;v_3\;u_1\;t\;v_1\\
+ u_3\;o\;v_3\;c\;u_1\;v_1\;u_2\;t\;v_2
+\end{array}
+\]
+is not contained in the multigraph of any two orders. The same holds after adding further candidates at the end of all four orders. So there are counterexamples for every number $n\ge9$ of candidates.
+\end{theorem}
+\begin{proof}
+Indices are taken modulo 3. We write $x<y$ if $x$ precedes $y$. All four orders satisfy
+\[
+ o<c,\qquad o<v_i,\qquad u_i<v_i,\qquad u_i<t.
+\]
+Consider the following sets of comparisons for $i=1,2,3$.
+\[
+ X_i=\{u_i<o,\;v_i<c,\;t<v_{i-1}\},\qquad Y_i=\{c<u_i,\;v_{i-1}<u_i\}.
+\]
+The first order satisfies $X_1,X_2,X_3$. The order in the second line satisfies $X_1,Y_2,Y_3$, and the other two arise from it by rotation. So each of these comparisons holds in two of the four orders.
+
+Suppose that $\pi$ and $\rho$ have the two properties above. The chains
+\[
+ u_i<o<c<u_i,\qquad v_i<c<u_i<v_i,\qquad v_{i-1}<u_i<o<v_{i-1},\qquad t<v_{i-1}<u_i<t
+\]
+are impossible. Each of them consists of a unanimous comparison, a comparison from $X_i$ and one from $Y_i$. So these two comparisons cannot hold in the same order, and one of them holds only in $\pi$ and the other one only in $\rho$. The four pairs connect all five elements of $X_i\cup Y_i$. So one of the orders $\pi,\rho$ satisfies all of $X_i$ and none of $Y_i$, and the other one all of $Y_i$ and none of $X_i$. The two numbers of indices $i$ for which $\pi$ and $\rho$ satisfy $X_i$ have sum 3. One of them is 0 or 2. If it is 0, then
+\[
+ v_3<u_1<v_1<u_2<v_2<u_3<v_3 .
+\]
+If it is 2, the order satisfies $Y_i,X_{i+1},X_{i+2}$ for some $i$, and then $c<u_i<t<v_{i+1}<c$. Both are impossible.
+\end{proof}
+
+Nine is the smallest possible number of candidates, for any number of orders. This is the result of a computer search over all posets with at most eight elements, which is described at the end of this section.
+
+\subsection{The number of orders}
+\begin{theorem}\label{b:general}
+Let $1\le h\le K$.
+\begin{enumerate}
+\item For any $K$ orders, each comparison made by at least $h$ of them holds in at least one of any $K-h+1$ of them.
+\item There are $K$ orders of $2K!/h!$ candidates for which $K-h$ orders are never enough: if every one of $s$ orders contains all unanimous comparisons, and each comparison made by at least $h$ of the $K$ orders holds in at least one of the $s$ orders, then $s\ge K-h+1$.
+\item Let $h<K$. If $s$ orders contain all unanimous comparisons of the $K$ orders in part~2, and each comparison made by at least $h$ of these holds in at least $sh/K$ of the $s$ orders, then $K$ divides $s$.
+\end{enumerate}
+\end{theorem}
+
+For two orders take $h=\lceil K/2\rceil$. If $K\le3$, then $K-h+1\le2$, and any two of the given orders suffice. For $K\ge4$ we have $K-h\ge2$, so part~2 gives a counterexample to the question with $K$ orders. If $K=2h$, then part~3 says that every list of orders whose multigraph contains the given one has a length divisible by $K$. So no fixed number of orders can replace every profile, even when the majority is again taken among the new orders.
+
+\begin{proof}
+A comparison made by at least $h$ orders fails in at most $K-h$ of them. This proves part~1.
+
+\emph{Construction.} Let $J$ be a set of numbers in cyclic order and $0\le d<|J|$. The candidates are $a_v$ and $b_v$, where $v$ runs through the sequences of $d$ different elements of $J$. We define an order $\pi_i$ for each $i\in J$. For $d=0$ there is only the empty sequence, and $\pi_i$ is $b,a$. Let $d>0$. The candidates whose sequence begins with $j$ form the \emph{block} of $j$. It is a copy of the candidates for $J\setminus\{j\}$ and $d-1$. In $\pi_i$ we first list all $a_v$ in the block of $i$. Then $j$ runs through $J\setminus\{i\}$ in cyclic order after $i$, and we list each block in its own order $\pi_i$. At the end we list all $b_v$ in the block of $i$. By induction we get two facts.
+\begin{itemize}
+\item[(i)] The candidate $b_v$ precedes $a_v$ in $\pi_i$ if and only if $i$ does not occur in $v$. So this comparison is made by $|J|-d$ orders.
+\item[(ii)] Let $k$ follow $j$ in the cyclic order of $J$. Then all orders place each $a_v$ of the block of $j$ before each $b_w$ of the block of $k$. This is clear for $\pi_j$ and $\pi_k$. In all other orders the block of $j$ is listed directly before the block of $k$. We call these comparisons and the forced comparisons inside the blocks \emph{forced}. For $d=0$ there are none. Each of them places some $a_v$ before some $b_w$. So a forced comparison inside the block of $j$ also holds in $\pi_j$, which has all $a$ of this block before all $b$. By induction all forced comparisons are unanimous.
+\end{itemize}
+
+\emph{A missed block.} Let $d>0$ and let $\pi$ be any order that contains all forced comparisons. Then there is a block in which $a_v$ precedes $b_v$ in $\pi$ for all $v$. Otherwise choose a sequence $v_j$ in every block with $b_{v_j}<a_{v_j}$. If $k$ follows $j$, then $b_{v_j}<a_{v_j}<b_{v_k}$ by (ii). Going around the cycle gives a contradiction.
+
+\emph{Part 2.} We show by induction on $d$: if $s$ orders contain all forced comparisons and for each $v$ one of them has $b_v<a_v$, then $s\ge d+1$. This is clear for $d=0$. For $d>0$ the first order misses a block. The other $s-1$ orders satisfy the assumption for this block. So $s-1\ge d$. For $|J|=K$ and $d=K-h$ this is part~2 by (i).
+
+\emph{Part 3.} Let $s$ orders contain all forced comparisons, and let $c(v)$ be the number of those with $b_v<a_v$. We show by induction on $d$ that $c(v)\,|J|\le s\,(|J|-d)$ for some $v$. This is clear for $d=0$. Let $d>0$. Each order misses a block, so some block is missed by at least $s/|J|$ orders. At most $s(1-1/|J|)$ orders remain for it. By induction it contains some $v$ with $c(v)\le s\bigl(1-\frac1{|J|}\bigr)\frac{|J|-d}{|J|-1}$, as claimed. Now let $|J|=K$, $0<d=K-h$ and $c(v)\ge sh/K$ for all $v$. If a block were missed by more than $s/K$ orders, then the same computation would give some $v$ with $c(v)<sh/K$. So each of the $K$ blocks is missed by at most $s/K$ orders. As every order misses a block, each block is missed by exactly $s/K$ orders, and this number is an integer.
+\end{proof}
+
+\paragraph{The search.}
+The unanimous comparisons of a profile form a poset. If it is a disjoint union or an ordinal sum of two smaller posets, then suitable pairs of orders for the parts can be combined. If two linear extensions agree only in the relations of the poset, they contain the multigraph of every profile. For all other posets with $n\le8$ elements the program \texttt{small.py} branches over the comparisons that are made by at least half of the orders. It ends a branch only with an integer certificate, checked exactly, that the chosen comparisons cannot all be made by at least half, whatever the number of orders is. It finds no counterexample. The search is not part of the Lean proof.
+
+\section{Realising all orders by polynomials}\label{o}
+\subsection{An explicit sequence}
+Let $\mathcal P_0$ be the set of polynomials with coefficients in $\{0,1\}$ and constant term $0$. We look for numbers $s_1,\ldots,s_N$ such that the values $p(s_1),\ldots,p(s_N)$ of the polynomials $p\in\mathcal P_0$ occur in all $N!$ orders. The question whether there is such a sequence for every $N$ is due to ABB~\cite{MOo}. It was first answered by simondev-yt-bot with a proof in Lean~\cite{Lo}, which also uses numbers near $-1$. Here we use explicit numbers, and Theorem~\ref{o:degree} bounds the degrees. Orders are strict here. If two values of $p$ agree, then $p$ is not used.
+
+\begin{theorem}\label{o:explicit}
+Let $N\ge1$, $T=8N^2$ and $s_j=-1+T^{-2j}$ for $1\le j\le N$. For all integers $v_1,\ldots,v_N\in\{0,1,\ldots,N\}$ there is some $p\in\mathcal P_0$ with
+\[
+ |p(s_j)-v_j|\le\tfrac14\qquad(1\le j\le N).
+\]
+If $v_1,\ldots,v_N$ is a permutation of $1,\ldots,N$, then $p(s_1),\ldots,p(s_N)$ have the same order as $v_1,\ldots,v_N$. So all $N!$ orders occur.
+\end{theorem}
+\begin{proof}
+Let $v_0=0$ and $\delta_i=v_i-v_{i-1}$. Put
+\[
+ p(x)=\sum_{i=1}^N\sum_{h=0}^{|\delta_i|-1}x^{T^{2i-1}+2h+[\delta_i<0]} .
+\]
+The exponents of block $i$ lie between $T^{2i-1}$ and $T^{2i-1}+2N$, so all exponents are positive and different. Since $T$ is even, the powers in block $i$ have the sign of $\delta_i$ if $x<0$. Fix $j$ and let $u=T^{-2j}$, so $|s_j|=1-u$. An exponent $k$ in a block $i\le j$ satisfies $k\le2T^{2j-1}$, hence
+\[
+ 1\ge(1-u)^k\ge1-ku\ge1-\tfrac2T .
+\]
+An exponent $k$ in a block $i>j$ satisfies $k\ge T^{2j+1}$, hence $(1-u)^k\le(1+u)^{-k}\le\frac1{1+ku}\le\frac1T$. There are at most $N^2$ exponents. So $p(s_j)$ differs from $\sum_{i\le j}\delta_i=v_j$ by at most $N^2\cdot\frac2T=\frac14$.
+\end{proof}
+
+\subsection{Other sequences}
+Let $s_1<\cdots<s_N$. If all orders occur, then $|s_1|>|s_2|>\cdots>|s_N|$, and so at most the last number is not negative. Indeed, if $i<j$ and $|s_i|\le|s_j|$, then $s_j>0$ and $p(s_i)\le p(|s_i|)\le p(s_j)$ for all $p\in\mathcal P_0$. This condition is not sufficient. For the numbers $-4^{-i}$ with $i=1,\ldots,N$ only two orders occur. For let $m$ be the smallest exponent of $p$. Then $p(-q)=(-q)^m(1+\eta)$ with $|\eta|\le\frac q{1-q}\le\frac13$ for $q\le\frac14$, so $|p|$ decreases along the sequence and the sign is that of $(-1)^m$. The next statement shows that the property is common near $-1$.
+
+\begin{proposition}
+Let $u_1,\ldots,u_N$ be different real numbers. If $\varepsilon>0$ is small enough, then all $N!$ orders occur for the sequence $s_i=-1+\varepsilon u_i$.
+\end{proposition}
+\begin{proof}
+Let $v\in\mathbb R^N$ be a vector with different entries. The matrix with the entries $e^{-ju_i}$ for $1\le i,j\le N$ is invertible (Vandermonde). So $v_i=\sum_jc_je^{-ju_i}$ with real $c_j$. Choose an integer $M$ and let $m_j=\lfloor M|c_j|\rfloor$. For every $j$ take $m_j$ successive exponents of the same parity, beginning at one of the first two integers after $j/\varepsilon$, which are even if $c_j>0$ and odd if $c_j<0$. For small $\varepsilon$ all these exponents are different. Let $p_\varepsilon$ be the sum of the powers with these exponents. Since $(1-\varepsilon u_i)^{j/\varepsilon+O(1)}\to e^{-ju_i}$ as $\varepsilon\to0$, the value $p_\varepsilon(s_i)$ converges to $\sum_j\pm m_je^{-ju_i}$ with the sign of $c_j$. This limit differs from $Mv_i$ by at most $\sum_je^{-ju_i}$. For large $M$ the limits have the order of $v$. Then the same is true for $p_\varepsilon(s_i)$ if $\varepsilon$ is small. Apply this to one vector $v$ for each of the $N!$ orders.
+\end{proof}
+
+\subsection{The degree}
+Let $D(N)$ be the least $d$ such that for suitable real numbers $s_1,\ldots,s_N$ all $N!$ orders occur with polynomials $p\in\mathcal P_0$ of degree at most $d$. Theorem~\ref{o:explicit} gives $D(N)\le(8N^2)^{2N}$.
+
+\begin{theorem}\label{o:degree}
+There is a constant $c>0$ with
+\[
+ \frac{cN^2}{\log N}\le D(N)\le\exp\bigl(2\pi\sqrt N+O(\log N)\bigr)\qquad(N\ge2).
+\]
+\end{theorem}
+\begin{proof}[Proof of the lower bound]
+Let $s_1<\cdots<s_N$ have the property with degree $d$. Take $p\in\mathcal P_0$ of degree at most $d$ with $p(s_1)<p(s_2)>p(s_3)<\cdots$. Then the derivative $p'$ takes values of alternating signs in the intervals $(s_1,s_2),(s_2,s_3),\ldots$ and has at least $N-2$ different real zeros. Since $p'>0$ on the positive numbers, at least $N-3$ of them are negative. The coefficients of $p'$ that are not $0$ lie between $1$ and $d$, and their sum is at most $d^2$. By the theorem of Erd\H os and Tur\'an~\cite{ET}, a polynomial of degree at most $d$ with first and last nonzero coefficients $a$ and $b$ and with sum $L$ of the absolute values of all coefficients has at most $16\sqrt{d\log(L/\sqrt{|ab|})}$ zeros on a ray from the origin. Hence $N-3\le16\sqrt{2d\log d}$.
+\end{proof}
+\begin{proof}[Proof of the upper bound]
+Let $\delta=\pi/\sqrt N$, let $\Lambda>0$, and put $\varepsilon_i=e^{-\Lambda-i\delta}$, $q_i=1-\varepsilon_i$, $s_i=-q_i$ for $1\le i\le N$. We assume $\varepsilon_1\le\frac12$.
+
+\emph{Interpolation.} For $1\le i\le N$ let
+\[
+ B_i(z)=z\,\frac{\sqrt{1-q_i^2}}{1-q_iz}\prod_{j\ne i}\frac{z-q_j}{1-q_jz}=\sum_{k\ge1}b_i(k)z^k .
+\]
+The factors of the product have absolute value 1 on the unit circle. So $\sum_kb_i(k)^2$ is the sum of the squares of the coefficients of $\sqrt{1-q_i^2}/(1-q_iz)$, which is $1$. In particular $|b_i(k)|\le1$. We have $B_i(q_j)=0$ for $j\ne i$. Moreover
+\[
+ \frac{|q_i-q_j|}{1-q_iq_j}=\frac{|\varepsilon_i-\varepsilon_j|}{\varepsilon_i+\varepsilon_j-\varepsilon_i\varepsilon_j}\ge\tanh\frac{|i-j|\delta}2 .
+\]
+The function $-\log\tanh\frac x2=2\sum_{n\text{ odd}}\frac{e^{-nx}}n$ is decreasing and has the integral $\frac{\pi^2}4$ over $x>0$. Therefore
+\[
+ |B_i(q_i)|\ge\frac{q_i}{\sqrt{2\varepsilon_i}}\exp\Bigl(-\frac2\delta\cdot\frac{\pi^2}4\Bigr)\ge\frac1{\sqrt8}\exp\Bigl(\frac\Lambda2-\frac{\pi^2}{2\delta}\Bigr).
+\]
+Choose $\Lambda=\frac{\pi^2}\delta+2\log\bigl(\sqrt8\cdot2N^2(N+1)\bigr)$. Then $|B_i(q_i)|\ge2N^2(N+1)$ for all $i$.
+
+\emph{Real coefficients.} Let $r_1,\ldots,r_N$ be a permutation of $1,\ldots,N$ and $y_i=2(N+1)r_i$. The numbers $c(k)=\sum_iy_ib_i(k)/B_i(q_i)$ satisfy $|c(k)|\le1$ and $\sum_kc(k)q_i^k=y_i$. So $c'(k)=\frac12\bigl(1+(-1)^kc(k)\bigr)$ lies in $[0,1]$ and
+\[
+ \sum_{k\ge1}c'(k)s_i^k=\frac12\sum_{k\ge1}(-q_i)^k+\frac{y_i}2=(N+1)r_i-\frac{q_i}{2(1+q_i)} .
+\]
+Let $d$ be the least integer with $d\ge\varepsilon_N^{-1}\log(8/\varepsilon_N)$. The terms with $k>d$ have a sum of absolute value at most $(1-\varepsilon_N)^d/\varepsilon_N\le\frac18$. So the vector $c'=(c'(1),\ldots,c'(d))\in[0,1]^d$ gives values that differ from $(N+1)r_i$ by at most $\frac38$.
+
+\emph{Rounding.} Consider all vectors in $[0,1]^d$ that give the same $N$ values as $c'$. They form a polytope. At an extreme point of it at most $N$ coordinates are different from $0$ and $1$, because otherwise there is a nonzero vector supported on these coordinates that does not change the $N$ values. Round these coordinates to the nearest integer. This changes each value by at most $\frac N2$. We get a polynomial $p\in\mathcal P_0$ of degree at most $d$ with
+\[
+ |p(s_i)-(N+1)r_i|\le\frac N2+\frac38<\frac{N+1}2 .
+\]
+So $p(s_1),\ldots,p(s_N)$ have the order of $r_1,\ldots,r_N$. Finally $\varepsilon_N^{-1}=e^{\Lambda+N\delta}$ and $\frac{\pi^2}\delta+N\delta=2\pi\sqrt N$. So $d=\exp(2\pi\sqrt N+O(\log N))$.
+\end{proof}
+
+We do not know which of the bounds in Theorem~\ref{o:degree} is closer to the truth. Clearly $D(2)=2$, and a computer search gave $D(3)\le5$ and $D(4)\le10$. Examples for the last two bounds are the sequences $-1.3,\,-0.9,\,-0.4$ and $-1.21,\,-0.97,\,-0.58,\,0.18$.
+
+\section{Iterating the recursive odd-even shuffle}\label{s}
+\subsection{The permutation}
+The question is due to user9987~\cite{MOs}, who found the orders 1, 1, 2, 2, 3, 4, 2, 2, 8, 9, 12, 28, 8, 42 for $n=1,\ldots,14$. We number the letters from 0. So the word $s_0s_1\cdots s_{n-1}$ is mapped to the rearranged word of $s_0s_2s_4\cdots$ followed by that of $s_1s_3s_5\cdots$. Let $s_{P_n(j)}$ be the letter at position $j$ of the result. After $t$ steps it is $s_{P_n^t(j)}$. For distinct letters the word returns for the first time after a number of steps equal to the least common multiple of the cycle lengths of $P_n$. Let $R_b(x)$ be the number obtained from $0\le x<2^b$ by reversing its $b$ binary digits.
+
+\begin{lemma}\label{s:reversal}
+Let $n\le2^b$. If all numbers that are at least $n$ are deleted from the sequence $R_b(0),\ldots,R_b(2^b-1)$, then the sequence $P_n(0),\ldots,P_n(n-1)$ remains. For $n\ge3$ the permutation $P_n$ has order two if and only if $n=2^b$ or $n=2^b-1$ for some $b$.
+\end{lemma}
+\begin{proof}
+The rearrangement sorts the positions by the lowest binary digit, then each part by the next digit, and so on. This is the order of the numbers with reversed digits. Now let $2^{b-1}<n\le2^b$. If $n=2^b$, then $P_n=R_b$. If $n=2^b-1$, then only the last number is deleted. Both are involutions different from the identity. Conversely $P_n(1)=R_b(1)=2^{b-1}$, and $P_n(\lceil n/2\rceil)=1$ because the letter $s_1$ follows the $\lceil n/2\rceil$ letters with even numbers. If $P_n$ is an involution, then $2^{b-1}=\lceil n/2\rceil$.
+\end{proof}
+
+The lemma gives the order for every $n$ in linear time. We know no formula for all $n$.
+
+\subsection{Lengths \texorpdfstring{$2^b+1$ and $2^b-2$}{2\^{}b+1 and 2\^{}b-2}}
+Let $f_b(x)=R_b(x)+1$ modulo $2^b$. For $b\ge2$ we write $(\alpha,y,\beta)$ for the number $\alpha+2y+2^{b-1}\beta$, where $\alpha,\beta\in\{0,1\}$ and $0\le y<2^{b-2}$. Then $R_b(\alpha,y,\beta)=(\beta,R_{b-2}(y),\alpha)$.
+
+\begin{theorem}\label{s:plus}
+Let $n=2^b+1$. Then $P_n(0)=0$, and the cycles of $P_n$ on the other numbers have the same lengths as the cycles of $f_b$.
+\begin{enumerate}
+\item If $b$ is odd, there is one cycle of length $2^b$. So the order is $n-1$.
+\item If $b=2m$ with $m\ge2$, there are $2^{m-2}$ cycles of length $2^m$, one of length $2^{m+1}-3$, one of length $2^{m+1}-1$, and $2^i$ cycles of length $2^{m+2}-12\cdot2^i$ for each $0\le i\le m-3$. So the order is
+\[
+ 2^m\lcm\bigl(2^{m+1}-1,\;2^j-3\ (3\le j\le m+1)\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Put $N=2^b$. By Lemma~\ref{s:reversal} with $b+1$ digits, the even numbers $2i$ contribute $R_b(i)$, and among the odd numbers only 1 contributes an entry, namely $N$. So $P_n$ is the sequence $0,N,R_b(1),R_b(2),\ldots,R_b(N-1)$. On $\{1,\ldots,N\}$, with $N$ regarded as 0 modulo $N$, this is the map $x\mapsto R_b(x-1)$. It is conjugate to $f_b$.
+
+Let $b\ge3$, $M=2^{b-2}$ and $g=f_{b-2}$. The map $f_b$ acts as follows.
+\[
+ (\alpha,y,0)\mapsto(1,R_{b-2}(y),\alpha),\qquad
+ (\alpha,y,1)\mapsto(0,g(y),\alpha)\ \text{ or }\ (0,0,1-\alpha)\text{ if }y=M-1 .
+\]
+Follow a number $(0,y,0)$. It goes to $(1,R_{b-2}(y),0)$ and then to $(1,y,1)$. If $y=M-1$ the next number is $(0,0,0)$. Otherwise it is $(0,g(y),1)$. If $g(y)\ne M-1$, then $(0,g^2(y),0)$ follows. If $g(y)=M-1$, then $(0,0,1)$ and $(0,1',0)$ follow with $1'=g(0)$. So every cycle meets the numbers $(0,y,0)$. Number the cycle of $g$ through $M-1$ as $z_0=M-1$, $z_1=0$, $z_2,\ldots$ modulo its length $l$. The first return to the numbers $(0,y,0)$ acts on this cycle as
+\[
+ z_0\mapsto z_1\text{ in 3 steps},\qquad z_{-1}\mapsto z_2\text{ in 5 steps},\qquad z_i\mapsto z_{i+2}\text{ in 4 steps otherwise,}
+\]
+and as $g^2$ in 4 steps on the other cycles. The number $-1=(1,M-1,1)$ of $f_b$ lies on the path that starts at $z_0$.
+
+A cycle of $g$ of length $l'$ without $M-1$ thus gives one cycle of length $4l'$ if $l'$ is odd, and two of length $2l'$ if $l'$ is even. If $l$ is even, the return map runs through $z_0,z_1,z_3,\ldots,z_{l-1},z_2,z_4,\ldots,z_{l-2}$ and back to $z_0$. This gives one cycle of length $4(l-2)+3+5=4l$, and it contains $-1$. If $l>1$ is odd, there are two cycles. One runs through $z_0,z_1,z_3,\ldots,z_{l-2}$, contains $-1$ and has length $2l+1$. The other one runs through $z_2,z_4,\ldots,z_{l-1}$ and has length $2l-1$.
+
+For $b=1$ the map $f_1$ is one cycle of length 2. By induction $f_b$ is one cycle for odd $b$. For $b=2$ there are the cycle $0,1,3$ and the fixed point 2. By induction on $m$ the cycle through $-1$ for $b=2m$ has length $2^{m+1}-1$. In each step it produces a further cycle of length $2^{m+1}-3$. This is odd, so in the next steps it turns into one cycle of length $4(2^{m+1}-3)$ and then into $2^i$ cycles of length $2^i\cdot4(2^{m+1}-3)$. The fixed point turns into $2^{m-2}$ cycles of length $2^m$. This is the list in the theorem. Its order follows from $2^{m+2}-12\cdot2^i=2^{i+2}(2^{m-i}-3)$.
+\end{proof}
+
+\begin{theorem}\label{s:minus}
+Let $b\ge3$ and $n=2^b-2$. The cycles of $P_n$ are those of the involution $R_{b-2}$, one cycle of length $3l$ for each cycle of $f_{b-2}$ of length $l$ that does not contain $-1$, and one of length $3l-2$ for the cycle that contains $-1$. If $b$ is odd, then the order is $3\cdot2^{b-2}-2$.
+\end{theorem}
+\begin{proof}
+Put $N=2^b$ and $M=2^{b-2}$. The entries $N-2$ and $N-1$ are deleted from the positions $N/2-1$ and $N-1$. So $P_n(x)=R_b(x)$ for $x<N/2-1$ and $P_n(x)=R_b(x+1)$ for $N/2-1\le x\le N-3$. The numbers $(0,y,0)$ are permuted by $R_{b-2}$. For $y\ne M-1$ we get
+\[
+ (1,y,0)\mapsto(0,R_{b-2}(y),1)\mapsto(1,y,1)\mapsto(1,R_{b-2}(y+1),0),
+\]
+and $(1,M-1,0)=N/2-1$ is mapped to $R_b(N/2)=1=(1,0,0)$. So the first return to the numbers $(1,y,0)$ is $y\mapsto R_{b-2}(y+1)$ modulo $M$, in three steps or, for $y=M-1$, in one step. This map is conjugate to $f_{b-2}$ by $R_{b-2}$, which fixes $M-1$. For odd $b$ use Theorem~\ref{s:plus}. The length $3\cdot2^{b-2}-2$ is even.
+\end{proof}
+
+For example, the orders for $n=17$, 65 and 257 are 140, 1560 and 934960, but only 32, 128 and 512 for $n=33$, 129 and 513. For $n=30$ and 126 the orders are 22 and 94.
+
+\subsection{Lengths \texorpdfstring{$2^b+2$}{2\^{}b+2}}
+\begin{theorem}\label{s:two}
+If $b\ge3$ is odd and $n=2^b+2$, then $P_n$ has the fixed point 0 and one cycle of length $n-1$.
+\end{theorem}
+\begin{proof}
+The case $b=3$ is checked directly. The cycle is $1,8,3,2,4,6,9,7,5$. Let $b\ge5$, $N=2^b$ and $M=2^{b-2}$. As in the proof of Theorem~\ref{s:plus}, $P_n$ is the sequence
+\[
+ 0,\;N,\;R_b(1),\ldots,R_b(N/2),\;N+1,\;R_b(N/2+1),\ldots,R_b(N-1).
+\]
+Remove $N+1$ from its cycle. It lies between $N/2+2$ and $R_b(N-1)=N-1$. We get the permutation $R_b\circ u$ of $\{1,\ldots,N\}$, where $N$ is regarded as 0 in the values, $u(x)=x-1$ for $x\le N/2+1$, $u(N/2+2)=N-1$ and $u(x)=x-2$ for larger $x$. We show that the conjugate map $G=u\circ R_b$ on $\{0,\ldots,N-1\}$ is one cycle. Here $u(0)$ means $u(N)=N-2$.
+
+Put $R=R_{b-2}$ and $h(y)=R(y)-1$ modulo $M$. Then $h$ is the inverse of $y\mapsto R(y+1)$, so it is one cycle of length $M$ by Theorem~\ref{s:plus}. The map $G$ acts by
+\[
+\begin{aligned}
+ (0,y,0)&\mapsto(1,h(y),0)\quad(y\ne0),&(0,0,0)&\mapsto(0,M-1,1),\\
+ (0,y,1)&\mapsto(0,R(y),0),\\
+ (1,y,0)&\mapsto(0,h(y),1)\quad(y\ne0,M/2),&(1,0,0)&\mapsto(1,M-1,0),\\
+ &&(1,M/2,0)&\mapsto(1,M-1,1),\\
+ (1,y,1)&\mapsto(1,h(y),1)\quad(y\ne0),&(1,0,1)&\mapsto(0,0,1).
+\end{aligned}
+\]
+From $(1,M-1,1)$ the map runs through all $(1,y,1)$, since $h(0)=M-1$ and $h$ is one cycle. So every cycle of $G$ meets the numbers $(0,y,0)$. The first return to them is $y\mapsto Rh^2(y)$ except that
+\[
+ 0\mapsto M-1,\qquad M/2\mapsto M/2-1 .
+\]
+The value for $y=M/2+1$, where the long run occurs, is $0=Rh^2(M/2+1)$. Since $Rh^2(0)=M/2-1$ and $Rh^2(M/2)=M-1$, the return map is $W=Rh^2$ with two values exchanged. It is one cycle if $W$ has exactly two cycles, one through 0 and the other one through $M/2$.
+
+Let $\varphi(y)=R(y)+1$ and $E(y)=R(y)+2$ modulo $M$. Then $\varphi W\varphi^{-1}=E^{-1}$, $\varphi(0)=1$ and $\varphi(M/2)=2$. We therefore study $E$ on numbers with $c=b-2$ digits, where $c\ge3$ is odd. Put $K=2^{c-2}$. Here
+\[
+ E(\alpha,y,\beta)=(\beta,f_{c-2}(y),\alpha)\ \text{ or }\ (\beta,0,1-\alpha)\text{ if }y=K-1 .
+\]
+The middle part runs through the single cycle of $f_{c-2}$, whose length $K$ is even and which contains $K-1$, 0, 1 in this order. Start with $y=1$. After $K-2$ steps we reach $y=K-1$ with the same outer digits $(\alpha,\beta)$. The next two steps give $(\beta,1-\alpha)$ and $(1-\alpha,\beta)$ at $y=1$. So $E$ has two cycles, which are distinguished by the digit $\beta$ at $y=1$. The number $2=(0,1,0)$ has $\beta=0$, and $E(1)=E(1,0,0)=(0,1,1)$ has $\beta=1$. Hence 1 and 2 lie in different cycles.
+\end{proof}
+
+For $3\le n<1500$ there are only four other numbers for which $P_n$ has a cycle of length $n-1$, namely 21, 133, 135 and 522.
+
+\section{What is verified}
+The files \texttt{Ballots.lean}, \texttt{Orders.lean} and \texttt{Shuffle.lean} in the directory \texttt{lean} next to this text contain proofs in Lean~4.37.1. They need only its core library and use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. They prove the following statements completely, including the number of candidates in Theorem~\ref{b:general} and the bound $(8N^2)^{2N}$ for the degree.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{64mm}>{\raggedright\arraybackslash}p{84mm}@{}}\toprule
+Statement&Lean declaration\\\midrule
+Theorem~\ref{b:nine}, for nine or more candidates&\lean{Ballots.no_two_nine}, \lean{Ballots.no_two_ge}\\
+Theorem~\ref{b:general}, part 1&\lean{Ballots.enough}\\
+Theorem~\ref{b:general}, parts 2 and 3&\lean{Ballots.general}, \lean{Ballots.fall_mul}\\
+Of at most three orders two suffice&\lean{Ballots.two_of_three}\\
+A counterexample with $K$ orders, $K\ge4$&\lean{Ballots.no_two}\\
+$K$ orders that need a multiple of $K$, $K$ even&\lean{Ballots.minimal}\\
+Theorem~\ref{o:explicit}, with the degree bound&\lean{Orders.approx}, \lean{Orders.explicit}\\
+Suitable numbers exist for every $N$&\lean{Orders.all_orders}\\
+Lemma~\ref{s:reversal}, with the lengths of order two&\lean{Shuffle.truncated}, \lean{Shuffle.order_two}\\
+Theorem~\ref{s:plus}, part 1&\lean{Shuffle.cycle_plus_one}, \lean{Shuffle.order_plus_one}\\
+Theorem~\ref{s:plus}, part 2, the order&\lean{Shuffle.order_plus_one_even}\\
+Theorem~\ref{s:minus}, the order for odd $b$&\lean{Shuffle.order_minus_two}\\
+Theorem~\ref{s:two}&\lean{Shuffle.cycle_plus_two}, \lean{Shuffle.order_plus_two}\\\bottomrule
+\end{tabular}
+\end{center}
+In \texttt{Ballots.lean} an order is a permutation of $1,\dots,n$ or of $0,\dots,n-1$, and \lean{edges} counts the edges of the multigraph. In \texttt{Orders.lean} the polynomial \texttt{poly a d} is $\sum_{k=1}^da_kx^k$, and \lean{node} is the sequence of Theorem~\ref{o:explicit}. In \texttt{Shuffle.lean} the list \texttt{iter shuffle t s} is the result of $t$ steps, and the theorems say for which $t$ it is equal to \texttt{s}, for every list \texttt{s} of $n$ distinct letters.
+
+All other statements have written proofs, for example the lists of all cycles in Theorems~\ref{s:plus} and~\ref{s:minus}. The minimality of nine, the bounds for $D(3)$ and $D(4)$, and the list of lengths at the end of Section~\ref{s} are results of computer calculations. The programs are in the directory \texttt{programs}. They need only the standard library of Python, except for \texttt{small.py}, which also uses NumPy and SciPy.
+\begin{itemize}
+\item \texttt{small.py} searches for counterexamples with at most eight candidates, see \texttt{small.txt}.
+\item \texttt{ballots.py} goes through all $6624$ orders that keep the unanimous comparisons of Theorem~\ref{b:nine} and tests the construction in the proof of Theorem~\ref{b:general} for $K\le5$.
+\item \texttt{orders.py} evaluates the polynomials of Theorem~\ref{o:explicit} for $N\le5$, confirms the bounds for $D(2)$, $D(3)$ and $D(4)$ and tests estimates in the proof of Theorem~\ref{o:degree}.
+\item \texttt{shuffle.py} confirms Lemma~\ref{s:reversal} and the list at the end of Section~\ref{s} for $n<1500$, and all cycle lengths in Theorems~\ref{s:plus} to~\ref{s:two} for $b\le15$.
+\end{itemize}
+
+\provenance{AI systems developed the arguments, the programs, the formal proofs and the text under Sinity's direction. The proofs were checked by AI systems and have had no independent human review. Literature searches on 28 December 2026 were not exhaustive, and we make no claim of priority. Text CC BY 4.0, programs and Lean files Apache 2.0.}
+
+\small\enlargethispage{2\baselineskip}
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{MOo} ABB, \href{https://mathoverflow.net/questions/490705}{On the coverage of permutations by argsort of polynomial evaluations}, MathOverflow 490705 (2025).
+\bibitem{ET} P. Erd\H os and P. Tur\'an, On the distribution of roots of polynomials, \emph{Ann. of Math.} 51 (1950), 105--119.
+\bibitem{MOb} Karo, \href{https://mathoverflow.net/questions/481671}{Realized graph of majority of permutations}, MathOverflow 481671 (2024). An earlier version is \href{https://math.stackexchange.com/questions/4940345}{Mathematics Stack Exchange 4940345}.
+\bibitem{Lb} max-otc, \href{https://lefttosolve.com/p/mo-481671}{Lean refutation for MathOverflow 481671}, Left to Solve, 28 November 2026.
+\bibitem{Lo} simondev-yt-bot, \href{https://lefttosolve.com/p/mo-490705}{Lean proof for MathOverflow 490705}, Left to Solve, 6 December 2026.
+\bibitem{MOs} user9987, \href{https://mathoverflow.net/questions/92083}{Permutation function repeated application}, MathOverflow 92083 (2012).
+\end{thebibliography}
+\end{document}

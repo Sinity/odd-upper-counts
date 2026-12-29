@@ -208,7 +208,7 @@
   \itemsep2pt\parsep0pt\@openbib@code\usecounter{enumiv}\let\p@enumiv\@empty\renewcommand\theenumiv{\@arabic\c@enumiv}}%
   \sloppy\sfcode`\.\@m}{\endlist}
 \makeatother
-\field{DESCENT SETS}\shorttitle{How often is a descent statistic odd?}\paperdate{28 December 2026}
+\field{DESCENT SETS}\shorttitle{How often is a descent statistic odd?}\version{Version 2}\paperdate{29 December 2026}
 \hypersetup{pdftitle={How often is a descent statistic odd?},pdfsubject={Parity and residues of descent set statistics and Euler characteristics of induced subcomplexes},pdfkeywords={descent set, parity, multinomial coefficient, cyclotomic factor, Euler characteristic, induced subcomplex, entropy, Lean}}
 \newcommand{\E}{\mathbb E}
 \renewcommand{\P}{\mathbb P}
@@ -216,10 +216,13 @@
 \newcommand{\sm}{\setminus}
 \newcommand{\floor}[1]{\lfloor#1\rfloor}
 \newcommand{\des}{\operatorname{des}}
+\newcommand{\h}{\mathbf h}
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\tr}{tr}
 \begin{document}
 \papertitle[24]{How often is a descent statistic odd?}{AI systems developed the proofs, programs and text under Sinity's direction.}
 \begin{abstract}
-Let $\beta_n(S)$ be the number of permutations of $1,\dots,n$ with descent set $S$. The proportion of sets $S$ for which it is odd depends only on the number $k$ of ones in the binary expansion of $n$. We show that it differs from $\frac12$ by at most $2^{-c\sqrt{N/k^3}}$ with $N=\binom k{\floor{k/2}}$, which is doubly exponential in $k$, and we give two exact procedures. The reduction to digits extends to all prime powers. With it we explain two cyclotomic factors of the descent set polynomial at $n=14$ that Ehrenborg and Fox left open: among all $n$ with at most three ones the factor $\Phi_4$ occurs exactly for $n=2^h\ge4$ and $n=14\cdot2^h$. Modulo two $\beta_n(S)$ is a reduced Euler characteristic of an induced subcomplex. For general complexes we give tests that decide in several classes whether exactly half of the induced subcomplexes have odd Euler characteristic. Finally we consider the parity of the number of descents: for fillings of two rows even numbers always win, and we find the exact difference.
+Let $\beta_n(S)$ be the number of permutations of $1,\dots,n$ with descent set $S$. The proportion of sets $S$ for which it is odd depends only on the number $k$ of ones in the binary expansion of $n$. We show that it differs from $\frac12$ by at most $2^{-c\sqrt{N/k^3}}$ with $N=\binom k{\floor{k/2}}$, which is doubly exponential in $k$, and we give two exact procedures. The reduction to digits extends to all prime powers. With it we explain two cyclotomic factors of the descent set polynomial at $n=14$ that Ehrenborg and Fox left open: among all $n$ with at most three ones the factor $\Phi_4$ occurs exactly for $n=2^h\ge4$ and $n=14\cdot2^h$. Modulo two $\beta_n(S)$ is a reduced Euler characteristic of an induced subcomplex. For general complexes we give tests that decide in several classes whether exactly half of the induced subcomplexes have odd Euler characteristic. Finally we consider the parity of the number of descents in fillings of several rows. For an even number of rows even numbers always win, for an odd number of rows the difference vanishes or alternates in sign. We also treat columns of arbitrary heights, and for two rows we find the exact difference.
 \end{abstract}
 
 \section{Results}
@@ -233,7 +236,7 @@ A cyclotomic factor of $Q_n$ expresses a balance of the residues of $\beta_n(S)$
 \item Let $f(n)$ be the number of $S$ for which $\beta_n(S)$ is odd. The proportion $f(n)/2^{n-1}$ depends only on the number $k$ of ones in the binary expansion of $n$. It is $1$ for $k=1$ and $\frac12$ for $k=2,3$, and the values for $k=4,5$ are in \cite{CEPR}. Stanley \cite{MOs} asked for a formula or a recurrence.
 \item Ehrenborg and Fox \cite[Section~10]{EF} found the factors $\Phi_4$ and $\Phi_{28}$ of $Q_{14}$ in their table, which ends at $n=23$, and asked for an explanation. Four is not squarefree, so the Chinese remainder theorem does not help.
 \item Modulo two $\beta_n(S)$ is the reduced Euler characteristic of an induced subcomplex $\Delta[S]$ of a simplicial complex \cite[Theorem~3.2]{EF}. In the same section Ehrenborg and Fox ask for a classification of the complexes for which exactly half of the induced subcomplexes have odd Euler characteristic. We call such complexes \emph{balanced}.
-\item Is the \emph{number} of descents more often even or odd? For permutations this is classical. For two rows it was asked in \cite{MOc}.
+\item Is the \emph{number} of descents more often even or odd? For permutations this is classical. For two rows it was asked in \cite{MOc}, together with a pairing that explains the answer.
 \end{itemize}
 
 \subsection{Almost exactly half}
@@ -299,21 +302,24 @@ Three subdivisions of one edge of $G$ do not change whether $D(G)$ is balanced. 
 In a loose chain or cycle consecutive triangles share one vertex, and all other pairs are disjoint. Let $\Delta_k$ be the complex of all chains of nonempty proper subsets of a set with $k$ elements, the barycentric subdivision of the boundary of a simplex. By Corollary~\ref{c:mod2} we have $W(\Delta_k)=-2^{2^k-2}B_k$. So $\Delta_2$ and $\Delta_3$ are balanced, and Theorem~\ref{t:half} says that $\Delta_k$ is very nearly balanced for large~$k$.
 
 \subsection{The number of descents}
-For permutations the classical series $\sum_{n\ge0}\sum_\sigma(-1)^{\des\sigma}t^n/n!=1+\tanh t$ shows that even and odd numbers of descents are equally frequent for even $n$, and that the sign of the difference alternates for odd $n$. Now fill two rows of $N$ columns bijectively with $1,\dots,2N$. A \emph{descent} is a pair of entries in consecutive columns with the larger one on the left. All four comparisons between two consecutive columns count. Let $D_N$ be the number of fillings with an even number of descents minus the number of those with an odd number, and $D_0=1$.
+For permutations the classical series $\sum_{n\ge0}\sum_\sigma(-1)^{\des\sigma}t^n/n!=1+\tanh t$ shows that even and odd numbers of descents are equally frequent for even $n$, and that the sign of the difference alternates for odd $n$. Now fill $h$ rows and $N\ge1$ columns bijectively with $1,\dots,hN$. A \emph{descent} is a pair of entries in consecutive columns with the larger one on the left. All $h^2$ comparisons between two consecutive columns count. Let $D_{h,N}$ be the number of fillings with an even number of descents minus the number of those with an odd number. For two rows write $D_N=D_{2,N}$, and $D_0=1$.
 \begin{theorem}\label{t:rows}
-With $x=\sqrt2\,t$ we have
+\begin{enumerate}
+\item If $h$ is even, then $D_{h,N}>0$ for every $N$. If $h$ is odd, then $D_{h,N}=0$ for even $N$, and $(-1)^jD_{h,N}>0$ for $N=2j+1$.
+\item With $x=\sqrt2\,t$ we have
 \[
  \sum_{N\ge0}D_N\frac{t^{2N}}{(2N)!}=\frac{\cosh x}{\cosh x-(x/2)\sinh x}.
 \]
-In particular $D_N>0$ for every $N$. If $\kappa$ is the positive solution of $\kappa\tanh\kappa=2$, then
+If $\kappa$ is the positive solution of $\kappa\tanh\kappa=2$, then
 \[
  \frac{D_N}{(2N)!}\sim\frac4{\kappa^2-2}\Bigl(\frac2{\kappa^2}\Bigr)^N ,\qquad \kappa\approx2.0653,\quad \frac2{\kappa^2}\approx0.4689 .
 \]
+\end{enumerate}
 \end{theorem}
-The values for $N=1,\dots,6$ are 2, 8, 144, 3200, 152320 and 8672256. Section~\ref{s:rows} also gives an injection from the odd to the even fillings that can be computed in polynomial time.
+The values of $D_N$ for $N=1,\dots,6$ are 2, 8, 144, 3200, 152320 and 8672256. The proof of~(a) gives more. If $h$ is even, a simple rule pairs every filling having an odd number of descents with one having an even number. For columns of arbitrary heights Theorem~\ref{t:vanish} decides when the difference vanishes, and Theorem~\ref{t:gf} gives all generating functions.
 
 \subsection{Earlier work}
-The dependence on $k$, the values for $k\le5$ and many cyclotomic factors are due to \cite{CEPR}. The description by chains modulo two is in \cite[Section~2]{CEPR} and, as an Euler characteristic, in \cite[Theorem~3.2]{EF}. Tikhomirov \cite{MOt} had an exact procedure of a kind similar to ours. For odd primes $p$ and even powers of $\beta_n$, Corollary~\ref{c:power} with $r=1$ is \cite[Theorem~3.2]{EH}. New here are Theorem~\ref{t:half}, the procedures, Theorem~\ref{t:blocks} for $r\ge2$, the lengths $14\cdot2^h$, the tests for complexes and Theorem~\ref{t:rows}, as far as we know. For related work on subdivision and independence complexes see \cite{C}. The question about two rows is WunderNatur's \cite{MOc}. A comment by Per Alexandersson there concerns two columns of arbitrary height. Transposing changes which entries are compared.
+The dependence on $k$, the values for $k\le5$ and many cyclotomic factors are due to \cite{CEPR}. The description by chains modulo two is in \cite[Section~2]{CEPR} and, as an Euler characteristic, in \cite[Theorem~3.2]{EF}. Tikhomirov \cite{MOt} had an exact procedure of a kind similar to ours. For odd primes $p$ and even powers of $\beta_n$, Corollary~\ref{c:power} with $r=1$ is \cite[Theorem~3.2]{EH}. New here are Theorem~\ref{t:half}, the procedures, Theorem~\ref{t:blocks} for $r\ge2$, the lengths $14\cdot2^h$, the tests for complexes and the results on fillings except Theorem~\ref{t:pair}, as far as we know. The identity behind that theorem is due to Celano, Sieger and Spiro \cite{CSS}, and Theorem~\ref{t:rows}(a) follows from it quickly. For related work on subdivision and independence complexes see \cite{C}. The question about two rows is WunderNatur's \cite{MOc}. A comment by Per Alexandersson there concerns two columns of arbitrary height.
 
 \section{Descent statistics as weighted chains}\label{s:chains}
 \subsection{Signed counts}
@@ -619,9 +625,100 @@ At the root use $H(0)$, and multiply over the components. Theorem~\ref{t:complex
 
 These results settle the listed classes. A simple classification of all complexes remains open. The homotopy type alone does not decide: a filled triangle and a loose chain of three filled triangles are both contractible, and only the second is balanced.
 
-\section{Fillings with two rows}\label{s:rows}
-\subsection{Chords}
-We prove Theorem~\ref{t:rows}. Take the ranks of $2N$ independent uniform points on a circle of circumference one, measured clockwise from a fixed cut, and join the two points of each column by a chord. Consider the boundary between two columns. A left entry is the larger one in an odd number of comparisons exactly if it lies between the two right entries. So the number of descents at this boundary is odd exactly if the four endpoints alternate on the circle, that is, if the chords cross. This does not depend on the cut.
+\section{Fillings with several rows}\label{s:rows}
+\subsection{A pairing}
+Let $G$ be a finite bipartite graph with parts $A$ and $B$. Label its $n$ vertices bijectively with $1,\dots,n$. Call an edge a \emph{fall} if its end in $A$ has the larger label. Let $e_k$ be the number of edges with both labels at most $k$.
+
+\medskip\noindent\textbf{Rule.} If some $e_k$ is odd, take the largest such $k$ and replace every label $x\le k$ by $k+1-x$.
+\begin{theorem}\label{t:pair}
+The rule is an involution on the labellings with some $e_k$ odd, and it changes the parity of the number of falls. In every other labelling each vertex has an even number of neighbours with smaller labels, and the number of falls is even.
+\end{theorem}
+\begin{proof}
+For $m\ge k$ the rule preserves the set of vertices with labels at most $m$, hence also $e_m$. So a second application selects the same $k$ and restores the labels. The rule reverses the comparison on the $e_k$ edges with both labels at most $k$ and on no other edge. This number is odd.
+
+Suppose now that every $e_k$ is even. The vertex labelled $k$ has $e_k-e_{k-1}$ neighbours with smaller labels, where $e_0=0$. This is even. Counting the falls at their ends in $A$ gives an even total. Conversely, if every vertex has an even number of smaller neighbours, then every $e_k$ is even.
+\end{proof}
+Thus the labellings with an even number of falls outnumber the others by the number of labellings in which every vertex has an even number of smaller neighbours. This identity is due to Celano, Sieger and Spiro \cite[Theorem~1.4]{CSS}, who proved it by induction and asked for an explicit involution \cite[Problem~6.3]{CSS}. A machine-checked solution \cite{L4H}, reversing the last odd prefix, was made public on 8~December 2026. We claim no priority for Theorem~\ref{t:pair}.
+
+\subsection{Rows}
+Let column $i$ have $h_i\ge1$ cells for $1\le i\le N$, and write $\h=(h_1,\dots,h_N)$. Join the cells of neighbouring columns. A descent is an entry together with a smaller entry in the next column. Write $D(\h)$ for the number of fillings with an even number of descents minus the number with an odd number. So $D_{h,N}$ is the case in which all heights are $h$. Let $T(\h)$ be the number of fillings in which every entry exceeds an even number of the entries in the neighbouring columns.
+
+Let $A$ consist of the odd-numbered columns. Between columns $i$ and $i+1$ a descent is a fall if $i$ is odd, and a compared pair without a fall if $i$ is even. Theorem~\ref{t:pair} gives
+\begin{equation}\label{e:sign}
+ D(\h)=(-1)^{s(\h)}\,T(\h),\qquad s(\h)=\sum_{\substack{1\le i<N\\ i\ \mathrm{even}}}h_ih_{i+1}.
+\end{equation}
+\begin{proof}[Proof of Theorem~\ref{t:rows}(a)]
+Let all $N$ columns have $h$ cells. If $h$ is odd and $N$ is even, the total number $e_{hN}=(N-1)h^2$ of compared pairs is odd, so $T=0$. In the other cases put the smallest entries in the odd-numbered columns and the others in the even-numbered columns. An entry in an odd-numbered column then exceeds none of its neighbours. An entry in an even-numbered column exceeds all of them. There are $2h$ of them if $N$ is odd, and $h$ or $2h$ if $h$ is even. So $T>0$. The signs come from~(\ref{e:sign}).
+\end{proof}
+For two rows this answers the update of \cite{MOc}, which asks for a pairing. In the filling
+\[
+ \begin{pmatrix}2&1&5&7\\4&3&6&8\end{pmatrix}
+\]
+from that question, the numbers $e_1,\dots,e_8$ are $0,1,2,4,6,8,10,12$. So $k=2$ and the entries 1 and 2 are exchanged. This turns the three descents into two. The counts $e_k$, and with them the partner of a filling, are found in linear time. For one row and odd $N$, $T$ counts the alternating permutations that begin and end with a local minimum, and $D$ gives the tangent numbers with alternating signs. The next values are as follows.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$h$&$N=1$&$N=2$&$N=3$&$N=4$&$N=5$\\\midrule
+1&1&0&$-2$&0&16\\
+2&2&8&144&3200&152320\\
+3&6&0&$-17280$&0&4116676608\\
+4&24&3456&14515200&78041677824&2501294299545600\\
+5&120&0&$-9144576000$&0&1134831140418355200000\\\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Columns of any heights}
+Put $h_0=h_{N+1}=0$. For $1\le i\le N+1$ let $\varepsilon_i$ be 1 if $h_{i-1}$ and $h_i$ have different parities, and 0 otherwise. Let
+\[
+ \delta_j=\sum_{i=1}^{j}(-1)^i\varepsilon_i .
+\]
+\begin{theorem}\label{t:vanish}
+$D(\h)\ne0$ if and only if $\delta_{N+1}=0$ and $h_j\ge|\delta_j|$ for all $1\le j\le N$. The sign is then given by~\textup{(\ref{e:sign})}.
+\end{theorem}
+\begin{proof}
+We decide when $T(\h)>0$, allowing heights equal to zero. Write $\h-\mathbf e_j$ for the heights after one cell is removed from column $j$. The largest entry exceeds all entries in the neighbouring columns. Removing it gives $T(\mathbf0)=1$ and
+\begin{equation}\label{e:rec}
+ T(\h)=\sum_{j}h_j\,T(\h-\mathbf e_j)\qquad(\h\ne\mathbf0),
+\end{equation}
+where $j$ runs over the columns with $h_j>0$ and $h_{j-1}+h_{j+1}$ even. The latter condition says that $\varepsilon_j=\varepsilon_{j+1}$. For such $j$, passing from $\h$ to $\h-\mathbf e_j$ replaces $\varepsilon_j$ and $\varepsilon_{j+1}$ by $1-\varepsilon_j$. It changes $\delta_j$ by $\pm1$ and no other $\delta_i$. Hence if the conditions hold for $\h-\mathbf e_j$, they hold for $\h$. By induction $T(\h)>0$ implies them.
+
+Conversely let $\h\ne\mathbf0$ satisfy the conditions. We find a column $j$ in~(\ref{e:rec}) for which $\h-\mathbf e_j$ satisfies them too. Note that $\delta_j\equiv h_j\pmod 2$. Let $m=\max_j|\delta_j|$. If $m=0$, then all $h_j$ are even and all $\varepsilon_i$ vanish. Every column with $h_j\ge2$ will do, because $|\delta_j|$ becomes 1.
+
+Let $m>0$. Suppose that the value $m$ is attained, and let $\delta_j=\dots=\delta_k=m$ with $j$ minimal and then $k$ maximal. The nonzero steps of $\delta$ are $+1$ at even indices and $-1$ at odd indices. So $j$ is even, $k+1$ is odd and $\varepsilon_j=\varepsilon_{k+1}=1$. If $k=j$, remove a cell from column $j$. This makes $\varepsilon_j=\varepsilon_{j+1}=0$ and changes $\delta_j$ to $m-1$. If $k>j$, then $k\ge j+2$ and $\varepsilon_{j+1}=\varepsilon_{j+2}=0$. Remove a cell from column $j+1$. Both become 1, and $\delta_{j+1}$ changes to $m-1$ since $j+1$ is odd. In either case the height of the column was at least $m$, so the conditions persist. If only $-m$ is attained, exchange the two parities.
+\end{proof}
+For example, $D=0$ for the heights $1,1,2,2,1,1$, although the number of compared pairs is even. For $1,1,2,2,h,2,2,1,1$ with odd $h$ the difference vanishes exactly when $h=1$.
+
+\subsection{Generating functions}
+Put $c(\h)=D(\h)/(h_1!\cdots h_N!)$. Reading the column numbers of the entries $1,2,\dots$ shows that $c(\h)$ is the sum of $(-1)^{r(w)}$ over the words $w$ with $h_i$ letters $i$ for every $i$, where $r(w)$ counts the pairs in which a letter $i+1$ precedes a letter $i$. Let $J(y)$ be the symmetric matrix of order $N+1$ with entries $J_{i,i+1}=J_{i+1,i}=y_i$ and zeros elsewhere. Write $|\h|=\sum h_i$ and $y^{\h}=\prod y_i^{h_i}$.
+\begin{theorem}\label{t:gf}
+Summing over vectors of even heights, including zeros,
+\[
+ \sum_{\h\in(2\mathbb N)^N}c(\h)\frac{y^{\h}}{|\h|!}=\sqrt{\det\cosh J(y)} .
+\]
+Fix a set $S\subseteq\{1,\dots,N\}$. Let $v_1<\dots<v_{2r}$ be the indices $i\in\{1,\dots,N+1\}$ for which exactly one of $i-1$ and $i$ is in $S$. The sum over the heights $\h$ that are odd on $S$ and even elsewhere is
+\[
+ \sum_{\h}c(\h)\frac{y^{\h}}{|\h|!}
+ =\sqrt{\det\cosh J}\;\,\mathrm i^{-|S|}\Pf\bigl(\mathrm i^{\,v_q-v_p}(\tanh J)_{v_pv_q}\bigr)_{1\le p<q\le2r} .
+\]
+In particular, if $N$ is odd and all heights are odd, the sum is $\sqrt{\det\cosh J}\,(\tanh J)_{1,N+1}$.
+\end{theorem}
+\begin{proof}
+Let $\gamma_1,\dots,\gamma_{N+1}$ be anticommuting Hermitian matrices with squares 1, and $P_i=\mathrm i\gamma_i\gamma_{i+1}$. Then $P_i^2=1$, neighbouring $P_i$ anticommute and the others commute. Sorting the letters of a word gives
+\[
+ \Bigl(\sum_i y_iP_i\Bigr)^M=\sum_{|\h|=M}c(\h)\,y^{\h}\,P_1^{h_1}\cdots P_N^{h_N}.
+\]
+Let $\overline{\tr}$ be the trace with $\overline{\tr}\,1=1$. If all heights are even, the product on the right is 1. Otherwise it is a multiple of a product of a nonempty even number of distinct $\gamma_i$. Such a product anticommutes with each of its factors and has trace zero. So the first sum is $\overline{\tr}\exp H$ with $H=\sum_i y_i\mathrm i\gamma_i\gamma_{i+1}$.
+
+Write $H=\frac12\sum_{j,k}\mathrm i A_{jk}\gamma_j\gamma_k$ with $A$ real antisymmetric and $A_{i,i+1}=y_i$. An orthogonal change of the $\gamma_i$ turns $H$ into $\sum_r\mu_r\mathrm i\gamma'_{2r-1}\gamma'_{2r}$, a sum of commuting terms, where $\pm\mu_r$ are the nonzero eigenvalues of $\mathrm iA$. Hence $\overline{\tr}\exp H=\prod_r\cosh\mu_r$. Conjugation by $\operatorname{diag}((-\mathrm i)^k)$ takes $J$ to $\mathrm iA$, which proves the first formula.
+
+Write $\langle X\rangle=\overline{\tr}(Xe^H)/\overline{\tr}\,e^H$. In the rotated basis $\langle\mathrm i\gamma'_{2r-1}\gamma'_{2r}\rangle=\tanh\mu_r$, so for $j\ne k$
+\[
+ \langle\gamma_j\gamma_k\rangle=-(\tanh\mathrm iA)_{jk}=-\mathrm i^{\,k-j}(\tanh J)_{jk}.
+\]
+Longer products are evaluated by Pfaffians of these numbers, by Wick's theorem. For a maximal interval $a,\dots,b$ of $S$ we have $P_a\cdots P_b=\mathrm i^{\,b-a+1}\gamma_a\gamma_{b+1}$, with inverse $-\mathrm i^{-(b-a+1)}\gamma_a\gamma_{b+1}$. The sum over the heights with odd set $S$ is $\overline{\tr}(e^HP_S^{-1})$, where $P_S$ is the product over all $r$ intervals. The $r$ signs cancel those of the $r$ factors in each term of the Pfaffian.
+\end{proof}
+
+\subsection{Two rows: chords}
+We prove Theorem~\ref{t:rows}(b). Take the ranks of $2N$ independent uniform points on a circle of circumference one, measured clockwise from a fixed cut, and join the two points of each column by a chord. Consider the boundary between two columns. A left entry is the larger one in an odd number of comparisons exactly if it lies between the two right entries. So the number of descents at this boundary is odd exactly if the four endpoints alternate on the circle, that is, if the chords cross. This does not depend on the cut.
 
 For a chord whose shorter arc has length $\ell$ use the coordinate $u=1-2\ell$. It is uniform on $[0,1]$, because the clockwise distance is uniform. Given the length, the shorter arc starts at a uniform point. A new chord with shorter arc of length $\ell'$ crosses the old one with probability $2\min(\ell,\ell')$. Indeed exactly one new endpoint must lie on the old shorter arc, and the symmetric difference of this arc with its translate by $\ell'$ has the length $2\ell-2\max(\ell-\ell',0)$, as $\ell+\ell'\le1$. With $v=1-2\ell'$ the mean sign is
 \[
@@ -638,7 +735,7 @@ Splitting the integral at $u$ gives for every integer $q\ge0$
 \[
  \mathcal K(v^q)(u)=\frac{q+2u^{q+2}}{(q+1)(q+2)} .
 \]
-So every $f_m$ is a polynomial with nonnegative coefficients and a positive leading coefficient, and $D_N>0$.
+So every $f_m$ is a polynomial with nonnegative coefficients and a positive leading coefficient. This shows again that $D_N>0$.
 
 We calculate with formal power series in $t$. Let $f=\sum_{m\ge0}t^{2m}f_m=1+t^2\mathcal Kf$. Since $(\mathcal Kf)'(u)=2\int_0^uf(v)\,dv$, we get
 \[
@@ -651,14 +748,7 @@ Let $g(x)=\cosh x-(x/2)\sinh x$. The quotient $\cosh x/g(x)$ is a meromorphic fu
 \[
  \frac{\cosh x}{g(x)}=\frac4{\kappa^2-2}\cdot\frac1{1-x^2/\kappa^2}+O(1).
 \]
-With $x^2=2t^2$ this gives the asymptotic formula of Theorem~\ref{t:rows}.\hfill\qedsymbol
-
-\subsection{Pairing odd fillings with even ones}
-At step $j$ record the ordered ranks of the new column within the first $j$ columns. Every sequence of ordered pairs of distinct ranks in $\{1,\dots,2j\}$, $j=1,\dots,N$, gives a unique filling. To decode, go backwards and remove each pair from the remaining sorted list.
-
-Keep the last pair and the sign so far. For each new pair, lift the previous ranks into the ordered complement of the new ranks, and flip the sign exactly if the endpoints alternate. Start with positive sign and no comparison at the first step. For each target sign, tabulate the numbers of completions backwards. There are $O(N^3)$ states and $O(N^5)$ transitions, and each count needs $O(N\log(N+1))$ bits.
-
-Given an odd filling, compute its index among the odd ones in lexicographic order by adding the completion counts for earlier choices at each step. Then find the even filling with this index by subtracting the counts of skipped branches. As $D_N>0$, it exists, and distinct indices give distinct even fillings. So this is an injection from the odd to the even fillings that is computed in polynomial time.
+With $x^2=2t^2$ this gives the asymptotic formula of Theorem~\ref{t:rows}(b).\hfill\qedsymbol
 
 \section{Questions}
 \begin{question}
@@ -680,7 +770,7 @@ Is there a classification of the balanced complexes?
 \end{question}
 
 \section{What is verified}
-The Lean files are public in \href{https://github.com/Sinity/odd-upper-counts}{\texttt{Sinity/odd-upper-counts}}, in the directories \lean{descents/lean}, \lean{digits} and \lean{euler}, with check scripts. They use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The programs test finite steps. Only the table in Section~\ref{s:four} is part of a proof, that of Theorem~\ref{t:four}. It has been computed by two independent programs.
+The Lean files are public in \href{https://github.com/Sinity/odd-upper-counts}{\texttt{Sinity/odd-upper-counts}}, in the directories \lean{descents/lean}, \lean{digits}, \lean{euler} and \lean{columns/lean}, with check scripts. They use only the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The programs test finite steps. Only the table in Section~\ref{s:four} is part of a proof, that of Theorem~\ref{t:four}. It has been computed by two independent programs.
 \begin{center}\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{60mm}>{\raggedright\arraybackslash}p{88mm}@{}}\toprule
 Statement&State\\\midrule
@@ -692,19 +782,22 @@ Theorem~\ref{t:blocks}, Corollary~\ref{c:power}&written, 24570 cases compared di
 Omitting cuts with $4\mid\binom nj$, and the row of $14$&Lean, \lean{ActiveCuts.ignore}, \lean{ActiveCuts.fourteen}, \lean{Fourteen.recurrence_histogram}. They concern solutions of (\ref{e:F}), not permutations\\
 Theorem~\ref{t:four}&written, with the table computed\\
 Theorem~\ref{t:complex}(c)&Lean, \texttt{Triangles.classification}, for the sums defined by (\ref{e:local}). The link to the Euler characteristic is written\\
-The rest of Theorem~\ref{t:complex}, Theorem~\ref{t:rows}&written, small cases compared directly\\\bottomrule
+Theorem~\ref{t:rows}(a), and the rule of Theorem~\ref{t:pair} for fillings&Lean, for all $h$ and $N$, \texttt{Columns.pairing}, \texttt{Columns.even\_rows}, \texttt{Columns.odd\_rows\_even\_columns}, \texttt{Columns.odd\_rows\_one}, \texttt{Columns.odd\_rows\_three}\\
+The rest of Theorem~\ref{t:complex}, Theorem~\ref{t:rows}(b), Theorems~\ref{t:vanish} and~\ref{t:gf}&written, small cases compared directly\\\bottomrule
 \end{tabular}
 \end{center}
-\texttt{residues.py} also compares (\ref{e:G}) with a direct calculation for $n\le12$ and six prime powers, and checks the joint distribution modulo 28 for $n=14,28,56,112$. \texttt{chains.py} counts all descent sets for $n\le15$, carries out Theorem~\ref{t:exact} for $k\le5$ and tests Lemma~\ref{l:split}. \texttt{complexes.py} compares the formulas of Section~\ref{s:complex} with direct counts of faces. \texttt{rows.py} counts fillings directly for $N\le4$ and by ranks for $N\le12$, and checks the series for $N\le40$.
+\texttt{residues.py} also compares (\ref{e:G}) with a direct calculation for $n\le12$ and six prime powers, and checks the joint distribution modulo 28 for $n=14,28,56,112$. \texttt{chains.py} counts all descent sets for $n\le15$, carries out Theorem~\ref{t:exact} for $k\le5$ and tests Lemma~\ref{l:split}. \texttt{complexes.py} compares the formulas of Section~\ref{s:complex} with direct counts of faces. \texttt{rows.py} counts fillings of two rows directly for $N\le4$ and by ranks for $N\le12$, and checks the series for $N\le40$. \texttt{columns.py} applies the rule of Theorem~\ref{t:pair} to every filling of 15 shapes. It also tests Theorem~\ref{t:vanish} on 4105 vectors of heights and Theorem~\ref{t:gf} on 4108 coefficients.
 
-\provenance{AI systems developed the arguments, the programs, the formal proofs and the text under Sinity's direction. The proofs were checked by AI systems and have had no independent human review. This text merges four papers of 27 and 28 December 2026: \emph{How many descent sets are odd}, \emph{Two cyclotomic factors of the fourteenth descent set polynomial}, \emph{Euler parity of induced subcomplexes} and \emph{Why even totals win in two rows}. For the first, OpenAI Codex agents found the arguments, and Claude wrote the paper and the program and checked the proofs. New here are the lengths with one or two ones in Theorem~\ref{t:four}(a) and the asymptotic formula in Theorem~\ref{t:rows}. Literature searches on 26 to 28 December 2026 were not exhaustive, and we make no claim of priority. Text CC BY 4.0, programs Apache 2.0.}
+\provenance{AI systems developed the arguments, the programs, the formal proofs and the text under Sinity's direction. The proofs were checked by AI systems and have had no independent human review. This text merges four papers of 27 and 28 December 2026: \emph{How many descent sets are odd}, \emph{Two cyclotomic factors of the fourteenth descent set polynomial}, \emph{Euler parity of induced subcomplexes} and \emph{Why even totals win in two rows}. For the first, OpenAI Codex agents found the arguments, and Claude wrote the paper and the program and checked the proofs. New here are the lengths with one or two ones in Theorem~\ref{t:four}(a) and the asymptotic formula in Theorem~\ref{t:rows}(b). The second edition adds Theorem~\ref{t:rows}(a) for all numbers of rows with its Lean proof, the rule of Theorem~\ref{t:pair}, which replaces a pairing by counting, and Theorems~\ref{t:vanish} and~\ref{t:gf}. Literature searches on 26 to 28 December 2026 were not exhaustive, and we make no claim of priority. Text CC BY 4.0, programs Apache 2.0.}
 
 \small
 \begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{CSS} K. Celano, N. Sieger and S. Spiro, Eulerian polynomials for digraphs, \emph{Combinatorial Theory} 5(1) (2025), \#15, \href{https://doi.org/10.5070/C65165026}{doi:10.5070/C65165026}, \href{https://arxiv.org/abs/2309.07240}{arXiv:2309.07240}.
 \bibitem{CEPR} D. Chebikin, R. Ehrenborg, P. Pylyavskyy and M. Readdy, Cyclotomic factors of the descent set polynomial, \emph{J. Combin. Theory Ser.~A} 116 (2009), 247--264, \href{https://arxiv.org/abs/0705.2451v2}{arXiv:0705.2451v2}.
 \bibitem{C} P. Csorba, Subdivision yields Alexander duality on independence complexes, \emph{Electron. J. Combin.} 16(2) (2009), R11, \href{https://doi.org/10.37236/77}{doi:10.37236/77}.
 \bibitem{EF} R. Ehrenborg and N. B. Fox, The descent set polynomial revisited, \emph{European J. Combin.} 51 (2016), 47--68, \href{https://arxiv.org/abs/1408.6858v2}{arXiv:1408.6858v2}.
 \bibitem{EH} R. Ehrenborg and A. Happ, On the powers of the descent set statistic, \href{https://arxiv.org/abs/1709.00778}{arXiv:1709.00778}.
+\bibitem{L4H} Lean4Human, \href{https://github.com/lean4human/L4H-20261208-040635-CA0B-CelanoBipartiteDescentInvolution}{Celano--Sieger--Spiro Problem 6.3: a sign-reversing involution for bipartite graphs}, 8 December 2026.
 \bibitem{MOs} R. P. Stanley, \href{https://mathoverflow.net/questions/419698}{MathOverflow 419698} (2022), with comments.
 \bibitem{MOt} M. Tikhomirov, \href{https://mathoverflow.net/questions/420184}{MathOverflow 420184} (2022), and comments to \cite{MOs}.
 \bibitem{MOc} WunderNatur, \href{https://mathoverflow.net/questions/302273}{MathOverflow 302273} and \href{https://math.stackexchange.com/questions/2810939}{Mathematics Stack Exchange 2810939}.

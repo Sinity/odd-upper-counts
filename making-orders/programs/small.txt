@@ -1,0 +1,9 @@
+n = 3, part 0 of 1: 0 of 5 posets are irreducible, 0 done, {'dimension two': 0, 'nodes': 0, 'programs': 0}, 0 s
+n = 4, part 0 of 1: 1 of 16 posets are irreducible, 1 done, {'dimension two': 1, 'nodes': 0, 'programs': 0}, 0 s
+n = 5, part 0 of 1: 12 of 63 posets are irreducible, 12 done, {'dimension two': 12, 'nodes': 0, 'programs': 0}, 0 s
+n = 6, part 0 of 1: 104 of 318 posets are irreducible, 104 done, {'dimension two': 101, 'nodes': 16, 'programs': 13}, 0 s
+n = 7, part 0 of 1: 956 of 2045 posets are irreducible, 956 done, {'dimension two': 876, 'nodes': 773, 'programs': 585}, 3 s
+n = 8, part 0 of 4: 10037 of 16999 posets are irreducible, 2510 done, {'dimension two': 2013, 'nodes': 30041, 'programs': 13845}, 102 s
+n = 8, part 1 of 4: 10037 of 16999 posets are irreducible, 2509 done, {'dimension two': 2022, 'nodes': 23974, 'programs': 11570}, 90 s
+n = 8, part 2 of 4: 10037 of 16999 posets are irreducible, 2509 done, {'dimension two': 2037, 'nodes': 16162, 'programs': 8476}, 79 s
+n = 8, part 3 of 4: 10037 of 16999 posets are irreducible, 2509 done, {'dimension two': 2033, 'nodes': 39046, 'programs': 19436}, 161 s
